@@ -1623,13 +1623,13 @@ async function installType() { try { return (await chrome.management.getSelf()).
 async function checkForUpdates() {
   const type = await installType();
   const patch = { checkedAt: Date.now(), installType: type, error: '' };
+  // The newest release's updates.xml (the same file Chrome reads). It's a plain download,
+  // so a whole school behind one address doesn't run into GitHub's API limits.
   try {
-    const r = await fetch(`https://api.github.com/repos/${UPDATE_REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' });
-    if (r.ok) {
-      const rel = await r.json();
-      const zip = (rel.assets || []).find((a) => /\.zip$/i.test(a.name));
-      Object.assign(patch, { latest: String(rel.tag_name || '').replace(/^v/, ''), notesUrl: rel.html_url || '', zipUrl: zip ? zip.browser_download_url : rel.html_url || '' });
-    } else patch.error = r.status === 404 ? 'No releases yet' : `GitHub answered ${r.status}`;
+    const r = await fetch(`https://github.com/${UPDATE_REPO}/releases/latest/download/updates.xml`, { cache: 'no-store' });
+    const m = r.ok && (await r.text()).match(/<updatecheck[^>]*\bversion=['"]([\d.]+)['"]/);
+    if (m) Object.assign(patch, { latest: m[1], notesUrl: `https://github.com/${UPDATE_REPO}/releases/tag/v${m[1]}`, zipUrl: `https://github.com/${UPDATE_REPO}/releases/download/v${m[1]}/referendum-os.zip` });
+    else patch.error = r.status === 404 ? 'No releases yet' : 'Couldn’t read the latest release';
   } catch { patch.error = 'Couldn’t reach GitHub'; }
   if (type !== 'development') {
     try {
