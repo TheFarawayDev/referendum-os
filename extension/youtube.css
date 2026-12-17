@@ -1,0 +1,23 @@
+/* rOS YouTube settings */
+html.ros-yt-nocomments ytd-comments,
+html.ros-yt-nocomments #comments,
+html.ros-yt-nocomments ytm-comment-section-renderer,
+html.ros-yt-nocomments ytd-comments-entry-point-header-renderer { display: none !important; }
+
+html.ros-yt-noshorts ytd-reel-shelf-renderer,
+html.ros-yt-noshorts ytd-rich-shelf-renderer[is-shorts],
+html.ros-yt-noshorts ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html.ros-yt-noshorts ytd-video-renderer:has(a[href^="/shorts"]),
+html.ros-yt-noshorts ytd-rich-item-renderer:has(a[href^="/shorts"]),
+html.ros-yt-noshorts grid-shelf-view-model,
+html.ros-yt-noshorts ytd-guide-entry-renderer:has(a[title="Shorts"]),
+html.ros-yt-noshorts ytd-mini-guide-entry-renderer[aria-label="Shorts"],
+html.ros-yt-noshorts ytm-reel-shelf-renderer,
+html.ros-yt-noshorts ytm-pivot-bar-item-renderer:has(.pivot-shorts) { display: none !important; }
+
+html.ros-yt-focus #related,
+html.ros-yt-focus #secondary ytd-watch-next-secondary-results-renderer,
+html.ros-yt-focus ytd-browse[page-subtype="home"] #primary,
+html.ros-yt-focus .ytp-endscreen-content,
+html.ros-yt-focus .ytp-ce-element,
+html.ros-yt-focus ytd-shelf-renderer[is-recommended] { display: none !important; }

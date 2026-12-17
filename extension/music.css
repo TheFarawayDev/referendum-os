@@ -1,0 +1,6 @@
+/* rOS music settings */
+html.ros-no-explicit [data-ros-explicit] { display: none !important; }
+html.ros-no-lyrics [data-ros-lyrics],
+html.ros-no-lyrics [data-testid="lyrics-button"],
+html.ros-no-lyrics button[aria-label="Lyrics" i],
+html.ros-no-lyrics [data-testid="fullscreen-lyric"] { display: none !important; }

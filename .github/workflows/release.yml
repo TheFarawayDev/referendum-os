@@ -1,0 +1,77 @@
+# Publishes a release whenever extension/manifest.json has a version that isn't released yet.
+# Each release has the signed .crx, a .zip for "Load unpacked", and updates.xml, which the
+# extension's update_url reads (releases/latest/download/updates.xml).
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: ['extension/**', 'CHANGELOG.md', '.github/workflows/release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Read the version
+        id: v
+        run: |
+          V=$(node -p "require('./extension/manifest.json').version")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          grep -q "const VERSION = '$V'" extension/background.js || { echo "::error::background.js VERSION isn't $V"; exit 1; }
+          grep -q "const ROS_VERSION = '$V'" extension/home.js || { echo "::error::home.js ROS_VERSION isn't $V"; exit 1; }
+
+      - name: Already released?
+        id: chk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.v.outputs.version }}" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "v${{ steps.v.outputs.version }} is already released; nothing to do."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test
+        if: steps.chk.outputs.exists == 'false'
+        run: node policy.test.mjs
+
+      - name: Build and sign
+        if: steps.chk.outputs.exists == 'false'
+        env:
+          CRX_PRIVATE_KEY: ${{ secrets.CRX_PRIVATE_KEY }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          test -n "$CRX_PRIVATE_KEY" || { echo "::error::Add the CRX_PRIVATE_KEY repository secret"; exit 1; }
+          mkdir -p build
+          umask 077
+          printf '%s\n' "$CRX_PRIVATE_KEY" > build/key.pem
+          (cd extension && zip -qr -X ../build/referendum-os.zip . -x '*.DS_Store')
+          node tools/pack-crx.mjs --key build/key.pem --zip build/referendum-os.zip --out build/referendum-os.crx \
+            --codebase "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${V}/referendum-os.crx" \
+            --updates build/updates.xml
+          rm -f build/key.pem
+          node tools/release-notes.mjs "$V" > build/notes.md
+
+      - name: Publish
+        if: steps.chk.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          gh release create "v${V}" build/referendum-os.crx build/referendum-os.zip build/updates.xml \
+            --title "rOS ${V}" --notes-file build/notes.md --latest

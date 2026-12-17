@@ -1,0 +1,20 @@
+html.ros-google [data-ros-hide],
+html.ros-google [data-ros-filtered],
+html.ros-google a[href*="udm=50"],
+html.ros-nolens.ros-google [aria-label="Search by image"],
+html.ros-nolens.ros-google a[href*="lens.google"],
+html.ros-norecs.ros-empty-q form[role="search"] [role="listbox"],
+html.ros-norecs.ros-empty-q form [role="listbox"],
+html.ros-norecs #brs,
+html.ros-norecs #bres {
+  display: none !important;
+}
+html.ros-google #ros-note {
+  margin: 0 0 18px;
+  padding: 9px 12px;
+  border-left: 3px solid #c9a34e;
+  background: rgba(201, 163, 78, 0.12);
+  color: inherit;
+  font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace;
+  border-radius: 0 4px 4px 0;
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Access restricted · rOS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body>
+  <div class="gate" id="gate">
+    <header class="top">
+      <div class="brand" style="padding:0"><div class="logo-hex"><svg viewBox="0 0 64 64" aria-hidden="true">
+  <polygon points="32,3.5 56.7,17.75 56.7,46.25 32,60.5 7.3,46.25 7.3,17.75" fill="#16181b" stroke="#16181b" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="32,6.6 54,19.3 54,44.7 32,57.4 10,44.7 10,19.3" fill="none" stroke="#9fd4ff" stroke-opacity=".35" stroke-width="1.2"/>
+  <polygon points="32,14 47.6,23 32,32 16.4,23" fill="#d7ecff"/>
+  <polygon points="32,19.5 38.1,23 32,26.5 25.9,23" fill="#9fd4ff"/>
+  <polygon points="16.4,23 32,32 32,50 16.4,41" fill="#9fd4ff"/>
+  <polygon points="32,32 47.6,23 47.6,41 32,50" fill="#5f9fd6"/>
+  <polygon points="40.6,36.8 47.6,32.8 47.6,41 40.6,45" fill="#16181b"/>
+</svg>
+</div><div class="brand-t"><b>rOS</b><small>Referendum OS</small></div><i class="lock-div" hidden></i><img class="school-logo" alt="" hidden></div>
+      <div class="top-right">
+        <span class="clock" id="orgName"></span>
+        <span class="pill"><i></i>Protected</span>
+      </div>
+    </header>
+    <main>
+      <div class="gate-card">
+        <div class="gate-top">
+          <div class="gate-icon" id="icon"></div>
+          <div class="code" id="code">ACCESS CONTROL · R-01</div>
+          <h1 id="title">Not on your approved list</h1>
+          <span class="host"><i></i><span id="host">this site</span></span>
+          <p id="why"></p>
+          <ul class="todo" id="todo"></ul>
+          <div class="suggest" id="suggest" hidden><span id="suggestText"></span><a class="btn primary sm" id="suggestGo" href="#">Go</a></div>
+          <p class="adaptive-note" id="adaptiveNote" hidden></p>
+          <div class="gate-actions">
+            <button class="btn primary" id="back" type="button">Go back</button>
+            <a class="btn" id="home" href="home.html">rOS home</a>
+            <button class="btn" id="searchInstead" type="button" hidden>Search this topic</button>
+          </div>
+        </div>
+        <div class="gate-req" id="requestBox" hidden>
+          <label for="reason" id="reqLabel">Need it for class? Ask your teacher to approve it</label>
+          <textarea id="reason" maxlength="500" placeholder="What do you need it for?"></textarea>
+          <div class="req-extra" id="reqExtra">
+            <input class="field" id="reqClass" maxlength="120" placeholder="Class or teacher" hidden>
+            <select class="field" id="reqWhen" hidden><option value="">How long do you need it?</option><option>Today</option><option>This week</option><option>Rest of the year</option></select>
+          </div>
+          <div class="req-send"><button class="btn primary" id="send" type="button">Send request</button><span class="fine" id="reqHint"></span></div>
+          <div class="status-msg" id="status" role="status"></div>
+        </div>
+        <div class="gate-meta"><span id="who"></span><span id="ref"></span><span id="when"></span></div>
+      </div>
+    </main>
+  </div>
+  <script src="keys.js"></script>
+  <script src="theme.js"></script>
+  <script src="blocked.js"></script>
+  <script src="qs.js"></script>
+  <script src="dock.js"></script>
+</body>
+</html>

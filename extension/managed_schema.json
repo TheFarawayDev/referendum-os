@@ -1,0 +1,534 @@
+{
+  "type": "object",
+  "properties": {
+    "mode": {
+      "title": "Mode",
+      "description": "\"enforce\" (default) turns auto-block on. \"audit\" only records what would be blocked.",
+      "type": "string",
+      "enum": [
+        "enforce",
+        "audit"
+      ]
+    },
+    "orgName": {
+      "title": "School name",
+      "description": "Shown on the rOS home and blocked pages. Comes first; if it isn\u2019t set, the name an admin set on the device (Controls \u203a School) is used.",
+      "type": "string"
+    },
+    "alwaysAllow": {
+      "title": "Allowed for everyone",
+      "description": "Domains every student can open. Subdomains are included.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "alwaysBlock": {
+      "title": "Blocked for everyone",
+      "description": "Domains blocked even if a list allows them (wins over every allow).",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "groups": {
+      "title": "Groups",
+      "description": "Group name -> list of allowed domains.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "assignments": {
+      "title": "Group assignments",
+      "description": "Student email, \"@domain\" or \"*\" -> list of group names.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "students": {
+      "title": "Per-student sites",
+      "description": "Student email -> extra domains for just that student.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "pinned": {
+      "title": "Home page tiles",
+      "description": "Sites shown as tiles on the rOS home page (label + url).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "hideAiOverviews": {
+      "title": "Hide Google AI Overviews and AI Mode",
+      "description": "Default on.",
+      "type": "boolean"
+    },
+    "remoteConfigUrl": {
+      "title": "Sheet backend URL",
+      "description": "Optional Apps Script web app URL. Its lists are added to the ones set here.",
+      "type": "string"
+    },
+    "refreshMinutes": {
+      "title": "Refresh interval (minutes)",
+      "type": "integer"
+    },
+    "autoBlock": {
+      "title": "Auto-block unlisted sites",
+      "description": "Block every site that is not on the student's lists. Default on. Turn off for audit mode.",
+      "type": "boolean"
+    },
+    "filterSearchResults": {
+      "title": "Limit Google results to approved sites",
+      "description": "Hide search results for sites the student cannot open. Default on.",
+      "type": "boolean"
+    },
+    "blockCloaking": {
+      "title": "Block about:blank and blob cloaking",
+      "description": "Default on.",
+      "type": "boolean"
+    },
+    "blockProxies": {
+      "title": "Block proxies and unblockers",
+      "description": "Known proxy sites plus pages running proxy code. Default on.",
+      "type": "boolean"
+    },
+    "bootAnimation": {
+      "title": "Startup sequence",
+      "description": "Play the rOS startup animation once per session. Default on.",
+      "type": "boolean"
+    },
+    "takeover": {
+      "title": "Take over Chrome",
+      "description": "rOS opens whenever Chrome starts. Default on.",
+      "type": "boolean"
+    },
+    "lockBrowserPages": {
+      "title": "Lock browser pages",
+      "description": "Closes chrome:// settings pages, view-source, file:// and data: pages; sends History, Downloads and Extensions to rOS. Default on.",
+      "type": "boolean"
+    },
+    "blockDownloads": {
+      "title": "Block risky downloads",
+      "description": "Cancels downloads that open as web pages (.html, .svg, .mhtml...). Default on.",
+      "type": "boolean"
+    },
+    "adminCode": {
+      "title": "Admin code",
+      "description": "4 to 12 digits. Unlocks Admin on the device to pause rOS or change switches. Replaces the built-in code.",
+      "type": "string"
+    },
+    "useDefaultSites": {
+      "title": "Use rOS default school sites",
+      "description": "Default on. Turn off to allow only Google, LockDown Browser and your own lists.",
+      "type": "boolean"
+    },
+    "useDefaultRestricted": {
+      "title": "Use rOS default restricted list",
+      "description": "Default on. Blocks AI chat sites (ChatGPT, Claude, Gemini, Perplexity and others) for everyone.",
+      "type": "boolean"
+    },
+    "lockdown": {
+      "title": "Lockdown environment",
+      "description": "Keeps students in one locked rOS window, folds new windows back in, reopens rOS if every window is closed and shows the rOS bar on every page. Needs takeover. Default on.",
+      "type": "boolean"
+    },
+    "trustedExtensions": {
+      "title": "Trusted extension IDs",
+      "description": "Extensions whose windows rOS never touches (LockDown Browser, Lightspeed, GoGuardian and other extensions' own pages are already left alone).",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "kioskFullscreen": {
+      "title": "Full-screen kiosk",
+      "description": "Keeps student windows full screen with no address bar or tab strip; the rOS bar replaces them. Default on.",
+      "type": "boolean"
+    },
+    "defaultSites": {
+      "title": "rOS default school sites",
+      "description": "About 60 common school sites are allowed. Default on.",
+      "type": "boolean"
+    },
+    "blockAllDownloads": {
+      "title": "Block all downloads",
+      "description": "No files can be downloaded at all. Default off.",
+      "type": "boolean"
+    },
+    "blockAiChat": {
+      "title": "Block AI chat sites",
+      "description": "ChatGPT, Claude, Gemini, Perplexity, Character.AI and others. Default on.",
+      "type": "boolean"
+    },
+    "blockSocial": {
+      "title": "Block social media",
+      "description": "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others. Default on.",
+      "type": "boolean"
+    },
+    "blockGames": {
+      "title": "Block game sites",
+      "description": "Coolmath, Poki, CrazyGames, Roblox, .io games and others. Default on.",
+      "type": "boolean"
+    },
+    "blockStreaming": {
+      "title": "Block video streaming",
+      "description": "Default off: these sites open. On: they are blocked.",
+      "type": "boolean"
+    },
+    "safeSearch": {
+      "title": "Force SafeSearch",
+      "description": "Google searches always use SafeSearch. Default on.",
+      "type": "boolean"
+    },
+    "youtubeRestricted": {
+      "title": "YouTube Restricted Mode",
+      "description": "Forces YouTube Strict Restricted Mode. Default on.",
+      "type": "boolean"
+    },
+    "allowRequests": {
+      "title": "Students can request sites",
+      "description": "Shows \"Request access\" on the blocked page (needs the Sheet backend). Default on.",
+      "type": "boolean"
+    },
+    "studentShortcuts": {
+      "title": "Students can add shortcuts",
+      "description": "Default on.",
+      "type": "boolean"
+    },
+    "showHistory": {
+      "title": "Show History and Downloads",
+      "description": "Students can see their own history and downloads in rOS. Default on.",
+      "type": "boolean"
+    },
+    "blockRightClick": {
+      "title": "Block right-click menu on websites",
+      "description": "Default off.",
+      "type": "boolean"
+    },
+    "blockChromeShortcuts": {
+      "title": "Block Chrome keyboard shortcuts",
+      "description": "Stops shortcuts for developer tools, view source, history, downloads, bookmarks, the Chrome menu and similar. Default on.",
+      "type": "boolean"
+    },
+    "blockedFileTypes": {
+      "title": "Blocked download types (replaces the default list)",
+      "description": "Default: html, htm, xhtml, shtml, mhtml, mht, svg, hta, xht.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "extraBlockedFileTypes": {
+      "title": "Extra blocked download types",
+      "description": "Added to the default list, e.g. exe, msi.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "allowedFileTypes": {
+      "title": "Unblocked download types",
+      "description": "Removed from the blocked list, e.g. svg.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "blockMessaging": {
+      "title": "Block web messaging and random chat",
+      "description": "Telegram Web, Kik, Omegle-style chat sites and others. Default on.",
+      "type": "boolean"
+    },
+    "blockShopping": {
+      "title": "Block shopping",
+      "description": "Default off: these sites open. On: they are blocked.",
+      "type": "boolean"
+    },
+    "blockVpn": {
+      "title": "Block VPN and unblocker sites",
+      "description": "NordVPN, ExpressVPN, Proton VPN, Psiphon, Hola and others. Default on.",
+      "type": "boolean"
+    },
+    "blockGoogleSites": {
+      "title": "Block Google Sites",
+      "description": "sites.google.com pages (often used for unblocked games). Default off.",
+      "type": "boolean"
+    },
+    "blockTranslateProxy": {
+      "title": "Block Google Translate as a proxy",
+      "description": "Stops whole websites being opened through translate.goog. Normal translating still works. Default on.",
+      "type": "boolean"
+    },
+    "blockOtherSearch": {
+      "title": "Block other search engines",
+      "description": "Bing, DuckDuckGo, Yahoo Search, Brave Search, Yandex and others, so search stays on filtered Google. Default on.",
+      "type": "boolean"
+    },
+    "strictOtherSearch": {
+      "title": "Strict safe search on other engines",
+      "description": "If other engines are allowed: Bing strict, DuckDuckGo safe search on, Yahoo strict. Default on.",
+      "type": "boolean"
+    },
+    "blockYouTube": {
+      "title": "Block YouTube",
+      "description": "Default off: these sites open. On: they are blocked.",
+      "type": "boolean"
+    },
+    "youtubeHideComments": {
+      "title": "Hide YouTube comments",
+      "description": "Default on.",
+      "type": "boolean"
+    },
+    "youtubeHideShorts": {
+      "title": "Hide YouTube Shorts",
+      "description": "Shorts shelves and tabs are hidden; Shorts links open as normal videos. Default on.",
+      "type": "boolean"
+    },
+    "youtubeFocus": {
+      "title": "YouTube focus mode",
+      "description": "Hides recommendations on the home page, next to videos and at the end. Default off.",
+      "type": "boolean"
+    },
+    "musicNoExplicit": {
+      "title": "Hide explicit songs",
+      "description": "Spotify, YouTube Music, Apple Music and Amazon Music web players: explicit tracks are hidden and skipped if one starts playing. Default on.",
+      "type": "boolean"
+    },
+    "musicHideLyrics": {
+      "title": "Hide lyrics",
+      "description": "Lyrics panels in music players and lyrics sites (Genius, AZLyrics and others). Default off.",
+      "type": "boolean"
+    },
+    "blockHiddenEmbeds": {
+      "title": "Block unapproved sites embedded in Google Sites and Apps Script pages",
+      "description": "Default on. YouTube embeds still work unless blockYouTube is on.",
+      "type": "boolean"
+    },
+    "scanStudentPages": {
+      "title": "Detect unblocked-games and proxy pages on Google Sites, Apps Script and published Docs",
+      "description": "Default on.",
+      "type": "boolean"
+    },
+    "packCoding": {
+      "title": "Site pack: Coding",
+      "description": "Default on.",
+      "type": "boolean"
+    },
+    "packGameMaking": {
+      "title": "Site pack: Game making (PICO-8, Godot and its downloads, GDevelop and others)",
+      "description": "Default on.",
+      "type": "boolean"
+    },
+    "packCreative": {
+      "title": "Site pack: Creative tools",
+      "description": "Default on.",
+      "type": "boolean"
+    },
+    "packLanguages": {
+      "title": "Site pack: Languages",
+      "description": "Default on.",
+      "type": "boolean"
+    },
+    "packResearch": {
+      "title": "Site pack: Research and reading",
+      "description": "Default on.",
+      "type": "boolean"
+    },
+    "packCollege": {
+      "title": "Site pack: College and careers",
+      "description": "Default on.",
+      "type": "boolean"
+    },
+    "packRobotics": {
+      "title": "Site pack: Robotics",
+      "description": "Default on.",
+      "type": "boolean"
+    },
+    "packNews": {
+      "title": "Site pack: News",
+      "description": "Major national and international news, wire services, science news, and Indiana local news (nytimes.com, nyt.com, wsj.com, apnews.com, npr.org, bbc.com, foxnews.com, cnn.com and more). Default on.",
+      "type": "boolean"
+    },
+    "csGroup": {
+      "title": "CS Group for everyone this policy applies to",
+      "description": "Default off. Use it on a CS lab OU. Students in a group named CS, CS Group, Computer Science, AP CSA/CSP, Cyber or Cybersecurity get it automatically.",
+      "type": "boolean"
+    },
+    "adaptiveProtection": {
+      "title": "Adaptive protection",
+      "description": "Default on. Repeated attempts to get around rOS tighten protection for a while.",
+      "type": "boolean"
+    },
+    "blockLookalikes": {
+      "title": "Block fake and mistyped copies of approved sites",
+      "description": "Default on.",
+      "type": "boolean"
+    },
+    "blockBypassSearches": {
+      "title": "Stop Google and YouTube searches for ways around the filter",
+      "description": "Default on.",
+      "type": "boolean"
+    },
+    "packMathScience": {
+      "title": "Site pack: Math and science",
+      "description": "Default on.",
+      "type": "boolean"
+    },
+    "packSocialStudies": {
+      "title": "Site pack: Social studies",
+      "description": "Default on.",
+      "type": "boolean"
+    },
+    "packHealthPE": {
+      "title": "Site pack: Health and PE",
+      "description": "Default on.",
+      "type": "boolean"
+    },
+    "blockMusic": {
+      "title": "Block music streaming",
+      "description": "Default off: Spotify, Apple Music, YouTube Music, Pandora, SoundCloud and others open.",
+      "type": "boolean"
+    },
+    "closeGoogleLoopholes": {
+      "title": "Close Google loopholes",
+      "description": "Default on. Google Lens, the AMP viewer, Google games and playable Doodles, Arts & Culture games, Play games and movies.",
+      "type": "boolean"
+    },
+    "hideSearchRecommendations": {
+      "title": "Hide Google recommendations",
+      "description": "Default on. People also ask, related and trending searches, short videos.",
+      "type": "boolean"
+    },
+    "schoolLogoUrl": {
+      "title": "School logo (https link)",
+      "description": "Shown beside the rOS logo with a divider, in the sidebar, the startup and the blocked page. A wide PNG or SVG on a transparent background works best. Overrides a logo uploaded on a device.",
+      "type": "string"
+    },
+    "brandPrimary": {
+      "title": "School primary color",
+      "description": "Hex color like #8b1e3f. Buttons, highlights and the rOS bar. Text colors are worked out automatically.",
+      "type": "string"
+    },
+    "brandSecondary": {
+      "title": "School secondary color",
+      "description": "Hex color like #d4a028. Supporting tiles and badges.",
+      "type": "string"
+    },
+    "brandBackground": {
+      "title": "School background color",
+      "description": "Optional hex color. A light color switches rOS to dark text.",
+      "type": "string"
+    },
+    "lockColors": {
+      "title": "Students can't change colors",
+      "description": "On: everyone sees the school colors. Default off (students can switch to their own).",
+      "type": "boolean"
+    },
+    "requestMode": {
+      "title": "How students request sites",
+      "description": "sheet: rOS's own form, saved to the Requests tab of the rOS Google Sheet. form: opens a Google Form with the details filled in. off: no requests.",
+      "type": "string",
+      "enum": [
+        "sheet",
+        "form",
+        "off"
+      ]
+    },
+    "requestFormUrl": {
+      "title": "Google Form for site requests",
+      "description": "https://docs.google.com/forms/... link used when requestMode is form.",
+      "type": "string"
+    },
+    "requestFormFields": {
+      "title": "Google Form questions rOS fills in",
+      "description": "Which question gets which detail, e.g. {\"url\": \"entry.1001\", \"email\": \"entry.1002\", \"reason\": \"entry.1003\"}. Keys: url, site, email, name, reason, class, when.",
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "site": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "class": {
+          "type": "string"
+        },
+        "when": {
+          "type": "string"
+        }
+      }
+    },
+    "requestAskClass": {
+      "title": "Request form asks which class",
+      "description": "rOS form only. Default on.",
+      "type": "boolean"
+    },
+    "requestAskWhen": {
+      "title": "Request form asks how long",
+      "description": "rOS form only. Default on.",
+      "type": "boolean"
+    },
+    "schoolLogoBackdrop": {
+      "title": "Backdrop behind the school logo",
+      "description": "white (default): a white rounded plate, so dark logos show on dark screens. dark: for logos with white lettering. auto: rOS picks from the logo's colors. none: no backdrop.",
+      "type": "string",
+      "enum": [
+        "white",
+        "dark",
+        "auto",
+        "none"
+      ]
+    },
+    "quickSettings": {
+      "title": "Quick settings",
+      "description": "Students can open rOS quick settings from the battery/Wi-Fi status in the header and on the rOS bar: network status, rOS battery saver, keep screen on, night light, mute tabs. Default on.",
+      "type": "boolean"
+    },
+    "allowSystemSettings": {
+      "title": "Open ChromeOS Wi-Fi, Bluetooth and power settings",
+      "description": "Quick settings can open ChromeOS's own Wi-Fi, Bluetooth and power pages (only those pages). Default on.",
+      "type": "boolean"
+    },
+    "allowScreenshots": {
+      "title": "Screenshots from quick settings",
+      "description": "Students can save a screenshot of the page from rOS quick settings (saved to Downloads \u203a rOS Screenshots). Turn off for testing. Default on.",
+      "type": "boolean"
+    },
+    "autoUpdateRestart": {
+      "title": "Install updates when idle",
+      "description": "When a new rOS version has downloaded, rOS restarts itself while the device is idle or locked so the update takes effect. Off: updates wait for the next Chrome restart. Default on.",
+      "type": "boolean"
+    }
+  }
+}

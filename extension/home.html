@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>rOS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body>
+  <!-- Startup -->
+  <!-- Startup: the logo settles, the checks card slides out from behind it and becomes the welcome. Only Esc skips. -->
+  <div class="boot bt" id="boot" hidden>
+    <canvas class="boot-canvas" id="bootCanvas"></canvas>
+    <div class="bt-scene">
+      <div class="bt-lock" id="btLock">
+        <div class="bt-logo"><svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,3.5 56.7,17.75 56.7,46.25 32,60.5 7.3,46.25 7.3,17.75" fill="#16181b" stroke="#16181b" stroke-width="3" stroke-linejoin="round"/><polygon points="32,6.6 54,19.3 54,44.7 32,57.4 10,44.7 10,19.3" fill="none" stroke="#9fd4ff" stroke-opacity=".35" stroke-width="1.2"/><polygon points="32,14 47.6,23 32,32 16.4,23" fill="#d7ecff"/><polygon points="32,19.5 38.1,23 32,26.5 25.9,23" fill="#9fd4ff"/><polygon points="16.4,23 32,32 32,50 16.4,41" fill="#9fd4ff"/><polygon points="32,32 47.6,23 47.6,41 32,50" fill="#5f9fd6"/><polygon points="40.6,36.8 47.6,32.8 47.6,41 40.6,45" fill="#16181b"/></svg></div>
+        <div class="bt-name"><b>Referendum OS</b><small id="btOrg"></small></div>
+        <i class="lock-div" hidden></i><img class="school-logo" alt="" hidden>
+      </div>
+      <div class="bt-slot">
+        <div class="bt-card" id="btCard">
+          <div class="bt-checks" id="btChecks">
+            <div class="bt-card-head"><b id="btHead">Getting rOS ready</b><span class="bt-count" id="btCount"></span></div>
+            <ol class="bt-list" id="btLog"></ol>
+            <div class="bt-bar"><i id="btBar"></i></div>
+          </div>
+          <div class="bt-welcome" id="btWelcomeBox" hidden>
+            <div class="bt-avatar" id="btAvatar"><span id="btInit"></span><img id="btPhoto" alt="" hidden></div>
+            <h1 id="btWelcome"></h1>
+            <p id="btWsub"></p>
+            <div class="bt-facts" id="btFacts"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="bt-foot"><span id="btVer">Referendum OS</span><span><kbd>Esc</kbd>to skip</span></div>
+  </div>
+
+  <div class="app" id="app">
+    <!-- Sidebar -->
+    <aside class="side">
+      <div class="brand"><div class="logo-hex"><svg viewBox="0 0 64 64" aria-hidden="true">
+  <polygon points="32,3.5 56.7,17.75 56.7,46.25 32,60.5 7.3,46.25 7.3,17.75" fill="#16181b" stroke="#16181b" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="32,6.6 54,19.3 54,44.7 32,57.4 10,44.7 10,19.3" fill="none" stroke="#9fd4ff" stroke-opacity=".35" stroke-width="1.2"/>
+  <polygon points="32,14 47.6,23 32,32 16.4,23" fill="#d7ecff"/>
+  <polygon points="32,19.5 38.1,23 32,26.5 25.9,23" fill="#9fd4ff"/>
+  <polygon points="16.4,23 32,32 32,50 16.4,41" fill="#9fd4ff"/>
+  <polygon points="32,32 47.6,23 47.6,41 32,50" fill="#5f9fd6"/>
+  <polygon points="40.6,36.8 47.6,32.8 47.6,41 40.6,45" fill="#16181b"/>
+</svg>
+</div><div class="brand-t"><b>rOS</b><small>Referendum OS</small></div><i class="lock-div" hidden></i><img class="school-logo" alt="" hidden></div>
+
+      <button class="nav" data-go="home" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Home</span><kbd>Alt H</kbd>
+      </button>
+
+      <div class="side-label">Browse</div>
+      <button class="nav" data-go="sites" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+        <span class="t">Approved sites</span><kbd>Alt S</kbd>
+      </button>
+      <button class="nav" data-go="shortcuts" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4 7.2 18.9l.9-5.4-3.9-3.8 5.4-.8z"/></svg>
+        <span class="t">Shortcuts</span><kbd>Alt K</kbd>
+      </button>
+      <button class="nav" data-go="history" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+        <span class="t">History</span><kbd>Alt Y</kbd>
+      </button>
+      <button class="nav" data-go="downloads" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19h14"/></svg>
+        <span class="t">Downloads</span><kbd>Alt J</kbd>
+      </button>
+      <button class="nav" data-go="tabs" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="13" rx="2"/><path d="M3.5 10h17M8 6V4.5h8V6"/></svg>
+        <span class="t">Tabs</span><kbd>Alt T</kbd>
+      </button>
+      <button class="nav" data-go="bookmarks" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg>
+        <span class="t">Bookmarks</span><kbd>Alt B</kbd>
+      </button>
+
+      <div class="side-label">System</div>
+      <button class="nav" data-go="extensions" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 5a2 2 0 1 1 4 0v1h4v4h1a2 2 0 1 1 0 4h-1v4h-4v-1a2 2 0 1 0-4 0v1H5v-4h1a2 2 0 1 0 0-4H5V6h4z"/></svg>
+        <span class="t">Extensions</span>
+      </button>
+      <button class="nav" data-go="controls" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><rect x="13" y="5" width="4" height="4" rx="1"/><rect x="7" y="15" width="4" height="4" rx="1"/></svg>
+        <span class="t">Controls</span>
+      </button>
+      <button class="nav" data-go="settings" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.5 7.2l2.1 1.2M17.4 15.6l2.1 1.2M4.5 16.8l2.1-1.2M17.4 8.4l2.1-1.2"/></svg>
+        <span class="t">Settings</span>
+      </button>
+      <button class="nav" data-go="admin" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.5 19 6v5.5c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6z"/><path d="M9.5 12l1.8 1.8 3.4-3.6" stroke-linecap="round"/></svg>
+        <span class="t">Admin</span>
+      </button>
+
+      <div class="user">
+        <div class="avatar" id="avatar">?</div>
+        <div class="t"><b id="userName">Student</b><span id="userEmail"></span></div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+      <header class="top">
+        <div class="crumb"><span class="m" id="orgCrumb">School</span><span class="m">/</span><span id="viewName">Home</span></div>
+        <div class="top-right">
+          <button class="tabs-btn" data-go="tabs" type="button" title="Open tabs (Alt T)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="13" rx="2"/><path d="M3.5 10h17M8 6V4.5h8V6"/></svg><span id="tabCount">1</span></button>
+          <button class="head-stat" id="statBtn" type="button" title="Quick settings" aria-haspopup="dialog" aria-expanded="false"><span class="net" id="netIco"></span><span class="batt" id="heroBatt" hidden><svg class="bolt" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><i class="batt-ico" id="heroBattIco"><i class="fill"></i><b class="n" id="heroBattPct"></b><b class="n on" id="heroBattPct2"></b></i><i class="cap"></i></span></button>
+          <span class="pill" id="mode"><i></i><span id="modeText">Protected</span></span>
+          <button class="iconbtn" id="refresh" type="button" title="Refresh lists" aria-label="Refresh lists">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="banner" id="pausedBanner" hidden>
+        <span id="pausedText">rOS is paused.</span>
+        <button class="btn sm" id="resumeBtn" type="button">Resume protection</button>
+      </div>
+
+      <!-- HOME -->
+      <div class="content home" data-view="home">
+        <section class="hero rise" style="--i:0">
+          <canvas class="hero-canvas" id="heroCanvas"></canvas>
+          <div class="hero-top">
+            <div>
+              <div class="hero-kicker" id="heroKicker">rOS · Your school</div>
+              <h1 id="greet">Welcome</h1>
+              <p id="greetSub"></p>
+            </div>
+            <div class="hero-clock"><div id="bigClock">--:--</div><span id="bigDate"></span>
+              <div class="focus" id="focus">
+                <div class="focus-row"><button class="focus-label" id="focusLabel" type="button">Focus timer</button><span class="focus-time" id="focusTime"></span><button class="focus-stop" id="focusStop" type="button" hidden>Stop</button></div>
+                <div class="focus-pick" id="focusPick" hidden><button type="button" data-min="15">15 min</button><button type="button" data-min="25">25 min</button><button type="button" data-min="45">45 min</button></div>
+                <div class="focus-track"><i id="focusBar"></i></div>
+              </div>
+            </div>
+          </div>
+          <form class="search hero-search" id="search" autocomplete="off">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="q" type="search" placeholder="Search Google or type a web address" aria-label="Search Google or type a web address" spellcheck="false">
+            <button class="q-clear" id="qClear" type="button" aria-label="Clear" title="Clear" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+            <kbd id="qKbd">/</kbd>
+            <button class="btn primary q-go" type="submit"><span>Search</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </form>
+          <div class="search-under">
+            <div class="seg scope" id="scope" role="tablist" aria-label="What to search"><button type="button" data-s="web">Web</button><button type="button" data-s="images">Images</button><button type="button" data-s="videos">Videos</button><button type="button" data-s="news">News</button></div>
+            <div class="flags" id="flags"></div>
+          </div>
+        </section>
+
+        <!-- Widgets: everything under the search bar can be added, removed and moved. -->
+        <div class="w-bar rise" style="--i:1">
+          <div><h2 class="h" id="wBarTitle">Your home</h2><p class="card-sub" id="wBarSub">Add, remove and move widgets. The search bar always stays.</p></div>
+          <div class="w-bar-actions"><button class="btn sm" id="wEdit" type="button">Edit</button><button class="btn sm primary" id="wAdd" type="button">Add widgets</button></div>
+        </div>
+        <div class="w-grid rise" style="--i:2" id="wGrid"></div>
+        <div class="card w-empty" id="wEmpty" hidden><p>Your home is empty. Add some widgets.</p><button class="btn primary" id="wEmptyAdd" type="button">Add widgets</button></div>
+
+        <!-- rOS's own sections; the widget grid moves them in when they're on Home. -->
+        <div id="wStash" hidden>
+          <section data-w="apps" class="w-apps">
+            <div class="sec-title"><h2 class="h">Your apps</h2><button class="link" data-go="shortcuts" type="button">Edit</button></div>
+            <div class="launcher" id="launcher"></div>
+          </section>
+          <div class="stat baby" data-w="stat-sites"><div class="k">Approved sites</div><div class="v" id="stSites">0</div><div class="s" id="stSitesSub"></div></div>
+          <div class="stat" data-w="stat-blocked"><div class="k" id="stBlockedK">Blocked today</div><div class="v" id="stBlocked">0</div><div class="s" id="stBlockedSub"></div></div>
+          <div class="stat" data-w="stat-visited"><div class="k">Pages visited today</div><div class="v" id="stVisited">0</div><div class="s" id="stVisitedSub"></div></div>
+          <div class="stat gray" data-w="stat-protection"><div class="k">Protection</div><div class="v" id="stProt">0/0</div><div class="s" id="stProtSub"></div></div>
+          <section class="card" data-w="recent">
+            <div class="card-head"><h2 class="h">Jump back in</h2><button class="link" data-go="history" type="button">History</button></div>
+            <div class="list" id="homeRecent"></div>
+          </section>
+          <section class="card" data-w="downloads">
+            <div class="card-head"><h2 class="h">Recent downloads</h2><button class="link" data-go="downloads" type="button">Downloads</button></div>
+            <div class="list" id="homeDownloads"></div>
+          </section>
+          <section class="card" data-w="moresites">
+            <div class="card-head"><h2 class="h">More approved sites</h2><button class="link" data-go="sites" type="button">View all</button></div>
+            <div class="tiles" id="homeSites"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- APPROVED SITES -->
+      <div class="content" data-view="sites" hidden>
+        <div class="page-head"><div><h1>Approved sites</h1><p id="sitesSub"></p></div></div>
+        <section class="card chk-card">
+          <div class="card-head"><div><h2 class="h">Check a site</h2><p class="card-sub">Find out if a site opens on this device, and why.</p></div></div>
+          <form class="toolbar" id="chkForm" autocomplete="off">
+            <input class="field" id="chkInput" type="search" placeholder="e.g. desmos.com or a full link" maxlength="500">
+            <button class="btn primary" type="submit">Check</button>
+          </form>
+          <div class="chk-result" id="chkResult" hidden></div>
+        </section>
+        <div class="toolbar"><input class="field" id="siteFilter" type="search" placeholder="Filter approved sites"></div>
+        <div class="pack-chips" id="packChips" hidden></div>
+        <section class="card" id="pinnedCard"><div class="card-head"><h2 class="h">Pinned by your school</h2></div><div class="tiles" id="pinnedTiles"></div></section>
+        <section class="card"><div class="card-head"><h2 class="h" id="allTitle">All approved sites</h2><span class="m" id="allCount"></span></div><div class="tiles" id="allTiles"></div></section>
+      </div>
+
+      <!-- SHORTCUTS -->
+      <div class="content" data-view="shortcuts" hidden>
+        <div class="page-head"><div><h1>Shortcuts</h1><p>Your own quick links. Only approved sites can be added.</p></div></div>
+        <section class="card">
+          <div class="card-head"><h2 class="h">Your shortcuts</h2><span class="m" id="scCount"></span></div>
+          <form class="toolbar" id="scForm" autocomplete="off">
+            <input class="field" id="scName" placeholder="Name (e.g. Biology notes)" maxlength="40" style="flex:.7">
+            <input class="field" id="scUrl" placeholder="Link (e.g. docs.google.com/document/...)" maxlength="500">
+            <button class="btn primary" type="submit">Add shortcut</button>
+          </form>
+          <div class="status-msg" id="scMsg"></div>
+          <div class="tiles" id="scTiles" style="margin-top:8px"></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2 class="h">Keyboard shortcuts</h2></div>
+          <div class="kbd-list">
+            <span>Tabs</span><kbd>Alt + T</kbd>
+            <span>Bookmarks</span><kbd>Alt + B</kbd>
+            <span>Search</span><kbd>/</kbd>
+            <span>Home</span><kbd>Alt + H</kbd>
+            <span>Approved sites</span><kbd>Alt + S</kbd>
+            <span>Shortcuts</span><kbd>Alt + K</kbd>
+            <span>History</span><kbd>Alt + Y</kbd>
+            <span>Downloads</span><kbd>Alt + J</kbd>
+            <span>Open shortcut 1 to 9</span><kbd>Alt + 1…9</kbd>
+            <span>rOS home from any page</span><kbd>Alt + Shift + H</kbd>
+            <span>Open tabs from any page</span><kbd>Alt + Shift + U</kbd>
+            <span>Go back from any page</span><kbd>Alt + Shift + ←</kbd>
+          </div>
+        </section>
+      </div>
+
+      <!-- HISTORY -->
+      <div class="content" data-view="history" hidden>
+        <div class="page-head"><div><h1>History</h1><p>Pages you opened in the last 30 days.</p></div></div>
+        <div class="toolbar"><input class="field" id="histFilter" type="search" placeholder="Search history"></div>
+        <section class="card"><div class="list" id="histList"></div></section>
+      </div>
+
+      <!-- DOWNLOADS -->
+      <div class="content" data-view="downloads" hidden>
+        <div class="page-head"><div><h1>Downloads</h1><p>Files you downloaded. Files that open as web pages are blocked.</p></div></div>
+        <section class="card"><div class="list" id="dlList"></div></section>
+        <section class="card" id="dlBlockedCard" hidden><div class="card-head"><h2 class="h">Blocked downloads</h2></div><div class="list" id="dlBlocked"></div></section>
+      </div>
+
+
+      <!-- TABS -->
+      <div class="content" data-view="tabs" hidden>
+        <div class="page-head"><div><h1>Tabs</h1><p>Your open tabs. In lockdown, this and the rOS bar replace Chrome's tab strip.</p></div><button class="btn primary" id="newTab" type="button">New tab</button></div>
+        <section class="card"><div class="list" id="tabList"></div></section>
+      </div>
+
+      <!-- BOOKMARKS -->
+      <div class="content" data-view="bookmarks" hidden>
+        <div class="page-head"><div><h1>Bookmarks</h1><p>Bookmarks from your school and your own. Ones that aren't approved are locked.</p></div></div>
+        <div class="toolbar"><input class="field" id="bmFilter" type="search" placeholder="Search bookmarks"></div>
+        <div id="bmGroups" style="display:flex;flex-direction:column;gap:24px"></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="content" data-view="settings" hidden>
+        <div class="page-head"><div><h1>Settings</h1><p>Make rOS yours. Anything that affects safety is set by your school.</p></div></div>
+        <div class="set-grid">
+        <section class="card">
+          <div class="sw-group">You</div>
+          <div class="sw-row"><div class="sw-txt"><b>Your name</b><span id="nameSub">The name rOS greets you with. Your account name stays the same.</span></div>
+            <form class="name-form" id="nameForm" autocomplete="off"><input class="field" id="nameInput" maxlength="40" placeholder="First name"><button class="btn sm primary" type="submit">Save</button><button class="btn sm" id="nameReset" type="button" hidden>Reset</button></form></div>
+          <div class="sw-group">Colors</div>
+          <div class="note school-note" id="schoolColorsNote" hidden></div>
+          <div class="sw-row" id="schoolColorsRow" hidden><div class="sw-txt"><b>Use school colors</b><span id="schoolColorsSub">Your school’s colors. Turn off to pick your own.</span></div><button class="switch" type="button" role="switch" data-bool="useSchoolColors" aria-label="Use school colors"></button></div>
+          <div class="own-colors" id="ownColors">
+          <div class="sw-row col"><div class="sw-txt"><b>Primary color</b><span>Buttons, highlights, the logo and the rOS bar. Text on it switches between dark and light by itself.</span></div>
+            <div class="swatches" id="swatches"></div></div>
+          <div class="sw-row col"><div class="sw-txt"><b>Secondary color</b><span>Supporting tiles and badges.</span></div>
+            <div class="swatches" id="secSwatches"></div></div>
+          <div class="sw-row col"><div class="sw-txt"><b>Background</b><span>The tone behind everything. Pick a light color for dark text.</span></div><div class="bg-row"><div class="seg" data-pref="surface"><button data-v="graphite">Graphite</button><button data-v="midnight">Midnight</button><button data-v="slate">Slate</button><button data-v="black">Black</button><button data-v="custom">Custom</button></div><label class="swatch custom" id="bgPick" title="Pick a background color"><input type="color" id="bgInput" aria-label="Pick a background color"><span>+</span></label></div></div>
+          <div class="contrast-note" id="contrastNote" role="status"></div>
+          </div>
+          <div class="sw-row"><div class="sw-txt"><b>Corners</b><span>Rounded or squared-off cards and buttons.</span></div><div class="seg" data-pref="corners"><button data-v="round">Rounded</button><button data-v="square">Square</button></div></div>
+          <div class="sw-row"><div class="sw-txt"><b>Text size</b><span>Size of text and buttons in rOS.</span></div><div class="seg" data-pref="uiScale"><button data-v="0.9">Small</button><button data-v="1">Default</button><button data-v="1.12">Large</button></div></div>
+        </section>
+        <section class="card">
+          <div class="sw-group">Home screen</div>
+          <div class="sw-row"><div class="sw-txt"><b>Clock</b><span>12-hour or 24-hour time.</span></div><div class="seg" data-pref="clock24"><button data-v="false">12-hour</button><button data-v="true">24-hour</button></div></div>
+          <div class="sw-row"><div class="sw-txt"><b>Moving grid</b><span>The animated grid behind the greeting.</span></div><button class="switch" type="button" role="switch" data-bool="heroAnim" aria-label="Moving grid"></button></div>
+          <div class="sw-row"><div class="sw-txt"><b>Focus timer</b><span>Under the clock on the home screen.</span></div><button class="switch" type="button" role="switch" data-bool="showFocus" aria-label="Focus timer"></button></div>
+          <div class="sw-row"><div class="sw-txt"><b>Show seconds</b><span>On the Home clock.</span></div><button class="switch" type="button" role="switch" data-bool="clockSeconds" aria-label="Show seconds"></button></div>
+          <div class="sw-row"><div class="sw-txt"><b>Widgets</b><span>Add, remove and move what’s on Home. There are dozens to pick from.</span></div><button class="btn sm" id="editWidgets" type="button">Edit widgets</button></div>
+        </section>
+        <section class="card">
+          <div class="sw-group">rOS bar</div>
+          <div class="sw-row"><div class="sw-txt"><b>Show on websites</b><span>Always on in full-screen kiosk, where it replaces the address bar and tabs.</span></div><div class="seg" data-pref="dockMode"><button data-v="auto">Auto</button><button data-v="always">Always</button></div></div>
+          <div class="sw-row"><div class="sw-txt"><b>Auto-hide</b><span>Slides away while you read. Move to the edge of the screen, or tap the handle, to bring it back.</span></div><button class="switch" type="button" role="switch" data-bool="dockAutoHide" aria-label="Auto-hide the rOS bar"></button></div>
+          <div class="sw-row"><div class="sw-txt"><b>Hide after</b><span>How long the bar waits before sliding away.</span></div><div class="seg" data-pref="dockHideDelay"><button data-v="1.5">1.5 s</button><button data-v="3">3 s</button><button data-v="6">6 s</button></div></div>
+          <div class="sw-row"><div class="sw-txt"><b>Style</b><span>Floating sits above the page with space around it. Mounted runs the full width along the edge, like a browser toolbar. Island sits in the middle of the edge and curves into it, like a laptop’s camera notch. Mounted and Island make room for themselves when auto-hide is off.</span></div><div class="seg" data-pref="dockStyle"><button data-v="floating">Floating</button><button data-v="mounted">Mounted</button><button data-v="island">Island</button></div></div>
+          <div class="sw-row"><div class="sw-txt"><b>Position</b><span>Where the bar sits on websites.</span></div><div class="seg" data-pref="dockPosition"><button data-v="bottom">Bottom</button><button data-v="top">Top</button></div></div>
+          <div class="sw-row"><div class="sw-txt"><b>Zoom buttons</b><span>Zoom in and out from the bar.</span></div><button class="switch" type="button" role="switch" data-bool="dockZoom" aria-label="Zoom buttons"></button></div>
+          <div class="sw-row"><div class="sw-txt"><b>Now playing</b><span>Show what's playing, with play/pause and mute.</span></div><button class="switch" type="button" role="switch" data-bool="dockMedia" aria-label="Now playing"></button></div>
+        </section>
+        <section class="card">
+          <div class="sw-group">Browsing</div>
+          <div class="sw-row"><div class="sw-txt"><b>Page zoom</b><span>Starting zoom for websites. You can still zoom each page from the rOS bar.</span></div><div class="seg" data-pref="pageZoom"><button data-v="0.9">90%</button><button data-v="1">100%</button><button data-v="1.1">110%</button><button data-v="1.25">125%</button><button data-v="1.5">150%</button></div></div>
+          <div class="sw-row"><div class="sw-txt"><b>Search suggestions</b><span>Sites, tabs, history and bookmarks as you type in rOS Search.</span></div><button class="switch" type="button" role="switch" data-bool="searchSuggest" aria-label="Search suggestions"></button></div>
+          <div class="sw-group">Startup</div>
+          <div class="sw-row"><div class="sw-txt"><b>Startup sequence</b><span>Full plays the whole sequence, Quick skips straight to the checks, Once a day plays it fully the first time each day.</span></div><div class="seg" data-pref="bootMode"><button data-v="full">Full</button><button data-v="quick">Quick</button><button data-v="daily">Once a day</button></div></div>
+          <div class="sw-row"><div class="sw-txt"><b>Watch it now</b><span>Plays the startup sequence.</span></div><button class="btn sm" id="replayBoot" type="button">Play now</button></div>
+          <div class="sw-row"><div class="sw-txt"><b>Reduce motion</b><span>Calmer startup and softer movement everywhere in rOS.</span></div><button class="switch" type="button" role="switch" id="prefReduce" aria-checked="false" aria-label="Reduce motion"></button></div>
+          <div class="sw-row"><div class="sw-txt"><b>Reset my settings</b><span>Puts everything on this page back to how it started.</span></div><button class="btn sm" id="prefsReset" type="button">Reset</button></div>
+        </section>
+        <section class="card" id="updCard">
+          <div class="sw-group">Updates</div>
+          <div class="sw-row"><div class="sw-txt"><b id="updTitle">rOS</b><span id="updSub">Checking…</span></div><span class="upd-dot" id="updDot"></span></div>
+          <div class="sw-row"><div class="sw-txt"><b>Check now</b><span>rOS also checks by itself every few hours. Updates install while the device is idle or the next time Chrome starts.</span></div><button class="btn sm" id="updCheck" type="button">Check for updates</button></div>
+          <div class="sw-row" id="updApplyRow" hidden><div class="sw-txt"><b>Update ready</b><span id="updApplySub">Restarts rOS. Open pages stay open.</span></div><button class="btn sm primary" id="updApply" type="button">Restart rOS now</button></div>
+          <div class="sw-row" id="updDevRow" hidden><div class="sw-txt"><b>Installed by hand</b><span>Chrome can’t update copies loaded with “Load unpacked”. Download the new version, or install rOS through Google Admin to get updates by itself.</span></div><a class="btn sm" id="updDownload" target="_blank" rel="noopener">Download</a></div>
+          <div class="sw-row"><div class="sw-txt"><b>What’s new</b><span>Release notes on GitHub.</span></div><a class="btn sm" id="updNotes" href="https://github.com/TheFarawayDev/referendum-os/releases" target="_blank" rel="noopener">Open</a></div>
+        </section>
+        </div>
+        <section class="card">
+          <div class="card-head"><h2 class="h">Managed by your school</h2></div>
+          <div class="list" id="managedList"></div>
+        </section>
+      </div>
+
+      <!-- EXTENSIONS -->
+      <div class="content" data-view="extensions" hidden>
+        <div class="page-head"><div><h1>Extensions</h1><p>Chrome's extensions page opens here. Students can't add, remove or turn off extensions.</p></div></div>
+        <div class="stats mini-stats">
+          <div class="stat baby"><div class="k">Installed</div><div class="v" id="exTotal">0</div></div>
+          <div class="stat"><div class="k">Turned on</div><div class="v" id="exOn">0</div></div>
+          <div class="stat"><div class="k">Installed by school</div><div class="v" id="exSchool">0</div></div>
+          <div class="stat gray"><div class="k">Works with rOS</div><div class="v" id="exTrusted">0</div></div>
+        </div>
+        <div class="toolbar">
+          <input class="field" id="exFilter" type="search" placeholder="Search extensions">
+          <div class="seg" id="exSeg"><button data-v="all" class="on">All</button><button data-v="tools">Classroom tools</button><button data-v="school">School</button><button data-v="off">Off</button></div>
+        </div>
+        <div id="exSections" style="display:flex;flex-direction:column;gap:24px"></div>
+      </div>
+
+      <!-- CONTROLS -->
+      <div class="content" data-view="controls" hidden>
+        <div class="page-head"><div><h1>Controls</h1><p data-device>What rOS protects on this Chromebook.</p></div></div>
+        <div class="admin-bar" id="adminBar">
+          <div class="ab-ico" id="abIco"></div>
+          <div class="ab-txt"><b id="abTitle">Locked by your school</b><span id="abSub">Unlock with the admin code to change these switches on this Chromebook.</span></div>
+          <div class="ab-actions" id="abActions"></div>
+        </div>
+        <section class="card school-card" id="schoolCard">
+          <div class="sc-l"><b>School</b><span class="sn-note"></span></div>
+          <form class="sn-row" id="snForm2" autocomplete="off"><input class="field" id="snInput2" maxlength="80" placeholder="Your school" aria-label="School name"><button class="btn sm" type="submit">Save name</button></form>
+          <button class="btn sm" type="button" id="scBrand">Logo and colors</button>
+        </section>
+        <div class="update-bar" id="updateBar" hidden><div><b>rOS is half updated</b><span>Chrome is still running the previous version in the background, so new settings can’t be saved yet.</span></div><button class="btn primary" id="updateGo" type="button">Finish update</button></div>
+ <section class="card adapt-card" id="adaptCard" hidden>
+          <div class="adapt-top">
+            <div><div class="card-sub">Adaptive protection</div><div class="adapt-head"><span class="adapt-level" id="adaptLevel">Normal</span></div></div>
+            <button class="reset" id="adaptReset" type="button" hidden>Reset to Normal</button>
+          </div>
+          <div class="adapt-track"><i id="adaptMeter"></i><span class="t1"></span><span class="t2"></span></div>
+          <div class="adapt-scale"><span>Normal</span><span>Heightened</span><span>Strict</span></div>
+          <p class="adapt-sub" id="adaptSub"></p>
+          <div class="adapt-list" id="adaptList"></div>
+        </section>
+        <div class="sw-tools">
+          <input class="field sw-find" id="swFilter" type="search" placeholder="Find a setting: YouTube, explicit, VPN…" aria-label="Find a setting">
+          <div class="seg" id="swShow"><button data-v="all" class="on" type="button">All</button><button data-v="changed" type="button">Changed here <span id="swChangedN"></span></button><button data-v="off" type="button">Off</button></div>
+        </div>
+        <nav class="sw-jump" id="swJump" aria-label="Jump to a section"></nav>
+        <section class="card"><div id="switches"></div></section>
+        <section class="card" id="ftCard">
+          <div class="card-head">
+            <div><h2 class="h">Blocked download types</h2><p class="card-sub">Only files ending in these are stopped. Everything else downloads normally.</p></div>
+            <div class="ft-head-r"><button class="reset" id="ftReset" type="button" hidden>Use school list</button><span class="ft-status" id="ftStatus"></span></div>
+          </div>
+          <p class="ft-note" id="ftNote" hidden></p>
+          <div class="ft-grid" id="ftChips"></div>
+          <div class="ft-section" id="ftPresetRow" hidden>
+            <div class="ft-label">Quick add</div>
+            <div class="ft-presets" id="ftPresets"></div>
+          </div>
+          <div class="ft-bottom">
+            <form class="ft-add" id="ftForm" autocomplete="off" hidden>
+              <div class="ft-label">Add a type</div>
+              <div class="ft-inline"><span class="ft-dot">.</span><input class="field" id="ftInput" placeholder="exe" maxlength="9" aria-label="File ending to block"><button class="btn" type="submit">Block</button></div>
+            </form>
+            <div class="ft-test">
+              <div class="ft-label">Try a file name</div>
+              <input class="field" id="ftTest" placeholder="e.g. cart.p8 or game.html" maxlength="120" aria-label="File name to test">
+              <div class="ft-test-out" id="ftTestOut" role="status"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ADMIN -->
+      <div class="content" data-view="admin" hidden>
+        <div class="admin-wrap">
+          <div class="card" id="adminLocked">
+            <div class="shield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5 19 6v5.5c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6z"/><rect x="9" y="10.5" width="6" height="5" rx="1"/><path d="M10.5 10.5V9a1.5 1.5 0 0 1 3 0v1.5"/></svg></div>
+            <h2>Admin access</h2>
+            <p>Enter the admin code to pause rOS or change its controls.</p>
+            <div class="pins" id="pins"></div>
+            <div class="keypad" id="keypad"></div>
+            <div class="admin-msg" id="adminMsg" role="status"></div>
+          </div>
+        </div>
+        <div class="console" id="adminOpen" hidden>
+          <div class="page-head">
+            <div><h1>Admin console</h1><p data-device>Everything changed here applies to this Chromebook only.</p></div>
+            <div class="session-chip" id="sessChip">
+              <span class="sc-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle id="scArc" cx="18" cy="18" r="15.5"/></svg></span>
+              <span class="sc-t"><b id="adminTimer">10:00</b><small>until it locks</small></span>
+              <button class="btn sm" id="adminMore" type="button">+ time</button>
+              <button class="btn sm danger" id="adminLock" type="button">Lock now</button>
+            </div>
+          </div>
+
+          <div class="stats con-stats">
+            <div class="stat" id="csMode"><div class="k">Protection</div><div class="v">On</div><div class="s"></div></div>
+            <div class="stat" id="csChanged"><div class="k">Changed here</div><div class="v">0</div><div class="s"></div></div>
+            <div class="stat" id="csAdaptive"><div class="k">Adaptive level</div><div class="v">Normal</div><div class="s"></div></div>
+            <div class="stat" id="csBlocked"><div class="k">Blocked today</div><div class="v">0</div><div class="s"></div></div>
+          </div>
+
+          <div class="con-grid">
+            <section class="card">
+              <div class="card-head"><div><h2 class="h" data-device>Pause rOS on this Chromebook</h2><p class="card-sub" id="pauseSub">Students browse with only the school filter while rOS is paused.</p></div></div>
+              <div class="pause-row" id="pauseRow">
+                <button class="btn" data-pause="15" type="button">15 minutes</button>
+                <button class="btn" data-pause="60" type="button">1 hour</button>
+                <button class="btn" data-pause="restart" type="button">Until Chrome restarts</button>
+              </div>
+              <div class="paused-now" id="pausedNow" hidden>
+                <span id="conPausedText">Paused</span>
+                <button class="btn primary sm" id="conResume" type="button">Resume now</button>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-head"><div><h2 class="h">Go to</h2><p class="card-sub">Admin pages unlocked for this session.</p></div></div>
+              <div class="jump-grid">
+                <button class="jump" data-go="controls" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><rect x="13" y="5" width="4" height="4" rx="1"/><rect x="7" y="15" width="4" height="4" rx="1"/></svg><b>Controls</b><span>Switches and downloads</span></button>
+                <button class="jump" data-go="extensions" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 5a2 2 0 1 1 4 0v1h4v4h1a2 2 0 1 1 0 4h-1v4h-4v-1a2 2 0 1 0-4 0v1H5v-4h1a2 2 0 1 0 0-4H5V6h4z"/></svg><b>Extensions</b><span>Classroom tools</span></button>
+                <button class="jump" data-go="sites" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><b>Approved sites</b><span>Check any address</span></button>
+                <button class="jump" id="conRefresh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><b>Refresh lists</b><span id="conUpdated">From policy and Sheet</span></button>
+              </div>
+            </section>
+
+            <section class="card span2">
+              <div class="card-head">
+                <div><h2 class="h" data-device>Changed on this Chromebook</h2><p class="card-sub">Differences from what the school set. Everything else follows school policy.</p></div>
+                <button class="btn sm" id="adminRestore" type="button">Restore all</button>
+              </div>
+              <div class="list diff-list" id="diffList"></div>
+            </section>
+
+            <section class="card span2" id="brandCard">
+              <div class="card-head"><div><h2 class="h">School branding</h2><p class="card-sub">Your school’s logo beside the rOS logo, and your colors across rOS. Text colors are picked automatically so everything stays readable.</p></div></div>
+              <div class="brand-grid">
+                <div class="brand-logo-col">
+                  <form class="sn-form" id="snForm" autocomplete="off"><label for="snInput">School name</label><div class="sn-row"><input class="field" id="snInput" maxlength="80" placeholder="Your school"><button class="btn sm" type="submit">Save</button></div><p class="fine sn-note"></p></form>
+                  <div class="lockup-preview" id="lockPreview"></div>
+                  <div class="brand-actions">
+                    <label class="btn sm" id="logoPickBtn"><input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" hidden>Upload logo</label>
+                    <button class="btn sm" id="logoRemove" type="button" hidden>Remove</button>
+                  </div>
+                  <div class="plate-row"><span>Backdrop</span><div class="seg" id="bcPlate"><button data-v="white" type="button">White</button><button data-v="auto" type="button">Auto</button><button data-v="dark" type="button">Dark</button><button data-v="none" type="button">None</button></div></div>
+                  <p class="fine" id="logoNote">PNG, JPG, SVG or WebP. A wide logo on a transparent background works best. It’s resized and kept on this device.</p>
+                </div>
+                <div class="brand-colors-col">
+                  <div class="color-field"><span>Primary</span><input type="color" id="bcPrimary"><button class="reset" type="button" data-clear="primary">Clear</button><i class="cf-ink" id="bcPrimaryInk"></i></div>
+                  <div class="color-field"><span>Secondary</span><input type="color" id="bcSecondary"><button class="reset" type="button" data-clear="secondary">Clear</button><i class="cf-ink" id="bcSecondaryInk"></i></div>
+                  <div class="color-field"><span>Background</span><input type="color" id="bcBackground"><button class="reset" type="button" data-clear="background">Clear</button><i class="cf-ink" id="bcBackgroundInk"></i></div>
+                  <div class="sw-row slim"><div class="sw-txt"><b>Students can pick their own colors</b><span>Off: everyone sees the school colors.</span></div><button class="switch" type="button" role="switch" id="bcLetStudents" aria-label="Students can pick their own colors"></button></div>
+                  <div class="brand-preview" id="brandPreview">
+                    <div class="bp-bg"><b>Preview</b><span>Body text on your background</span><div class="bp-row"><span class="bp-btn">Primary button</span><span class="bp-tile">Secondary tile</span></div></div>
+                  </div>
+                  <div class="code-actions"><button class="btn primary" id="bcSave" type="button">Save colors</button><span class="status-msg" id="bcMsg"></span></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="card span2" id="reqCard">
+              <div class="card-head"><div><h2 class="h">Site requests</h2><p class="card-sub">What students see when they ask for a blocked site.</p></div></div>
+              <div class="seg" id="reqMode"><button data-v="sheet" type="button">rOS form → Google Sheet</button><button data-v="form" type="button">Google Form</button><button data-v="off" type="button">Off</button></div>
+              <div class="req-pane" id="reqSheet">
+                <p class="fine" id="reqSheetStatus"></p>
+                <div class="sw-row slim"><div class="sw-txt"><b>Ask which class it’s for</b><span>Class or teacher, so the right person sees it.</span></div><button class="switch" type="button" role="switch" id="reqAskClass" aria-label="Ask which class it’s for"></button></div>
+                <div class="sw-row slim"><div class="sw-txt"><b>Ask how long it’s needed</b><span>Today, this week, or the rest of the year.</span></div><button class="switch" type="button" role="switch" id="reqAskWhen" aria-label="Ask how long it’s needed"></button></div>
+              </div>
+              <div class="req-pane" id="reqForm" hidden>
+                <form class="req-link" id="reqLinkForm" autocomplete="off">
+                  <input class="field" id="reqFormUrl" placeholder="Google Form link, or its pre-filled link" maxlength="500">
+                  <button class="btn" type="submit">Read form</button>
+                </form>
+                <p class="fine">rOS opens the form with the student’s details already filled in. Match each question to what rOS should put there. If rOS can’t read the form, use <b>Get pre-filled link</b> in Google Forms, type <i>url</i>, <i>email</i>, <i>name</i>, <i>reason</i> or <i>class</i> into the matching questions, and paste that link.</p>
+                <div class="req-map" id="reqMap"></div>
+                <div class="code-actions" id="reqFormActions" hidden><button class="btn primary" id="reqSave" type="button">Save form</button><button class="btn" id="reqTest" type="button">Open a test</button></div>
+              </div>
+              <div class="status-msg" id="reqMsg" role="status"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-head"><div><h2 class="h">Admin code</h2><p class="card-sub" id="codeSub"></p></div><span class="tag" id="codeTag"></span></div>
+              <form class="code-form" id="codeForm" autocomplete="off">
+                <label><span>Current code</span><input class="field" id="codeCur" type="password" inputmode="numeric" maxlength="12" autocomplete="off"></label>
+                <label><span>New code</span><input class="field" id="codeNew" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password" placeholder="6 to 12 digits"></label>
+                <label><span>New code again</span><input class="field" id="codeNew2" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password"></label>
+                <div class="code-actions">
+                  <button class="btn primary" type="submit">Change code</button>
+                  <button class="btn" id="codeDefault" type="button" hidden>Use default code</button>
+                </div>
+                <div class="status-msg" id="codeMsg" role="status"></div>
+              </form>
+            </section>
+
+            <section class="card">
+              <div class="card-head"><div><h2 class="h">Admin session</h2><p class="card-sub">How long admin stays unlocked. Each change resets the timer.</p></div></div>
+              <div class="seg" id="sessSeg"><button data-v="5" type="button">5 min</button><button data-v="10" type="button">10 min</button><button data-v="20" type="button">20 min</button><button data-v="30" type="button">30 min</button></div>
+              <ul class="con-notes">
+                <li>Admin locks when Chrome restarts, whatever is left.</li>
+                <li>Five wrong codes lock the keypad for 5 minutes.</li>
+                <li>Admin unlocked in one rOS tab is unlocked in all of them.</li>
+              </ul>
+            </section>
+
+            <section class="card span2">
+              <div class="card-head"><div><h2 class="h">Admin activity</h2><p class="card-sub" data-device>Unlocks, wrong codes and changes on this Chromebook. Encrypted, and only shown here.</p></div></div>
+              <div class="list" id="adminLogList"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <footer class="foot"><span id="updated"></span><span>rOS 2.8.0 · TheFarawayDev</span></footer>
+    </div>
+
+    <!-- Right rail -->
+    <aside class="rail" id="rail">
+      <!-- Starts compact: a strip of icons. Click one to bring the panel out. -->
+      <div class="rail-mini">
+        <button class="rail-btn" type="button" data-rail="activity" title="Activity" aria-label="Show activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg><i class="rail-badge" id="railBadge" hidden></i></button>
+        <button class="rail-btn" type="button" data-rail="status" title="Status" aria-label="Show status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5 19 6v5.5c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6z"/><path d="m9.5 12 1.8 1.8 3.4-3.6" stroke-linecap="round"/></svg></button>
+        <button class="rail-btn" type="button" data-rail="groups" title="Your groups" aria-label="Show your groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><circle cx="17" cy="8" r="2.5"/><path d="M15.5 13.6c2.4-.3 4.4 1.1 5 3.9"/></svg></button>
+      </div>
+      <div class="rail-full">
+        <button class="rail-close" id="railClose" type="button" title="Tuck the panel away" aria-label="Tuck the panel away"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="rail-sec" id="railActivity"><h2 class="h">Activity</h2><div id="activity"></div></div>
+        <div class="rail-sec" id="railStatus"><h2 class="h">Status</h2><div id="status"></div></div>
+        <div class="rail-sec" id="railGroups"><h2 class="h">Your groups</h2><div id="groups"></div></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Unlock modal (used by Controls and the popup) -->
+  <div class="modal-scrim" id="unlockModal" hidden>
+    <div class="modal admin-wrap">
+      <div class="card">
+        <button class="iconbtn modal-x" id="unlockClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <div class="shield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5 19 6v5.5c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6z"/><rect x="9" y="10.5" width="6" height="5" rx="1"/><path d="M10.5 10.5V9a1.5 1.5 0 0 1 3 0v1.5"/></svg></div>
+        <h2>Admin code</h2>
+        <p id="unlockWhy">Enter the admin code to change this setting.</p>
+        <div class="pins" id="mPins"></div>
+        <div class="keypad" id="mKeypad"></div>
+        <div class="admin-msg" id="mMsg" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <!-- Customize Home: slides in from the right, with Home still visible beside it. -->
+  <aside class="wdrawer" id="wDrawer" aria-label="Customize Home" hidden>
+    <div class="wd-head">
+      <div><h2>Customize Home</h2><p class="card-sub" id="wgCount"></p></div>
+      <button class="btn sm primary" id="wgClose" type="button">Done</button>
+    </div>
+    <div class="seg wd-tabs" id="wdTabs"><button type="button" data-t="add">Add widgets</button><button type="button" data-t="mine">On Home <span id="wdMineN"></span></button></div>
+    <div class="wd-pane" id="wdAdd">
+      <label class="wd-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="wgSearch" type="search" placeholder="Find a widget: timer, notes, GPA, binary…" aria-label="Find a widget"></label>
+      <div class="wd-cats" id="wgCats"></div>
+      <div class="wd-list" id="wgList"></div>
+    </div>
+    <div class="wd-pane" id="wdMine" hidden>
+      <p class="wd-hint">Drag to reorder, or use the arrows. The search bar always stays at the top.</p>
+      <ol class="wd-mine" id="wdMineList"></ol>
+    </div>
+    <div class="wd-foot"><button class="btn sm" id="wgReset" type="button">Reset to the standard home</button></div>
+  </aside>
+  <div class="modal-scrim" id="confirmModal" hidden>
+    <div class="modal confirm">
+      <div class="card">
+        <div class="cf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 21 19H3z"/><path d="M12 10v4M12 16.8v.2"/></svg></div>
+        <h2 id="cfTitle">Turn this off?</h2>
+        <p id="cfBody"></p>
+        <div class="cf-actions"><button class="btn" id="cfNo" type="button">Keep it on</button><button class="btn danger" id="cfYes" type="button">Turn off</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="qs-pop" id="qsPanel" role="dialog" aria-label="Quick settings" hidden></div>
+  <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button class="toast-act" id="toastAct" type="button" hidden>Undo</button></div>
+
+  <script src="keys.js"></script>
+  <script src="secure.js"></script>
+  <script src="theme.js"></script>
+  <script src="qs.js"></script>
+  <script src="widgets.js"></script>
+  <script src="home.js"></script>
+</body>
+</html>

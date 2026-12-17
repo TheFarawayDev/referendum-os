@@ -1,0 +1,122 @@
+{
+  "orgName": {
+    "Value": "Carroll High School"
+  },
+  "mode": {
+    "Value": "enforce"
+  },
+  "takeover": {
+    "Value": true
+  },
+  "lockBrowserPages": {
+    "Value": true
+  },
+  "blockProxies": {
+    "Value": true
+  },
+  "blockCloaking": {
+    "Value": true
+  },
+  "blockDownloads": {
+    "Value": true
+  },
+  "hideAiOverviews": {
+    "Value": true
+  },
+  "filterSearchResults": {
+    "Value": true
+  },
+  "bootAnimation": {
+    "Value": true
+  },
+  "useDefaultSites": {
+    "Value": true
+  },
+  "useDefaultRestricted": {
+    "Value": true
+  },
+  "alwaysAllow": {
+    "Value": [
+      "nacs.instructure.com"
+    ]
+  },
+  "alwaysBlock": {
+    "Value": []
+  },
+  "groups": {
+    "Value": {
+      "Science": [
+        "phet.colorado.edu",
+        "chemcollective.org"
+      ],
+      "Math": [
+        "deltamath.com",
+        "mathplayground.com"
+      ]
+    }
+  },
+  "assignments": {
+    "Value": {
+      "*": [
+        "Science",
+        "Math"
+      ]
+    }
+  },
+  "students": {
+    "Value": {}
+  },
+  "pinned": {
+    "Value": [
+      {
+        "label": "Classroom",
+        "url": "https://classroom.google.com"
+      },
+      {
+        "label": "Drive",
+        "url": "https://drive.google.com"
+      },
+      {
+        "label": "Canvas",
+        "url": "https://nacs.instructure.com"
+      }
+    ]
+  },
+  "remoteConfigUrl": {
+    "Value": ""
+  },
+  "refreshMinutes": {
+    "Value": 15
+  },
+  "blockChromeShortcuts": {
+    "Value": true
+  },
+  "schoolLogoUrl": {
+    "Value": "https://www.example.org/logo-wide.png"
+  },
+  "brandPrimary": {
+    "Value": "#8b1e3f"
+  },
+  "brandSecondary": {
+    "Value": "#d4a028"
+  },
+  "lockColors": {
+    "Value": false
+  },
+  "requestMode": {
+    "Value": "form"
+  },
+  "requestFormUrl": {
+    "Value": "https://docs.google.com/forms/d/e/YOUR_FORM_ID/viewform"
+  },
+  "requestFormFields": {
+    "Value": {
+      "url": "entry.1001",
+      "email": "entry.1002",
+      "reason": "entry.1003"
+    }
+  },
+  "schoolLogoBackdrop": {
+    "Value": "white"
+  }
+}

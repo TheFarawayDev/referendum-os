@@ -1,0 +1,5 @@
+# Never commit the signing key
+*.pem
+build/
+node_modules/
+.DS_Store

@@ -1,0 +1,193 @@
+{
+  "manifest_version": 3,
+  "name": "Referendum OS (rOS)",
+  "short_name": "rOS",
+  "version": "2.8.0",
+  "description": "Referendum OS: a managed layer for school Chromebooks. Per-group and per-student allowlists, AI Overviews hidden, proxy and cloaking blocks, Lockdown Browser friendly. By TheFarawayDev.",
+  "author": "TheFarawayDev",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "declarativeNetRequest",
+    "storage",
+    "alarms",
+    "identity",
+    "identity.email",
+    "webNavigation",
+    "favicon",
+    "tabs",
+    "history",
+    "downloads",
+    "downloads.open",
+    "management",
+    "bookmarks",
+    "background",
+    "idle",
+    "power",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "storage": {
+    "managed_schema": "managed_schema.json"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "keys.js",
+        "guard.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    },
+    {
+      "matches": [
+        "https://www.google.com/*",
+        "https://google.com/*"
+      ],
+      "js": [
+        "google.js"
+      ],
+      "css": [
+        "google.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "exclude_matches": [
+        "*://*.respondus.com/*",
+        "*://*.respondus2.com/*",
+        "*://*.lightspeedsystems.com/*",
+        "*://*.lightspeedsystems.app/*",
+        "*://*.goguardian.com/*",
+        "*://*.securly.com/*",
+        "*://*.hapara.com/*",
+        "*://*.linewize.net/*",
+        "*://*.gaggle.net/*",
+        "*://*.iboss.com/*",
+        "*://respondus.com/*",
+        "*://respondus2.com/*",
+        "*://lightspeedsystems.com/*",
+        "*://goguardian.com/*",
+        "*://securly.com/*",
+        "*://hapara.com/*"
+      ],
+      "js": [
+        "qs.js",
+        "dock.js"
+      ],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*"
+      ],
+      "js": [
+        "youtube.js"
+      ],
+      "css": [
+        "youtube.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://open.spotify.com/*",
+        "https://music.youtube.com/*",
+        "https://music.apple.com/*",
+        "https://music.amazon.com/*"
+      ],
+      "js": [
+        "music.js"
+      ],
+      "css": [
+        "music.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://*.google.com/*"
+      ],
+      "exclude_matches": [
+        "https://accounts.google.com/*"
+      ],
+      "js": [
+        "account.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "blocked.html",
+        "blocked.js",
+        "ui.css",
+        "icons/logo.svg",
+        "_favicon/*"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "use_dynamic_url": false
+    }
+  ],
+  "action": {
+    "default_title": "rOS",
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "commands": {
+    "ros-home": {
+      "suggested_key": {
+        "default": "Alt+Shift+H",
+        "chromeos": "Alt+Shift+H"
+      },
+      "description": "Go to rOS home"
+    },
+    "ros-tabs": {
+      "suggested_key": {
+        "default": "Alt+Shift+U",
+        "chromeos": "Alt+Shift+U"
+      },
+      "description": "Show open tabs"
+    },
+    "ros-back": {
+      "suggested_key": {
+        "default": "Alt+Shift+Left",
+        "chromeos": "Alt+Shift+Left"
+      },
+      "description": "Go back (works on pages without the rOS bar)"
+    }
+  },
+  "oauth2": {
+    "client_id": "YOUR_CLIENT_ID.apps.googleusercontent.com",
+    "scopes": [
+      "openid",
+      "email",
+      "profile"
+    ]
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1WhV8CAAxqN7biPMe6F/OBbCr1dFqQUOGl5XLIwDeTuvD6gfcLosrkoo5vM5YVUzd87uvDDSbid7GNiK7GQNjsiWMkX9EtzlOhu6CiYEKUQEedEb1yA3gTytlEAp+iXGiI6hmh6BtBJN6RwmC1+yhEh4zV3C5MtZyAeeRSPXA05yJGCjH3Twb5YEigK1wAcXZt0d+PB/FvgM3Uanz5gP0LjTiZyIVYl+1oAx7nvQBG5Uuy+uXHI5QDrIjtgoFlVoomH0Tzd2SkpOj7vO5OpK9t/hKyJwC0RTC/nhmbr0XZpK6K6jKxlfot4Tdq+4/oVRNXU7szSu25g2HDZqYe8vaQIDAQAB",
+  "update_url": "https://github.com/TheFarawayDev/referendum-os/releases/latest/download/updates.xml"
+}
