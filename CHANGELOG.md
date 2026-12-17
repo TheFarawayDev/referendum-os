@@ -1,5 +1,13 @@
 # rOS changelog
 
+## New in 2.9.2
+
+- **Type in the bar's address box.** Click the address on the rOS bar, or press Ctrl+L, Alt+D or F6, to type a web address or a search.
+  - **Suggestions:** go to the address, search Google, switch to an open tab, or open a bookmark or a page from history. Ones that are blocked are marked.
+  - **Keys:** arrow keys choose a suggestion, Tab fills in an address, and Esc puts the page's address back. Enter goes to exactly what you typed unless you picked a suggestion.
+  - **Same rules as the Home search:** SafeSearch, no AI Overviews, and only web addresses open; `javascript:`, `chrome://` and the like are refused.
+  - **Typing stays private:** keys typed in the box never reach the page, so sites' own shortcuts don't fire.
+
 ## New in 2.9.1
 
 - **Videos, News and Images in the rOS layout.** Every search tab now uses the rOS results page.

@@ -366,7 +366,7 @@
 
   // Must match VERSION in background.js. If they differ, Chrome is still running an older
   // rOS background after an update, and rOS reloads itself once to finish the update.
-  const ROS_VERSION = '2.9.1';
+  const ROS_VERSION = '2.9.2';
   // If they differ, Chrome is still running the old background worker after the files
   // were replaced. rOS doesn't reload itself, because a reload at the wrong moment can
   // leave the extension off. It shows a banner instead, and an admin can finish the update.

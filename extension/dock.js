@@ -19,6 +19,12 @@
     back: I('<path d="M15 5l-7 7 7 7"/>'),
     fwd: I('<path d="M9 5l7 7-7 7"/>'),
     reload: I('<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/>'),
+    sSearch: I('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+    sGlobe: I('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
+    sTab: I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/>'),
+    sStar: I('<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>'),
+    sClock: I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    sBlock: I('<circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/>'),
     lock: I('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
     tabs: I('<rect x="3.5" y="6" width="17" height="13" rx="2"/><path d="M3.5 10h17M8 6V4.5h8V6"/>'),
     plus: I('<path d="M12 5v14M5 12h14"/>'),
@@ -90,6 +96,27 @@
   .addr { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 9px; background: var(--d-card, #25282c); min-width: 220px; max-width: 360px; }
   .addr svg { width: 14px; height: 14px; color: var(--acc); flex: none; }
   .addr .h { font-weight: 600; white-space: nowrap; }
+  /* The address box: click (or Ctrl+L) to type an address or a search. */
+  .addr { cursor: text; transition: max-width .25s cubic-bezier(.2,.8,.2,1), min-width .25s cubic-bezier(.2,.8,.2,1), box-shadow .15s, background .15s; }
+  .addr:hover { background: var(--d-hover, #30343a); }
+  .addr.editing { min-width: min(560px, 52vw); max-width: min(560px, 52vw); background: var(--d-card, #25282c); box-shadow: 0 0 0 2px rgba(var(--acc-rgb), .55); }
+  .dock.mounted .addr.editing { max-width: none; }
+  .addr.editing .h, .addr.editing .t, .addr.editing .fav { display: none; }
+  .addr input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--d-ink, #eef1f4); font: 500 13.5px "Inter", system-ui, sans-serif; padding: 0; }
+  .addr input::selection { background: rgba(var(--acc-rgb), .35); }
+  .pop.addrsugg { width: 520px; padding: 6px; left: var(--ax, 50%); transform: none; animation: popUp .16s ease; }
+  .pop.addrsugg.top { animation-name: popDown; }
+  @keyframes popUp { from { opacity: 0; transform: translateY(6px); } } @keyframes popDown { from { opacity: 0; transform: translateY(-6px); } }
+  .sg { display: flex; align-items: center; gap: 11px; padding: 8px 10px; border-radius: 9px; cursor: pointer; min-width: 0; }
+  .sg.sel { background: rgba(var(--acc-rgb), .14); }
+  .sg .si { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--d-card2, #2d3136); color: var(--d-ink2, #c5cbd3); flex: none; }
+  .sg.sel .si { background: var(--acc); color: var(--acc-ink); }
+  .sg .si svg { width: 15px; height: 15px; }
+  .sg .st { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .sg .st b { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--d-ink, #eef1f4); }
+  .sg .st span { font-size: 11.5px; color: var(--d-muted, #8e959f); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sg .sk { font-size: 11px; color: var(--d-muted, #8e959f); flex: none; }
+  .sg.blocked .st b { color: var(--d-muted, #8e959f); } .sg.blocked .sk { color: #ff8a8a; }
   .addr .t { color: var(--d-muted, #8e959f); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .count { position: relative; }
   .count i { position: absolute; top: 4px; right: 3px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; background: var(--acc); color: var(--acc-ink); font: 700 10px/15px system-ui; font-style: normal; }
@@ -236,7 +263,7 @@
   <button class="b" id="back" title="Back">${ICON.back}</button>
   <button class="b" id="fwd" title="Forward">${ICON.fwd}</button>
   <button class="b" id="reload" title="Reload">${ICON.reload}</button>
-  <div class="addr" title=""><img class="fav" id="fav" alt="" hidden><span id="lockIco">${ICON.lock}</span><span class="h" id="hostName"></span><span class="t" id="pageTitle"></span></div>
+  <div class="addr" id="addr" title="Search or type a web address (Ctrl+L)" role="button" tabindex="0"><img class="fav" id="fav" alt="" hidden><span id="lockIco">${ICON.lock}</span><span class="h" id="hostName"></span><span class="t" id="pageTitle"></span><input id="addrIn" type="text" spellcheck="false" autocomplete="off" aria-label="Search or type a web address" hidden></div>
   <button class="b star" id="starBtn" title="Bookmark this page">${ICON.star}</button>
   <button class="b" id="copyBtn" title="Copy link">${ICON.link}</button>
   <div class="np" id="np" hidden>
@@ -260,6 +287,7 @@
 <div class="pop bottom" id="pop" hidden></div>
 <div class="pop bottom menu" id="menu" hidden></div>
 <div class="pop bottom menu qsp" id="qs" role="dialog" aria-label="Quick settings" hidden></div>
+<div class="pop bottom addrsugg" id="addrSugg" role="listbox" hidden></div>
 <div class="tip bottom" id="tip" hidden></div>
 <button class="mini bottom" id="mini" title="Show rOS bar" hidden>${LOGO}</button>
 <button class="peek bottom" id="peek" title="Show the rOS bar" aria-label="Show the rOS bar"><i></i></button>`;
@@ -271,7 +299,7 @@
   let wanted = false;
 
   function place(pos, style) {
-    for (const id of ['dock', 'pop', 'menu', 'qs', 'tip', 'mini', 'peek']) {
+    for (const id of ['dock', 'pop', 'menu', 'qs', 'addrSugg', 'tip', 'mini', 'peek']) {
       $(id).classList.toggle('top', pos === 'top');
       $(id).classList.toggle('bottom', pos !== 'top');
       $(id).classList.toggle('mounted', style === 'mounted');
@@ -334,7 +362,7 @@
     if (away) { away = false; $('dock').classList.remove('away'); $('peek').classList.remove('on'); }
   }
   function hideBar() {
-    if (!autoHide || collapsed || overBar || !$('pop').hidden || !$('menu').hidden || !$('qs').hidden || !wanted) return;
+    if (!autoHide || collapsed || overBar || !$('pop').hidden || !$('menu').hidden || !$('qs').hidden || editing || !wanted) return;
     away = true;
     $('dock').classList.add('away');
     $('peek').classList.add('on');
@@ -563,6 +591,100 @@
     if (m.classList.contains('top')) { m.style.top = (dr.bottom + 10) + 'px'; m.style.bottom = 'auto'; }
     else { m.style.bottom = (innerHeight - dr.top + 10) + 'px'; m.style.top = 'auto'; }
   }
+  /* ---------- Address box ----------
+   * Click the address (or press Ctrl+L, Alt+D or F6) to type a web address or a search.
+   * Suggestions: go to the address, search Google, open tabs, bookmarks and history (blocked
+   * ones are marked). Enter goes to exactly what's typed unless a suggestion was picked with
+   * the arrows or the mouse; Esc puts the address back. Keys typed here never reach the page.
+   */
+  let editing = false, sugItems = [], sugSel = 0, sugPicked = false, sugSeq = 0, sugTimer = 0;
+  const KIND_ICON = { go: 'sGlobe', search: 'sSearch', tab: 'sTab', bookmark: 'sStar', history: 'sClock', blocked: 'sBlock' };
+  const KIND_LABEL = { go: 'Go', search: 'Search', tab: 'Tab', bookmark: 'Bookmark', history: 'History', blocked: 'Blocked' };
+  function startEdit() {
+    if (editing || !wanted) return;
+    editing = true;
+    closeMenu(); closeQs(); $('pop').hidden = true;
+    const box = $('addr'), input = $('addrIn');
+    box.classList.add('editing'); input.hidden = false;
+    input.value = OWN ? '' : location.href;
+    input.placeholder = 'Search Google or type a web address';
+    showBar();
+    requestAnimationFrame(() => { input.focus(); input.select(); });
+  }
+  function endEdit() {
+    if (!editing) return;
+    editing = false;
+    clearTimeout(sugTimer); sugSeq++;
+    $('addr').classList.remove('editing'); $('addrIn').hidden = true; $('addrSugg').hidden = true;
+    armHide();
+  }
+  function placeSugg() {
+    const m = $('addrSugg'), a = $('addr').getBoundingClientRect(), dr = $('dock').getBoundingClientRect();
+    const w = Math.min(Math.max(a.width, 420), innerWidth - 16);
+    m.style.width = w + 'px';
+    m.style.setProperty('--ax', Math.max(8, Math.min(a.left, innerWidth - w - 8)) + 'px');
+    const top = $('dock').classList.contains('top');
+    m.classList.toggle('top', top); m.classList.toggle('bottom', !top);
+    if (top) { m.style.top = (dr.bottom + 8) + 'px'; m.style.bottom = 'auto'; } else { m.style.bottom = (innerHeight - dr.top + 8) + 'px'; m.style.top = 'auto'; }
+  }
+  function drawSugg() {
+    const m = $('addrSugg');
+    if (!editing || !sugItems.length) { m.hidden = true; return; }
+    m.replaceChildren(...sugItems.map((it, i) => {
+      const row = document.createElement('div');
+      row.className = 'sg' + (i === sugSel ? ' sel' : '') + (it.blocked ? ' blocked' : '');
+      row.setAttribute('role', 'option');
+      row.innerHTML = `<span class="si">${ICON[KIND_ICON[it.kind]] || ICON.sGlobe}</span><span class="st"><b></b><span></span></span><span class="sk"></span>`;
+      row.querySelector('b').textContent = it.title;
+      row.querySelector('.st span').textContent = it.sub || '';
+      row.querySelector('.sk').textContent = it.blocked && it.kind !== 'blocked' ? 'Blocked' : KIND_LABEL[it.kind] || '';
+      row.addEventListener('mousemove', () => { if (sugSel !== i) { sugSel = i; sugPicked = true; drawSugg(); } });
+      row.addEventListener('mousedown', (e) => { e.preventDefault(); go(it); });
+      return row;
+    }));
+    m.hidden = false; placeSugg();
+  }
+  async function go(it) {
+    const text = $('addrIn').value.trim();
+    if (it && it.kind === 'blocked') return tip('Browser and system addresses can’t be opened in rOS');
+    const msg = it ? (it.tabId ? { type: 'dockGo', tabId: it.tabId } : { type: 'dockGo', text: it.kind === 'search' ? it.title : it.url }) : { type: 'dockGo', text };
+    if (!msg.text && !msg.tabId) return;
+    const r = await send(msg);
+    if (r && r.error === 'blocked') return tip(r.why);
+    endEdit();
+  }
+  function suggest() {
+    const text = $('addrIn').value, seq = ++sugSeq;
+    clearTimeout(sugTimer);
+    if (!text.trim()) { sugItems = []; drawSugg(); return; }
+    sugTimer = setTimeout(async () => {
+      const r = await send({ type: 'dockSuggest', text });
+      if (seq !== sugSeq || !editing) return;
+      sugItems = (r && r.items) || []; sugSel = 0; sugPicked = false; drawSugg();
+    }, 60);
+  }
+  $('addr').addEventListener('mousedown', (e) => { if (!editing && e.target !== $('addrIn')) { e.preventDefault(); startEdit(); } });
+  $('addr').addEventListener('keydown', (e) => { if (!editing && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); startEdit(); } });
+  const input = $('addrIn');
+  input.addEventListener('input', () => { sugPicked = false; suggest(); });
+  input.addEventListener('blur', () => setTimeout(() => { if (editing && root.activeElement !== input) endEdit(); }, 120));
+  input.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape') { e.preventDefault(); endEdit(); input.blur(); }
+    else if (e.key === 'ArrowDown' && sugItems.length) { e.preventDefault(); sugSel = (sugSel + 1) % sugItems.length; sugPicked = true; drawSugg(); }
+    else if (e.key === 'ArrowUp' && sugItems.length) { e.preventDefault(); sugSel = (sugSel - 1 + sugItems.length) % sugItems.length; sugPicked = true; drawSugg(); }
+    else if (e.key === 'Enter') { e.preventDefault(); go(sugPicked && !$('addrSugg').hidden ? sugItems[sugSel] : null); }
+    else if (e.key === 'Tab' && sugItems[sugSel] && sugItems[sugSel].kind === 'go') { e.preventDefault(); input.value = sugItems[sugSel].title; suggest(); }
+  });
+  // Typing here never reaches the page (sites' own shortcuts stay quiet).
+  for (const ev of ['keyup', 'keypress', 'input', 'beforeinput']) input.addEventListener(ev, (e) => e.stopPropagation());
+  document.addEventListener('keydown', (e) => {
+    if (!wanted || editing) return;
+    const k = (e.key || '').toLowerCase();
+    if (((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && k === 'l') || (e.altKey && !e.ctrlKey && k === 'd') || e.key === 'F6') { e.preventDefault(); e.stopPropagation(); startEdit(); }
+  }, true);
+  addEventListener('resize', () => { if (editing && !$('addrSugg').hidden) placeSugg(); });
+
   /* The bar takes rOS's theme: surfaces, text, accent and cube colours, the same as rOS Home.
      With a school logo, the home button shows the split logo (rOS | school). */
   function applyTheme(t) {

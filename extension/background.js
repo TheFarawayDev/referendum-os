@@ -205,7 +205,7 @@ async function runRefresh(online) {
 let memState = null;
 // rOS pages check this. If Chrome kept an older background worker running after an
 // update, the page asks Chrome to reload rOS so both run the same version.
-const VERSION = '2.9.1'; // keep in step with manifest.json and ROS_VERSION in home.js
+const VERSION = '2.9.2'; // keep in step with manifest.json and ROS_VERSION in home.js
 
 // Content scripts can't use the encrypted store, so they get a copy of just the rules
 // in session storage: kept in memory only (never written to disk) and cleared when
@@ -1100,6 +1100,52 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
 
 /* ---------- rOS dock (the bar shown on every page in lockdown) ---------- */
 
+/* The bar's address box. Same rules as the rOS Home search: web addresses open (and say if
+ * they're blocked), anything else searches Google with SafeSearch and without AI Overviews. */
+const BLOCKED_SCHEMES = /^(chrome|chrome-extension|chrome-search|chrome-untrusted|edge|about|file|filesystem|view-source|javascript|data|blob|devtools|intent|ws|wss|ftp)\s*:/i;
+function webAddress(text) {
+  const t = text.trim();
+  if (BLOCKED_SCHEMES.test(t)) return { blocked: true };
+  if (/\s/.test(t)) return null;
+  let candidate;
+  if (/^https?:\/\//i.test(t)) candidate = t;
+  else if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([/?#]\S*)?$/i.test(t) && /\.[a-z]{2,}(:\d+)?([/?#]|$)/i.test(t)) candidate = 'https://' + t;
+  else return null;
+  try {
+    const u = new URL(candidate);
+    if (!/^https?:$/.test(u.protocol) || u.username || u.password) return { blocked: true };
+    return { url: u.toString() };
+  } catch { return null; }
+}
+function googleSearchUrl(q, state) {
+  const u = new URL('https://www.google.com/search');
+  u.searchParams.set('q', q); u.searchParams.set('safe', 'active');
+  if (!state || !state.switches || state.switches.hideAiOverviews !== false) u.searchParams.set('udm', '14');
+  return u.toString();
+}
+async function addressSuggestions(text, state, tab) {
+  const q = text.trim(), ql = q.toLowerCase();
+  const out = [], seen = new Set();
+  const opens = (url) => { try { const e = explainUrl(state, url, EXT_BASE); return !e || e.verdict !== 'blocked'; } catch { return true; } };
+  const add = (it) => { const k = it.tabId ? 'tab' + it.tabId : it.url; if (!k || seen.has(k)) return; seen.add(k); out.push(it); };
+  if (!q) return { items: [] };
+  const addr = webAddress(q);
+  if (addr && addr.blocked) add({ kind: 'blocked', title: q, sub: 'Browser and system addresses can’t be opened in rOS', url: 'blocked:' + q, blocked: true });
+  else if (addr) add({ kind: 'go', title: addr.url.replace(/^https?:\/\//, '').replace(/\/$/, ''), sub: opens(addr.url) ? 'Go to this site' : 'Blocked for you', url: addr.url, blocked: !opens(addr.url) });
+  add({ kind: 'search', title: q, sub: 'Search Google', url: googleSearchUrl(q, state) });
+  if (q.length < 2) return { items: out };
+  const match = (t) => (t.title || '').toLowerCase().includes(ql) || (t.url || '').toLowerCase().includes(ql);
+  const tabs = await chrome.tabs.query({ windowId: tab.windowId }).catch(() => []);
+  for (const t of tabs.filter((t) => t.id !== tab.id && /^https?:/.test(t.url || '') && match(t)).slice(0, 3)) add({ kind: 'tab', title: t.title || t.url, sub: 'Switch to this tab', url: t.url, tabId: t.id });
+  const marks = await chrome.bookmarks.search(q).catch(() => []);
+  for (const b of marks.filter((b) => b.url && /^https?:/.test(b.url)).slice(0, 3)) add({ kind: 'bookmark', title: b.title || b.url, sub: b.url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60), url: b.url, blocked: !opens(b.url) });
+  if (state.switches.showHistory !== false) {
+    const hist = await chrome.history.search({ text: q, maxResults: 8, startTime: 0 }).catch(() => []);
+    for (const h of hist.filter((h) => /^https?:/.test(h.url || '') && !/google\.[a-z.]+\/search/.test(h.url)).slice(0, 4)) add({ kind: 'history', title: h.title || h.url, sub: h.url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60), url: h.url, blocked: !opens(h.url) });
+  }
+  return { items: out.slice(0, 8) };
+}
+
 async function dockMessage(msg, sender) {
   const tab = sender && sender.tab;
   if (!tab) return { error: 'no tab' };
@@ -1199,6 +1245,21 @@ async function dockMessage(msg, sender) {
     }
     case 'dockPageInfo':
       return explainUrl(state, tab.url || '', EXT_BASE) || { title: 'Browser page', detail: '' };
+    case 'dockSuggest': return addressSuggestions(String(msg.text || '').slice(0, 300), state, tab);
+    case 'dockGo': {
+      // From the bar's address box: a web address, an open tab, or a Google search. Only
+      // http(s) addresses are ever opened (never javascript:, chrome:, file: and the like).
+      if (Number.isInteger(msg.tabId)) {
+        try { const t = await chrome.tabs.get(msg.tabId); if (t.windowId === tab.windowId) { await chrome.tabs.update(t.id, { active: true }); return { ok: true }; } } catch {}
+      }
+      const text = String(msg.text || '').trim().slice(0, 2000);
+      if (!text) return { error: 'empty' };
+      const addr = webAddress(text);
+      if (addr && addr.blocked) return { error: 'blocked', why: 'Browser and system addresses can’t be opened in rOS.' };
+      const url = addr ? addr.url : googleSearchUrl(text, state);
+      await chrome.tabs.update(tab.id, { url });
+      return { ok: true, url };
+    }
     case 'dockZoom': {
       let z = 1;
       try { z = await chrome.tabs.getZoom(tab.id); } catch {}
