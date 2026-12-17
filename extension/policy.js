@@ -260,7 +260,16 @@ export const LYRICS_DOMAINS = [
   'genius.com', 'azlyrics.com', 'lyrics.com', 'songlyrics.com', 'musixmatch.com', 'lyricsfreak.com',
   'lyricstranslate.com', 'letras.com', 'lyrics.az', 'songmeanings.com'
 ];
-export const YOUTUBE_DOMAINS = ['youtube.com', 'youtu.be', 'youtube-nocookie.com', 'youtubei.googleapis.com', 'm.youtube.com', 'youtubekids.com'];
+export const YOUTUBE_DOMAINS = ['youtube.com', 'youtu.be', 'youtube-nocookie.com', 'youtubei.googleapis.com', 'youtube.googleapis.com', 'm.youtube.com', 'youtubekids.com'];
+// Learning tools that play YouTube videos inside their own pages (Khan Academy lessons,
+// Edpuzzle and Nearpod videos, Classroom posts). With YouTube blocked, their videos still play
+// unless youtubeInLearningApps is off. Docs, Slides and Sites aren't here: anyone can make one.
+export const YT_LEARNING_HOSTS = ['classroom.google.com', 'khanacademy.org', 'edpuzzle.com', 'nearpod.com', 'playposit.com', 'peardeck.com', 'quizizz.com', 'wayground.com', 'kahoot.it', 'kahoot.com', 'brainpop.com', 'ck12.org', 'newsela.com', 'commonlit.org', 'deltamath.com', 'ixl.com', 'flocabulary.com', 'pbslearningmedia.org', 'canvas.instructure.com', 'instructure.com', 'schoology.com', 'flip.com'];
+// Other front ends for YouTube (Invidious, Piped and similar) and sites that play YouTube
+// videos outside YouTube. They get around YouTube blocks and Restricted Mode.
+export const YT_FRONTENDS = ['yewtu.be', 'invidious.io', 'inv.nadeko.net', 'inv.tux.pizza', 'invidious.nerdvpn.de', 'invidious.privacyredirect.com', 'invidious.jing.rocks', 'invidious.f5.si', 'iv.melmac.space', 'iv.ggtyler.dev', 'iv.datura.network', 'vid.puffyan.us', 'yt.artemislena.eu', 'piped.video', 'piped.kavin.rocks', 'piped.yt', 'pipedapi.kavin.rocks', 'piped.private.coffee', 'poketube.fun', 'tube.cadence.moe', 'viewtube.io', 'hyperpipe.surge.sh', 'yout-ube.com', 'youtubeunblocked.live', 'ytunblocker.com', 'unblockvideos.com', 'nsfwyoutube.com', 'listenonrepeat.com', 'watchframebyframe.com', 'youtube.cobalt.tools', 'ytembed.com', 'embedyoutube.org', 'yewtu.cafe'];
+// Hosts named like an Invidious or Piped server (invidious.example.org, piped.example.net).
+export const YT_FRONTEND_RE = '^https?://([a-z0-9-]+\\.)*(invidious[a-z0-9-]*|piped|pipedapi|piped-[a-z0-9-]+)\\.[a-z0-9.-]+(:\\d+)?(/|$)';
 
 // File types blocked from downloading unless the school unblocks them.
 export const DEFAULT_BLOCKED_TYPES = ['html', 'htm', 'xhtml', 'shtml', 'mhtml', 'mht', 'svg', 'hta', 'xht'];
@@ -352,6 +361,10 @@ export const SWITCHES = {
   filterSearchResults: { def: true },
   safeSearch:          { def: true },
   youtubeRestricted:   { def: true },
+  youtubeEmbedRedirect: { def: true },
+  rosResults:          { def: true },
+  youtubeInLearningApps: { def: true },
+  blockYouTubeFrontends: { def: true },
   // Student features
   allowRequests:       { def: true },
   studentShortcuts:    { def: true },
@@ -374,7 +387,7 @@ export const ADMIN = {
   defaultHash: '52e833230d799c948c6b716a75ece1b955d648ebb6e0d918a7f4cfe22ada5986'
 };
 
-export const RULE_IDS = { BLOCK_ALL: 1, ALLOW: 2, ALWAYS_BLOCK: 3, PROXIES: 4, YT_RESTRICT: 5, TRANSLATE: 6, STRICT_BING: 7, STRICT_DDG: 8, STRICT_YAHOO: 9, DOWNLOADS: 10, PROXY_CODE: 20, EMBEDS: 50, PROXY_URL: 60, PROXY_PATH: 65, LOOPHOLES: 70, AI_MODE: 79, GOOGLE_WEB: 80, GOOGLE_SAFE: 81, GOOGLE_DONE: 82 };
+export const RULE_IDS = { BLOCK_ALL: 1, ALLOW: 2, ALWAYS_BLOCK: 3, PROXIES: 4, YT_RESTRICT: 5, TRANSLATE: 6, STRICT_BING: 7, STRICT_DDG: 8, STRICT_YAHOO: 9, DOWNLOADS: 10, PROXY_CODE: 20, EMBEDS: 50, PROXY_URL: 60, PROXY_PATH: 65, LOOPHOLES: 70, AI_MODE: 79, GOOGLE_WEB: 80, GOOGLE_SAFE: 81, GOOGLE_DONE: 82, YT_EMBED_TOP: 90, YT_EMBED_FRAME: 91, YT_FRONTENDS: 92, YT_STREAM: 93, YT_EMBED_LIST: 94 };
 
 // Google pages that work as ways around rOS. google.com has to stay open for Search,
 // Docs and sign-in, so these are closed one by one (switch: closeGoogleLoopholes).
@@ -612,7 +625,8 @@ export function resolve(cfg = {}, email = '', remote = null, runtime = {}) {
   if (sw.blockVpn) addDomains(category, VPN_DOMAINS);
   if (sw.blockOtherSearch) addDomains(category, OTHER_SEARCH_DOMAINS);
   if (sw.musicHideLyrics) addDomains(category, LYRICS_DOMAINS);
-  if (sw.blockYouTube) addDomains(category, ['youtube.com', 'youtu.be', 'youtube-nocookie.com', 'youtubekids.com']);
+  if (sw.blockYouTube) addDomains(category, ['youtube.com', 'youtu.be', 'youtube-nocookie.com', 'youtube.googleapis.com', 'youtubekids.com']);
+  if (sw.blockYouTubeFrontends !== false) addDomains(blocked, YT_FRONTENDS);
   // Google Sites is under google.com, which is always allowed, so it goes straight to the block list.
   if (sw.blockGoogleSites) addDomains(blocked, ['sites.google.com']);
   addDomains(blocked, cfg.alwaysBlock);
@@ -953,6 +967,62 @@ export function buildRules(state, blockedPage) {
         excludedRequestDomains: excluded
       }, state.adaptive && state.adaptive.embedEverywhere ? {} : { initiatorDomains: [...USER_PAGE_HOSTS, ...(state.projectHosts || [])] })
     });
+  }
+  /* YouTube embed workarounds.
+   * - youtube.com/embed/ID (or youtube-nocookie.com, youtube.googleapis.com/v/ID, watch_popup)
+   *   opened as a page skips YouTube's own page, and with it Restricted Mode prompts, the
+   *   school filter's YouTube block and rOS's YouTube settings. With YouTube open, those
+   *   addresses go to the normal watch page instead; with YouTube blocked, they're blocked.
+   * - With YouTube blocked, videos embedded in other pages are blocked too (a Doc, a Slides
+   *   deck, a Google Site, an "unblocked" page), except in learning tools (youtubeInLearningApps).
+   * - Direct video streams (googlevideo.com/videoplayback) opened as a page, and other front
+   *   ends for YouTube (Invidious, Piped), are blocked.
+   */
+  {
+    const yt = state.switches || {};
+    const ytBlocked = (state.blocked || []).some((d) => d === 'youtube.com');
+    const EMBED_RE = '^https?://(www\\.|m\\.)?(youtube\\.com|youtube-nocookie\\.com|youtube\\.googleapis\\.com)/(embed|v|e)/([A-Za-z0-9_-]+)([?&#/].*)?$';
+    if (!ytBlocked && yt.youtubeEmbedRedirect !== false) {
+      rules.push({
+        id: RULE_IDS.YT_EMBED_TOP,
+        priority: 4,
+        action: { type: 'redirect', redirect: { regexSubstitution: 'https://www.youtube.com/watch?v=\\4' } },
+        condition: { regexFilter: EMBED_RE, resourceTypes: ['main_frame'] }
+      });
+      // A playlist embed (embed/videoseries?list=…) opens as the playlist page.
+      rules.push({
+        id: RULE_IDS.YT_EMBED_LIST,
+        priority: 5,
+        action: { type: 'redirect', redirect: { regexSubstitution: 'https://www.youtube.com/playlist?list=\\4' } },
+        condition: { regexFilter: '^https?://(www\\.|m\\.)?(youtube\\.com|youtube-nocookie\\.com)/embed/videoseries\\?([^#]*&)?list=([A-Za-z0-9_-]+).*$', resourceTypes: ['main_frame'] }
+      });
+    }
+    if (ytBlocked) {
+      rules.push({
+        id: RULE_IDS.YT_EMBED_FRAME,
+        priority: 4,
+        action: to('embed'),
+        condition: Object.assign({
+          regexFilter: '^https?://.*',
+          requestDomains: ['youtube.com', 'youtube-nocookie.com', 'youtube.googleapis.com', 'youtu.be', 'youtubekids.com'],
+          resourceTypes: ['sub_frame']
+        }, yt.youtubeInLearningApps !== false ? { excludedInitiatorDomains: YT_LEARNING_HOSTS } : {})
+      });
+      rules.push({
+        id: RULE_IDS.YT_STREAM,
+        priority: 4,
+        action: to('restricted'),
+        condition: { regexFilter: '^https?://[a-z0-9.-]*googlevideo\\.com/videoplayback.*', resourceTypes: ['main_frame', 'sub_frame'] }
+      });
+    }
+    if (yt.blockYouTubeFrontends !== false) {
+      rules.push({
+        id: RULE_IDS.YT_FRONTENDS,
+        priority: 4,
+        action: to('proxy'),
+        condition: { regexFilter: YT_FRONTEND_RE + '.*', resourceTypes: ['main_frame', 'sub_frame'] }
+      });
+    }
   }
   if (state.switches && state.switches.youtubeRestricted) {
     rules.push({

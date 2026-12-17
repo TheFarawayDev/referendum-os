@@ -364,7 +364,7 @@
 
   // Must match VERSION in background.js. If they differ, Chrome is still running an older
   // rOS background after an update, and rOS reloads itself once to finish the update.
-  const ROS_VERSION = '2.8.0';
+  const ROS_VERSION = '2.9.0';
   // If they differ, Chrome is still running the old background worker after the files
   // were replaced. rOS doesn't reload itself, because a reload at the wrong moment can
   // leave the extension off. It shows a banner instead, and an admin can finish the update.
@@ -426,6 +426,7 @@
     { key: 'blockAllDownloads', title: 'Block all downloads', desc: 'No files can be downloaded at all.' },
     { group: 'Search' },
     { key: 'hideAiOverviews', title: 'AI Overviews off', desc: 'Web results only. AI Mode sends you back to them.' },
+    { key: 'rosResults', title: 'rOS results page', desc: 'Google web results shown in rOS’s own layout, with the scope tabs, pages and protections in view. Students can switch back to Google’s layout for a tab.' },
     { key: 'filterSearchResults', title: 'Limit Google results', desc: 'Hides results for sites that aren’t approved.' },
     { key: 'hideSearchRecommendations', title: 'Hide Google recommendations', desc: 'People also ask, related and trending searches, short videos and forum carousels. Results and typed suggestions stay.' },
     { key: 'safeSearch', title: 'Force SafeSearch', desc: 'Google searches always filter explicit results.' },
@@ -434,6 +435,9 @@
     { group: 'YouTube' },
     { key: 'blockYouTube', title: 'Block YouTube', desc: 'All of YouTube, YouTube Music and YouTube Kids, including videos embedded in other sites. Off: YouTube opens.' },
     { key: 'youtubeRestricted', title: 'Restricted Mode', desc: 'Forces YouTube’s strict Restricted Mode.' },
+    { key: 'youtubeEmbedRedirect', title: 'Embed links open as YouTube', desc: 'youtube.com/embed and youtube-nocookie.com links opened as a page go to the normal YouTube page, so Restricted Mode and these YouTube settings still apply.' },
+    { key: 'youtubeInLearningApps', title: 'YouTube in learning tools', desc: 'With YouTube blocked, videos inside Classroom, Khan Academy, Edpuzzle, Nearpod and similar tools still play. Videos in Docs, Slides, Sites and other pages stay blocked.' },
+    { key: 'blockYouTubeFrontends', title: 'Block YouTube look-alikes', desc: 'Invidious, Piped and other sites that play YouTube videos outside YouTube, to get around blocks and Restricted Mode.' },
     { key: 'youtubeHideComments', title: 'Hide comments', desc: 'No comment sections under videos.' },
     { key: 'youtubeHideShorts', title: 'Hide Shorts', desc: 'Shorts shelves are hidden and Shorts links open as normal videos.' },
     { key: 'youtubeFocus', title: 'Focus mode', desc: 'No recommendations on the home page, beside videos or at the end.' },

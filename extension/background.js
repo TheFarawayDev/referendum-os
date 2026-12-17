@@ -1,7 +1,7 @@
 // rOS background service worker. By TheFarawayDev.
 import './secure.js';
 import './theme.js';
-import { parseListAccounts, parseAccountLabel, RULE_IDS, ATTEMPT_POINTS, UNENROLL_RE, VPN_DOMAINS, PROXY_DOMAINS, adaptiveScore, adaptiveLevel, adaptiveHoursLeft, findLookalike, explainUrl, resolve, buildRules, isAllowed, tabRedirect, isRiskyDownload, isHandsOff, SWITCHES, ADMIN, schoolSwitches, weakAdminCode } from './policy.js';
+import { parseListAccounts, parseAccountLabel, RULE_IDS, ATTEMPT_POINTS, UNENROLL_RE, VPN_DOMAINS, PROXY_DOMAINS, adaptiveScore, adaptiveLevel, adaptiveHoursLeft, findLookalike, explainUrl, resolve, buildRules, isAllowed, tabRedirect, isRiskyDownload, isHandsOff, SWITCHES, ADMIN, schoolSwitches, weakAdminCode, OS_SETTINGS_PAGES } from './policy.js';
 
 const ALARM_REFRESH = 'ros-refresh';
 const ALARM_PAUSE_END = 'ros-pause-end';
@@ -176,12 +176,18 @@ async function runRefresh(online) {
     try {
       await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: existing.map((r) => r.id), addRules: rules });
     } catch (e) {
-      // Chrome rejects the whole set if one rule is invalid. Never leave the device open:
-      // fall back to the core blocking rules and record what went wrong.
-      remoteError = 'Some site rules were rejected: ' + String(e && e.message || e).slice(0, 160);
+      // Chrome rejects the whole set if one rule is invalid. Never leave the device open: put
+      // the core blocking rules in first, then every other rule on its own, skipping only the
+      // ones Chrome won't take, and record which.
       const core = rules.filter((r) => [RULE_IDS.BLOCK_ALL, RULE_IDS.ALLOW, RULE_IDS.ALWAYS_BLOCK, RULE_IDS.PROXIES].includes(r.id));
       const now = await chrome.declarativeNetRequest.getDynamicRules();
-      await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: now.map((r) => r.id), addRules: core });
+      await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: now.map((r) => r.id), addRules: core }).catch(() => {});
+      const skipped = [];
+      for (const r of rules) {
+        if (core.includes(r)) continue;
+        try { await chrome.declarativeNetRequest.updateDynamicRules({ addRules: [r] }); } catch { skipped.push(r.id); }
+      }
+      remoteError = `Chrome skipped ${skipped.length} site rule${skipped.length === 1 ? '' : 's'} (${skipped.join(', ')}): ` + String(e && e.message || e).slice(0, 140);
     }
 
     memState = state;
@@ -199,7 +205,7 @@ async function runRefresh(online) {
 let memState = null;
 // rOS pages check this. If Chrome kept an older background worker running after an
 // update, the page asks Chrome to reload rOS so both run the same version.
-const VERSION = '2.8.0'; // keep in step with manifest.json and ROS_VERSION in home.js
+const VERSION = '2.9.0'; // keep in step with manifest.json and ROS_VERSION in home.js
 
 // Content scripts can't use the encrypted store, so they get a copy of just the rules
 // in session storage: kept in memory only (never written to disk) and cleared when
@@ -829,6 +835,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (type && type.startsWith('dock')) return dockMessage(msg, sender);
     if (type && type.startsWith('qs') && sender && sender.tab) return qsMessage(msg, sender);
     if (type === 'updStatus' || type === 'updCheck' || type === 'updApply') return updateMessage(msg);
+    if (type === 'pageTheme') {
+      // Colors for rOS pages drawn inside websites (the results page).
+      const { prefs = {} } = await rosSecure.get('prefs');
+      const t = rosTheme.resolve(prefs, await getBranding());
+      const pal = rosTheme.palette(t.accent, '#1f2226');
+      return { ...pal, logo: rosTheme.logoColors(rosTheme.isHex(t.secondary) ? t.secondary : pal.accent, '#16181b', pal.accent) };
+    }
     if (type === 'googleAccount') {
       // From the account button on a Google page. Checked against the signed-in email.
       const email = await getEmail();
@@ -1534,6 +1547,67 @@ chrome.tabs.onUpdated.addListener(async (tabId, info) => {
   const qs = await qsRead();
   if (qs.muteAll) chrome.tabs.update(tabId, { muted: true }).catch(() => {});
 });
+/* ChromeOS settings as a panel: Wi-Fi, Bluetooth or Power opens in a small window at the
+ * right edge (like ChromeOS's own quick settings), only on those pages (OS_SETTINGS_PAGES),
+ * and closes when the student clicks back into rOS. Chrome lets only kiosk apps switch
+ * Wi-Fi or Bluetooth themselves, so this is how rOS gives students those controls.
+ */
+let settingsPanel = null; // { windowId, tabId }
+async function openSettingsPanel(page, sender) {
+  const url = 'chrome://os-settings/' + page;
+  if (settingsPanel) {
+    try {
+      await chrome.tabs.update(settingsPanel.tabId, { url, active: true });
+      await chrome.windows.update(settingsPanel.windowId, { focused: true });
+      return { ok: true, panel: true };
+    } catch { settingsPanel = null; }
+  }
+  let bounds = { left: 0, top: 0, width: 1280, height: 800 };
+  try { const w = await chrome.windows.get(sender.tab.windowId); bounds = { left: w.left, top: w.top, width: w.width, height: w.height }; } catch {}
+  const width = 440, height = Math.min(680, Math.max(420, bounds.height - 120));
+  try {
+    const w = await chrome.windows.create({ url, type: 'popup', focused: true, width, height,
+      left: Math.max(0, bounds.left + bounds.width - width - 16), top: bounds.top + 56 });
+    const tab = w.tabs && w.tabs[0];
+    settingsPanel = { windowId: w.id, tabId: tab ? tab.id : null, opened: Date.now() };
+    return { ok: true, panel: true };
+  } catch {
+    // Some ChromeOS versions open Settings as its own app; that's fine too.
+    await chrome.tabs.create({ url }).catch(() => null);
+    return { ok: true };
+  }
+}
+chrome.windows.onFocusChanged.addListener((id) => {
+  if (!settingsPanel || id === settingsPanel.windowId || id === chrome.windows.WINDOW_ID_NONE) return;
+  if (Date.now() - settingsPanel.opened < 1200) return; // it's still opening
+  const w = settingsPanel.windowId; settingsPanel = null;
+  chrome.windows.remove(w).catch(() => {});
+});
+chrome.windows.onRemoved.addListener((id) => { if (settingsPanel && settingsPanel.windowId === id) settingsPanel = null; });
+// Keep the panel on its pages: anywhere else in Settings closes it.
+chrome.tabs.onUpdated.addListener((tabId, info) => {
+  if (!settingsPanel || tabId !== settingsPanel.tabId || !info.url) return;
+  if (!OS_SETTINGS_PAGES.test(info.url)) { const w = settingsPanel.windowId; settingsPanel = null; chrome.windows.remove(w).catch(() => {}); }
+});
+
+/* Connection check for quick settings: online, how fast Google answers, and whether the
+ * Wi-Fi wants a sign-in page first (hotel, café or home-router portals). Google's
+ * connectivity check answers 204; a portal answers with its own page or a redirect.
+ */
+async function netCheck() {
+  const out = { online: false, portal: false, ms: null };
+  const t = performance.now();
+  try {
+    const r = await fetch('http://connectivitycheck.gstatic.com/generate_204?ros=' + Date.now(), { cache: 'no-store', redirect: 'manual' });
+    out.ms = Math.round(performance.now() - t);
+    if (r.status === 204) out.online = true;
+    else out.portal = true;
+  } catch {
+    try { const r2 = await fetch('https://www.google.com/generate_204?ros=' + Date.now(), { cache: 'no-store' }); out.online = r2.status === 204; out.ms = Math.round(performance.now() - t); } catch {}
+  }
+  return out;
+}
+
 async function qsMessage(msg, sender) {
   const state = await currentState();
   if (state.switches.quickSettings === false && msg.type !== 'qsBattery') return { error: 'off', why: 'Your school turned off quick settings.' };
@@ -1593,9 +1667,9 @@ async function qsMessage(msg, sender) {
       const pages = { wifi: 'internet', bluetooth: 'bluetooth', power: 'power' };
       const page = pages[msg.page];
       if (!page || os !== 'cros' || state.switches.allowSystemSettings === false || state.paused) return { error: 'unavailable' };
-      await chrome.tabs.create({ url: 'chrome://os-settings/' + page }).catch(() => null);
-      return { ok: true };
+      return openSettingsPanel(page, sender);
     }
+    case 'qsNet': return netCheck();
   }
   return { error: 'unknown' };
 }

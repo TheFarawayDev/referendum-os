@@ -304,3 +304,46 @@ console.log('v1.7 tests passed');
   assert.equal(P.resolve({}, '', null, {}).orgName, 'Your school');
   console.log('v2.6 school name tests passed');
 }
+
+// v2.9: YouTube embed workarounds, look-alike front ends, and rules Chrome will accept
+{
+  const P = await import('./extension/policy.js');
+  const ruleSet = (sw) => P.buildRules(P.resolve(sw, 'a@x.org', null, {}), 'chrome-extension://x/blocked.html');
+  const byId = (rules, id) => rules.find((r) => r.id === id);
+  const open = ruleSet({});
+  const top = byId(open, P.RULE_IDS.YT_EMBED_TOP);
+  assert.ok(top, 'embed links redirect while YouTube is open');
+  const re = new RegExp(top.condition.regexFilter);
+  const sub = (u) => u.replace(re, top.action.redirect.regexSubstitution.replace(/\\(\d)/g, '$$$1'));
+  assert.equal(sub('https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1'), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  assert.equal(sub('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  assert.equal(sub('https://youtube.googleapis.com/v/dQw4w9WgXcQ#t=3'), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  assert.ok(!re.test('https://www.youtube.com/watch?v=dQw4w9WgXcQ'));
+  const list = byId(open, P.RULE_IDS.YT_EMBED_LIST);
+  assert.ok(list && list.priority > top.priority && new RegExp(list.condition.regexFilter).test('https://www.youtube.com/embed/videoseries?list=PL1'));
+  assert.ok(!byId(open, P.RULE_IDS.YT_EMBED_FRAME), 'embeds play while YouTube is open');
+  const blocked = ruleSet({ blockYouTube: true });
+  const frame = byId(blocked, P.RULE_IDS.YT_EMBED_FRAME);
+  assert.ok(frame && frame.condition.resourceTypes.includes('sub_frame') && frame.condition.excludedInitiatorDomains.includes('khanacademy.org'));
+  assert.ok(!frame.condition.excludedInitiatorDomains.includes('docs.google.com'), 'Docs and Slides are not learning tools here');
+  assert.ok(!byId(ruleSet({ blockYouTube: true, youtubeInLearningApps: false }), P.RULE_IDS.YT_EMBED_FRAME).condition.excludedInitiatorDomains);
+  assert.ok(byId(blocked, P.RULE_IDS.YT_STREAM) && !byId(blocked, P.RULE_IDS.YT_EMBED_TOP));
+  const fe = new RegExp(P.YT_FRONTEND_RE);
+  assert.ok(fe.test('https://invidious.example.org/watch?v=1') && fe.test('https://piped.video/') && !fe.test('https://pipedrive.com/') && !fe.test('https://www.youtube.com/'));
+  assert.ok(P.resolve({}, 'a@x.org', null, {}).blocked.includes('yewtu.be'));
+  assert.ok(!P.resolve({ blockYouTubeFrontends: false }, 'a@x.org', null, {}).blocked.includes('yewtu.be'));
+  // Chrome rejects a whole rule set when one regex is too big once compiled (2 KB), and a big
+  // counted repeat like [A-Za-z0-9_-]{11} is enough. Keep patterns small and lookaround-free.
+  for (const sw of [{}, { blockYouTube: true }, { blockYouTube: true, youtubeInLearningApps: false }, { safeSearch: false }]) {
+    const rules = ruleSet(sw);
+    assert.equal(new Set(rules.map((r) => r.id)).size, rules.length, 'rule ids are unique');
+    for (const r of rules) {
+      const rf = r.condition.regexFilter || '';
+      assert.ok(!/\(\?[=!<]/.test(rf), `rule ${r.id} uses a lookaround`);
+      assert.ok(!/\{(\d{2,}|[5-9])(,\d*)?\}/.test(rf), `rule ${r.id} has a large counted repeat`);
+      assert.ok(rf.length < 1500, `rule ${r.id} regex is too long`);
+    }
+  }
+  console.log('v2.9 tests passed');
+}
+

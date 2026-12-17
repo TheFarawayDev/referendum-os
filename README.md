@@ -131,6 +131,14 @@ More switches (all can be set in Google Admin, or changed on one device in Admin
 | Block all downloads | `blockAllDownloads` | off |
 | Force SafeSearch | `safeSearch` | on |
 | YouTube Restricted Mode (strict, using the YouTube-Restrict header) | `youtubeRestricted` | on |
+| YouTube embed links open as YouTube (or are blocked when YouTube is) | `youtubeEmbedRedirect` | on |
+| YouTube videos still play in learning tools when YouTube is blocked | `youtubeInLearningApps` | on |
+| Block YouTube look-alikes (Invidious, Piped and similar) | `blockYouTubeFrontends` | on |
+| rOS results page for Google web results | `rosResults` | on |
+| Quick settings | `quickSettings` | on |
+| Open ChromeOS Wi-Fi, Bluetooth and power pages from quick settings | `allowSystemSettings` | on |
+| Screenshots from quick settings | `allowScreenshots` | on |
+| Install updates when the device is idle | `autoUpdateRestart` | on |
 | Students can request sites | `allowRequests` | on |
 | Students can add shortcuts | `studentShortcuts` | on |
 | Show History and Downloads | `showHistory` | on |

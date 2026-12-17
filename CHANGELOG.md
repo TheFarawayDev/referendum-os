@@ -1,5 +1,24 @@
 # rOS changelog
 
+## New in 2.9.0
+
+- **rOS results page.** Google web results now appear in rOS's own layout:
+  - a search box, tabs for Web, Images, Videos and News, and numbered pages;
+  - "showing results for" corrections, and a note when results are hidden;
+  - a **Protected search** card listing what's on.
+
+  Google still does the searching. If rOS can't read a results page (a Google layout it doesn't know yet), Google's own page shows instead. **Google's layout** switches back for that tab. New switch: `rosResults`.
+- **YouTube embed workarounds are closed.**
+  - With YouTube open, `youtube.com/embed/…`, `youtube-nocookie.com/embed/…` and `youtube.googleapis.com/v/…` opened as a page go to the normal watch page. That way Restricted Mode, the school filter and rOS's YouTube settings all still apply. Playlist embeds open the playlist.
+  - With YouTube blocked, those addresses are blocked, and so are YouTube videos embedded in other pages (a Doc, a Slides deck, a Google Site, an "unblocked" page) and direct video streams. Videos inside learning tools still play: Classroom, Khan Academy, Edpuzzle, Nearpod, Quizizz, Kahoot and similar.
+  - Invidious, Piped and other YouTube look-alikes are blocked, including servers rOS has never seen that are named like one.
+  - New switches: `youtubeEmbedRedirect`, `youtubeInLearningApps`, `blockYouTubeFrontends`.
+- **Wi-Fi and Bluetooth in quick settings.** ChromeOS only lets kiosk apps switch Wi-Fi or Bluetooth directly. So the Wi-Fi and Bluetooth tiles now open ChromeOS's own controls as a small panel at the right edge, kept to those pages only, which closes when you click back into rOS.
+  - The Bluetooth tile shows whether Bluetooth is on.
+  - The Wi-Fi tile shows the connection.
+  - The network row checks how fast Google answers and spots Wi-Fi that wants a sign-in page first.
+- **One bad site rule can't turn off the others.** Chrome rejects a whole rule set if one rule is invalid, and rOS used to fall back to only its core blocks. Now it adds every rule it can and records the ones Chrome skipped. The tests also check every rule against Chrome's limits, so a bad one can't ship.
+
 ## New in 2.8.0
 
 - **Automatic updates from GitHub.** Releases are signed and published here, and Chrome downloads them by itself on devices that installed rOS from the update URL (see **Install and updates** in the README). rOS checks every 6 hours and finishes installing while the device is idle or locked. New switch: `autoUpdateRestart` (on by default).

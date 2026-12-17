@@ -92,12 +92,17 @@
     }
     return Math.round(times.sort((a, b) => a - b)[1]);
   }
+  // Bluetooth on or off, from the Web Bluetooth API (null where Chrome doesn't offer it).
+  async function btState() {
+    try { if (navigator.bluetooth && navigator.bluetooth.getAvailability) return await Promise.race([navigator.bluetooth.getAvailability(), new Promise((r) => setTimeout(() => r(null), 600))]); } catch {}
+    return null;
+  }
   let battery = null;
   const getBattery = () => (battery ? Promise.resolve(battery) : navigator.getBattery ? navigator.getBattery().then((b) => (battery = b)).catch(() => null) : Promise.resolve(null));
   const realBattery = (b, os) => b && (os === 'cros' || !(b.charging && b.level === 1 && b.chargingTime === 0));
 
   async function render(root, send, opts = {}) {
-    const st = await send({ type: 'qsGet' });
+    const [st, bt] = await Promise.all([send({ type: 'qsGet' }), btState()]);
     root.replaceChildren();
     const box = el('div', 'qs');
     root.append(box);
@@ -128,6 +133,21 @@
     const ni = el('span', 'qs-ic', ICON[n.kind === 'off' ? 'wifiOff' : n.kind]);
     const nt = el('span', 'qs-t'); nt.append(text('b', '', n.label), text('span', '', n.online ? (n.speed || 'Online') : 'No internet connection'));
     net.append(ni, nt);
+    // A quick check in the background: how fast Google answers, and whether this Wi-Fi wants
+    // a sign-in page first.
+    if (n.online) send({ type: 'qsNet' }).then((c) => {
+      if (!c || !box.isConnected) return;
+      if (c.portal) {
+        net.classList.add('off'); ni.innerHTML = ICON.wifiOff;
+        nt.firstChild.textContent = 'Wi-Fi needs you to sign in';
+        nt.lastChild.textContent = st.systemSettings ? 'Open Wi-Fi and choose Sign in to network.' : 'Open the network’s sign-in page to get online.';
+      } else if (c.online && c.ms != null) {
+        nt.lastChild.textContent = `Online · ${c.ms} ms to Google`; nt.lastChild.title = n.speed || '';
+      } else if (!c.online) {
+        nt.firstChild.textContent = 'No internet'; nt.lastChild.textContent = 'Connected to a network, but the internet isn’t reachable.';
+        net.classList.add('off');
+      }
+    });
     if (n.online) {
       const sp = el('button', 'qs-mini', ICON.speed + '<span>Test</span>'); sp.type = 'button'; sp.title = 'Check the connection speed';
       sp.onclick = async () => { sp.disabled = true; sp.querySelector('span').textContent = '…'; const ms = await pingMs(); nt.lastChild.textContent = ms == null ? 'Couldn’t reach the internet' : `${ms} ms to Google${n.speed ? ' · ' + n.speed.replace(/ · .*/, '') : ''}`; sp.querySelector('span').textContent = 'Test'; sp.disabled = false; };
@@ -161,8 +181,8 @@
       tile('muteAll', ICON.mute, 'Mute all tabs', st.muteAll ? 'On' : st.muted ? `${st.muted} playing` : 'Off', st.muteAll, () => set('muteAll', !st.muteAll)),
       tile('dnd', ICON.dnd, 'Do not disturb', st.dnd ? 'On · fewer pop-ups' : 'Off', st.dnd, () => set('dnd', !st.dnd)),
       tile('screenshot', ICON.camera, 'Screenshot', st.screenshots ? 'This page' : 'Off by your school', false, shot, !st.screenshots),
-      tile('bluetooth', ICON.bt, 'Bluetooth', st.systemSettings ? 'Open settings' : st.os === 'cros' ? 'Off by your school' : 'In your computer’s settings', false, () => send({ type: 'qsOpen', page: 'bluetooth' }), !st.systemSettings),
-      tile('wifi', ICON.wifi, 'Wi-Fi', st.systemSettings ? 'Networks' : st.os === 'cros' ? 'Off by your school' : 'In your computer’s settings', false, () => send({ type: 'qsOpen', page: 'wifi' }), !st.systemSettings)
+      tile('bluetooth', ICON.bt, 'Bluetooth', bt == null ? (st.systemSettings ? 'Devices' : st.os === 'cros' ? 'Off by your school' : 'In your computer’s settings') : `${bt ? 'On' : 'Off'}${st.systemSettings ? ' · devices' : ''}`, !!bt, () => send({ type: 'qsOpen', page: 'bluetooth' }), !st.systemSettings),
+      tile('wifi', ICON[n.kind === 'off' ? 'wifiOff' : n.kind === 'ethernet' ? 'ethernet' : 'wifi'], n.kind === 'ethernet' ? 'Ethernet' : 'Wi-Fi', `${n.online ? 'On' : 'Off'}${st.systemSettings ? ' · networks' : ''}`, n.online && n.kind !== 'ethernet', () => send({ type: 'qsOpen', page: 'wifi' }), !st.systemSettings)
     );
     box.append(grid);
 
@@ -177,7 +197,7 @@
       sl.oninput = () => send({ type: 'qsWarmth', value: sl.value });
       r.append(sl); box.append(r);
     }
-    box.append(text('div', 'qs-note', st.os === 'cros' ? 'Turning Wi-Fi or Bluetooth on and off happens in ChromeOS settings. Apps can’t switch them.' : 'Wi-Fi and Bluetooth are in your computer’s own settings.'));
+    box.append(text('div', 'qs-note', st.os === 'cros' ? (st.systemSettings ? 'Wi-Fi and Bluetooth open ChromeOS’s own panel. Click back into rOS to close it.' : 'Your school manages Wi-Fi and Bluetooth.') : 'Wi-Fi and Bluetooth are in your computer’s own settings.'));
   }
 
   // Night light and battery saver on a page: a warm layer over everything, and calmer motion.

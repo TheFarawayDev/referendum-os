@@ -529,6 +529,26 @@
       "title": "Install updates when idle",
       "description": "When a new rOS version has downloaded, rOS restarts itself while the device is idle or locked so the update takes effect. Off: updates wait for the next Chrome restart. Default on.",
       "type": "boolean"
+    },
+    "youtubeEmbedRedirect": {
+      "title": "YouTube embed links open as YouTube",
+      "description": "youtube.com/embed, youtube-nocookie.com/embed and youtube.googleapis.com/v links opened as a page go to the normal YouTube watch page (blocked when YouTube is blocked). Default on.",
+      "type": "boolean"
+    },
+    "youtubeInLearningApps": {
+      "title": "YouTube videos in learning tools",
+      "description": "With YouTube blocked, embedded videos still play in Classroom, Khan Academy, Edpuzzle, Nearpod and similar tools. Embeds in Docs, Slides, Sites and other pages are blocked. Default on.",
+      "type": "boolean"
+    },
+    "blockYouTubeFrontends": {
+      "title": "Block YouTube front ends",
+      "description": "Blocks Invidious, Piped and other sites that play YouTube outside YouTube. Default on.",
+      "type": "boolean"
+    },
+    "rosResults": {
+      "title": "rOS results page",
+      "description": "Shows Google's web results in rOS's own layout (Google still does the searching). Falls back to Google's page if it can't be read. Default on.",
+      "type": "boolean"
     }
   }
 }
