@@ -1425,6 +1425,7 @@ body.w-editing .w-m { grid-column: span 2; }
 .qs-pop { position: fixed; z-index: 70; max-height: calc(100vh - 80px); overflow-y: auto; overscroll-behavior: contain; border-radius: 16px; background: var(--side); border: 1px solid var(--line-2); box-shadow: 0 24px 60px rgba(0,0,0,.4); animation: qsIn .2s var(--ease);
   --qs-acc: var(--baby); --qs-acc-ink: var(--on-ink); --qs-ink: var(--ink); --qs-muted: var(--muted); --qs-card: var(--card); }
 .qs-pop[hidden] { display: none; }
+.qsm-scrim { --qs-acc: var(--baby); --qs-acc-ink: var(--on-ink); --qs-ink: var(--ink); --qs-muted: var(--muted); --qs-card: var(--card); --qs-bg: var(--side); z-index: 90 !important; }
 .qs-pop::before { content: ""; position: absolute; top: -7px; right: calc(var(--nx, 40px) - 7px); width: 12px; height: 12px; background: var(--side); border-left: 1px solid var(--line-2); border-top: 1px solid var(--line-2); transform: rotate(45deg); border-radius: 3px 0 0 0; }
 @keyframes qsIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
 /* Battery saver doesn't switch animations off: it saves power by putting unused tabs to

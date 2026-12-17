@@ -1,5 +1,7 @@
 // rOS home: startup, dashboard, browsing views, controls and admin. By TheFarawayDev.
 (() => {
+  // The address this page opened with (the view router rewrites it straight away).
+  const OPEN_HASH = location.hash;
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => {
     const e = document.createElement(tag);
@@ -386,7 +388,6 @@
     { key: 'quickSettings', title: 'Quick settings', desc: 'Network status, rOS battery saver, keep screen on, night light and mute tabs, from the status button in the header and on the rOS bar.' },
     { key: 'autoUpdateRestart', title: 'Install updates when idle', desc: 'rOS restarts itself to finish an update while the device is idle or locked. Off: updates wait until Chrome restarts.' },
     { key: 'allowScreenshots', title: 'Screenshots', desc: 'Students can save a screenshot of the page from quick settings, into Downloads › rOS Screenshots. Turn off for tests.' },
-    { key: 'allowSystemSettings', title: 'ChromeOS Wi-Fi, Bluetooth and power pages', desc: 'Quick settings can open these ChromeOS settings pages, and only these. Turning on Wi-Fi or Bluetooth happens there.' },
     { key: 'lockBrowserPages', title: 'Lock browser pages', desc: 'Closes chrome:// settings, view-source, file:// and data: pages.' },
     { group: 'Groups' },
     { key: 'csGroup', title: 'CS Group on this device', desc: 'Computer science and cybersecurity: CYBER.ORG, CodeHS, GitHub, Replit, CodePen, LeetCode, picoCTF, TryHackMe and about 170 more. Student projects on GitHub Pages, Replit and similar are checked for games and proxies. Also turns on for anyone in a group named CS, CS Group, Computer Science or Cybersecurity.' },
@@ -1055,7 +1056,17 @@
   const QS = self.rosQS;
   if (QS) { const st = document.createElement('style'); st.textContent = QS.css; document.head.append(st); }
   const qsSend = (m) => chrome.runtime.sendMessage(m).catch(() => null).then((r) => { if (m.type === 'qsOpen' && r && r.ok) closeQs(); return r; });
-  const qsOpts = { beforeShot: () => closeQs(), notify: (t) => toast(t) };
+  const qsOpts = { beforeShot: () => closeQs(), notify: (t) => toast(t), beforeModal: () => closeQs() };
+  // rOS Home opened from the bar's Bluetooth modal: show it here, where devices can be added.
+  let btHash = OPEN_HASH;
+  const btFromHash = () => {
+    if ((location.hash === '#bluetooth' || btHash === '#bluetooth') && QS) {
+      btHash = '';
+      if (location.hash === '#bluetooth') history.replaceState(null, '', '#home');
+      go('home'); setTimeout(() => QS.openModal('bluetooth', qsSend, qsOpts), 300);
+    }
+  };
+  addEventListener('hashchange', btFromHash); setTimeout(btFromHash, 600);
   function closeQs() { $('qsPanel').hidden = true; $('statBtn').classList.remove('open'); $('statBtn').setAttribute('aria-expanded', 'false'); }
   async function openQs() {
     if (!QS) return;

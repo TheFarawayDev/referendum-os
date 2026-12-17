@@ -23,7 +23,8 @@
     "background",
     "idle",
     "power",
-    "scripting"
+    "scripting",
+    "enterprise.networkingAttributes"
   ],
   "host_permissions": [
     "<all_urls>"

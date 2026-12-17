@@ -1,7 +1,7 @@
 // rOS background service worker. By TheFarawayDev.
 import './secure.js';
 import './theme.js';
-import { parseListAccounts, parseAccountLabel, RULE_IDS, ATTEMPT_POINTS, UNENROLL_RE, VPN_DOMAINS, PROXY_DOMAINS, adaptiveScore, adaptiveLevel, adaptiveHoursLeft, findLookalike, explainUrl, resolve, buildRules, isAllowed, tabRedirect, isRiskyDownload, isHandsOff, SWITCHES, ADMIN, schoolSwitches, weakAdminCode, OS_SETTINGS_PAGES } from './policy.js';
+import { parseListAccounts, parseAccountLabel, RULE_IDS, ATTEMPT_POINTS, UNENROLL_RE, VPN_DOMAINS, PROXY_DOMAINS, adaptiveScore, adaptiveLevel, adaptiveHoursLeft, findLookalike, explainUrl, resolve, buildRules, isAllowed, tabRedirect, isRiskyDownload, isHandsOff, SWITCHES, ADMIN, schoolSwitches, weakAdminCode } from './policy.js';
 
 const ALARM_REFRESH = 'ros-refresh';
 const ALARM_PAUSE_END = 'ros-pause-end';
@@ -1147,7 +1147,7 @@ async function dockMessage(msg, sender) {
       };
     }
     case 'dockHome':
-      await chrome.tabs.update(tab.id, { url: HOME + '#home' });
+      await chrome.tabs.update(tab.id, { url: HOME + (msg.hash === 'bluetooth' ? '#bluetooth' : '#home') });
       return { ok: true };
     case 'dockNewTab':
       await openNewTab(tab.windowId);
@@ -1514,13 +1514,13 @@ chrome.runtime.onStartup.addListener(async () => {
   ensureHomeTab();
 });
 /* ---------- Quick settings ----------
- * What ChromeOS lets an extension do, gathered in one panel (header status button and the
- * rOS bar). Wi-Fi and Bluetooth can't be switched on or off by extensions, so rOS shows the
- * connection and opens ChromeOS's own Wi-Fi / Bluetooth / power pages (switch:
- * allowSystemSettings). The rest is real: rOS battery saver, keep screen on, night light,
- * mute all tabs.
+ * One panel (header status button and the rOS bar) with rOS's own Wi-Fi, Bluetooth and
+ * Battery modals. Chrome only lets kiosk apps switch Wi-Fi or Bluetooth, so those modals show
+ * the connection and devices rOS can reach; ChromeOS's Settings app is never opened.
+ * Battery saver changes what rOS and the browser do: unused tabs sleep, YouTube plays at
+ * 480p, silent background videos pause, Stay awake turns off, and rOS checks less often.
  */
-const QS_DEFAULT = { dnd: false, saver: false, saverAuto: true, saverByAuto: false, keepAwake: false, nightLight: false, nightWarmth: 0.5, muteAll: false };
+const QS_DEFAULT = { dnd: false, saver: false, saverAuto: true, saverByAuto: false, saverSleepMin: 5, saverVideo: true, saverPauseBg: true, keepAwake: false, nightLight: false, nightWarmth: 0.5, muteAll: false };
 const ALARM_SAVER = 'ros-saver';
 async function qsRead() { const { qs } = await chrome.storage.local.get('qs'); return { ...QS_DEFAULT, ...(qs || {}) }; }
 async function qsWrite(patch) {
@@ -1530,16 +1530,53 @@ async function qsWrite(patch) {
   return qs;
 }
 async function qsApply(qs) {
-  try { qs.keepAwake ? chrome.power.requestKeepAwake('display') : chrome.power.releaseKeepAwake(); } catch {}
-  if (qs.saver) chrome.alarms.create(ALARM_SAVER, { periodInMinutes: 5 }); else chrome.alarms.clear(ALARM_SAVER);
+  try { qs.keepAwake && !qs.saver ? chrome.power.requestKeepAwake('display') : chrome.power.releaseKeepAwake(); } catch {}
+  if (qs.saver) chrome.alarms.create(ALARM_SAVER, { periodInMinutes: 1 }); else chrome.alarms.clear(ALARM_SAVER);
+  capYouTube(qs.saver && qs.saverVideo !== false);
 }
+/* YouTube at 480p while battery saver is on (video decoding is the biggest drain on a
+ * Chromebook). Runs in YouTube's own page so it can use the player. */
+async function capYouTube(on, onlyTab) {
+  const tabs = onlyTab ? [onlyTab] : await chrome.tabs.query({ url: ['https://www.youtube.com/*', 'https://m.youtube.com/*'] }).catch(() => []);
+  for (const t of tabs) {
+    chrome.scripting.executeScript({ target: { tabId: t.id }, world: 'MAIN', args: [on], func: (cap) => {
+      window.__rosCapOn = cap;
+      const apply = () => {
+        const p = document.getElementById('movie_player');
+        if (!p || !p.setPlaybackQualityRange) return;
+        try { window.__rosCapOn ? p.setPlaybackQualityRange('large', 'large') : p.setPlaybackQualityRange('auto', 'auto'); } catch {}
+      };
+      apply();
+      if (!window.__rosCapHooked) {
+        window.__rosCapHooked = true;
+        document.addEventListener('yt-navigate-finish', () => setTimeout(() => window.__rosCapOn && apply(), 900));
+        setInterval(() => window.__rosCapOn && apply(), 20000);
+      }
+    } }).catch(() => {});
+  }
+}
+chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
+  if (info.status !== 'complete' || !/^https:\/\/(www|m)\.youtube\.com\//.test(tab.url || '')) return;
+  const qs = await qsRead();
+  if (qs.saver && qs.saverVideo !== false) capYouTube(true, tab);
+});
 // Battery saver: tabs nobody has looked at for 10 minutes are put to sleep (they reload
 // when opened). Tabs playing sound, the active tab, and rOS's own pages are left alone.
-async function saverSweep() {
-  const qs = await qsRead(); if (!qs.saver) return;
-  const tabs = await chrome.tabs.query({ active: false, audible: false, discarded: false, autoDiscardable: true }).catch(() => []);
-  const cutoff = Date.now() - 10 * 60000;
-  for (const t of tabs) if ((t.lastAccessed || Date.now()) < cutoff && /^https?:/.test(t.url || '')) chrome.tabs.discard(t.id).catch(() => {});
+async function saverSweep(now = false) {
+  const qs = await qsRead(); if (!qs.saver && !now) return 0;
+  const tabs = await chrome.tabs.query({ active: false, audible: false, discarded: false, autoDiscardable: true, pinned: false }).catch(() => []);
+  const cutoff = now ? Infinity : Date.now() - Math.max(1, Number(qs.saverSleepMin) || 5) * 60000;
+  let n = 0;
+  for (const t of tabs) if ((t.lastAccessed || Date.now()) < cutoff && /^https?:/.test(t.url || '')) { n++; chrome.tabs.discard(t.id).catch(() => {}); }
+  return n;
+}
+async function saverInfo() {
+  const all = await chrome.tabs.query({}).catch(() => []);
+  return {
+    asleep: all.filter((t) => t.discarded).length,
+    youtube: all.filter((t) => /^https:\/\/(www|m)\.youtube\.com\//.test(t.url || '')).length,
+    tabs: all.filter((t) => /^https?:/.test(t.url || '')).length
+  };
 }
 // Mute all: tabs that start playing are muted too while it's on.
 chrome.tabs.onUpdated.addListener(async (tabId, info) => {
@@ -1547,53 +1584,26 @@ chrome.tabs.onUpdated.addListener(async (tabId, info) => {
   const qs = await qsRead();
   if (qs.muteAll) chrome.tabs.update(tabId, { muted: true }).catch(() => {});
 });
-/* ChromeOS settings as a panel: Wi-Fi, Bluetooth or Power opens in a small window at the
- * right edge (like ChromeOS's own quick settings), only on those pages (OS_SETTINGS_PAGES),
- * and closes when the student clicks back into rOS. Chrome lets only kiosk apps switch
- * Wi-Fi or Bluetooth themselves, so this is how rOS gives students those controls.
- */
-let settingsPanel = null; // { windowId, tabId }
-async function openSettingsPanel(page, sender) {
-  const url = 'chrome://os-settings/' + page;
-  if (settingsPanel) {
-    try {
-      await chrome.tabs.update(settingsPanel.tabId, { url, active: true });
-      await chrome.windows.update(settingsPanel.windowId, { focused: true });
-      return { ok: true, panel: true };
-    } catch { settingsPanel = null; }
-  }
-  let bounds = { left: 0, top: 0, width: 1280, height: 800 };
-  try { const w = await chrome.windows.get(sender.tab.windowId); bounds = { left: w.left, top: w.top, width: w.width, height: w.height }; } catch {}
-  const width = 440, height = Math.min(680, Math.max(420, bounds.height - 120));
-  try {
-    const w = await chrome.windows.create({ url, type: 'popup', focused: true, width, height,
-      left: Math.max(0, bounds.left + bounds.width - width - 16), top: bounds.top + 56 });
-    const tab = w.tabs && w.tabs[0];
-    settingsPanel = { windowId: w.id, tabId: tab ? tab.id : null, opened: Date.now() };
-    return { ok: true, panel: true };
-  } catch {
-    // Some ChromeOS versions open Settings as its own app; that's fine too.
-    await chrome.tabs.create({ url }).catch(() => null);
-    return { ok: true };
-  }
-}
-chrome.windows.onFocusChanged.addListener((id) => {
-  if (!settingsPanel || id === settingsPanel.windowId || id === chrome.windows.WINDOW_ID_NONE) return;
-  if (Date.now() - settingsPanel.opened < 1200) return; // it's still opening
-  const w = settingsPanel.windowId; settingsPanel = null;
-  chrome.windows.remove(w).catch(() => {});
-});
-chrome.windows.onRemoved.addListener((id) => { if (settingsPanel && settingsPanel.windowId === id) settingsPanel = null; });
-// Keep the panel on its pages: anywhere else in Settings closes it.
-chrome.tabs.onUpdated.addListener((tabId, info) => {
-  if (!settingsPanel || tabId !== settingsPanel.tabId || !info.url) return;
-  if (!OS_SETTINGS_PAGES.test(info.url)) { const w = settingsPanel.windowId; settingsPanel = null; chrome.windows.remove(w).catch(() => {}); }
-});
-
 /* Connection check for quick settings: online, how fast Google answers, and whether the
  * Wi-Fi wants a sign-in page first (hotel, café or home-router portals). Google's
  * connectivity check answers 204; a portal answers with its own page or a redirect.
  */
+// Download speed: a few megabytes from Cloudflare's speed-test server.
+async function speedTest() {
+  for (const [u, bytes] of [['https://speed.cloudflare.com/__down?bytes=6000000', 6000000]]) {
+    try {
+      const t = performance.now();
+      const r = await fetch(u + (u.includes('?') ? '&' : '?') + 'ros=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) continue;
+      const buf = await r.arrayBuffer();
+      const sec = (performance.now() - t) / 1000;
+      const size = buf.byteLength || bytes;
+      if (size < 50000) continue;
+      return { mbps: Math.round((size * 8) / sec / 1e5) / 10, mb: Math.round(size / 1e5) / 10, sec: Math.round(sec * 10) / 10 };
+    } catch {}
+  }
+  return { error: 'Couldn’t run the speed test on this network.' };
+}
 async function netCheck() {
   const out = { online: false, portal: false, ms: null };
   const t = performance.now();
@@ -1614,14 +1624,13 @@ async function qsMessage(msg, sender) {
   let os = ''; try { os = (await chrome.runtime.getPlatformInfo()).os; } catch {}
   const info = async () => ({
     ...(await qsRead()), os,
-    systemSettings: os === 'cros' && state.switches.allowSystemSettings !== false && !state.paused,
     screenshots: state.switches.allowScreenshots !== false,
     muted: (await chrome.tabs.query({ audible: true }).catch(() => [])).filter((t) => !(t.mutedInfo && t.mutedInfo.muted)).length
   });
   switch (msg.type) {
     case 'qsGet': return info();
     case 'qsSet': {
-      const ok = ['saver', 'saverAuto', 'keepAwake', 'nightLight', 'muteAll', 'dnd'];
+      const ok = ['saver', 'saverAuto', 'keepAwake', 'nightLight', 'muteAll', 'dnd', 'saverVideo', 'saverPauseBg'];
       if (!ok.includes(msg.key)) return { error: 'bad key' };
       const patch = { [msg.key]: !!msg.value };
       if (msg.key === 'saver') patch.saverByAuto = false;
@@ -1633,6 +1642,15 @@ async function qsMessage(msg, sender) {
       if (msg.key === 'saver' && msg.value) saverSweep();
       return info();
     }
+    case 'qsSleepMin': { await qsWrite({ saverSleepMin: [2, 5, 10, 15, 30].includes(Number(msg.value)) ? Number(msg.value) : 5 }); return info(); }
+    case 'qsSaverInfo': return saverInfo();
+    case 'qsSleepNow': return { slept: await saverSweep(true), ...(await saverInfo()) };
+    case 'qsNetDetails': {
+      // IP and MAC address: only on school-managed ChromeOS, where Google Admin installed rOS.
+      try { if (chrome.enterprise && chrome.enterprise.networkingAttributes) return await chrome.enterprise.networkingAttributes.getNetworkDetails(); } catch {}
+      return null;
+    }
+    case 'qsSpeed': return speedTest();
     case 'qsWarmth': { await qsWrite({ nightWarmth: Math.min(1, Math.max(0.1, Number(msg.value) || 0.5)) }); return info(); }
     case 'qsBattery': {
       // Pages report the battery (service workers can't read it) so saver can turn itself
@@ -1662,12 +1680,6 @@ async function qsMessage(msg, sender) {
         await chrome.downloads.download({ url: data, filename: `rOS Screenshots/${name}`, saveAs: false, conflictAction: 'uniquify' });
         return { ok: true, folder: 'rOS Screenshots' };
       } catch (e) { return { error: 'failed', why: 'This page can’t be captured.' }; }
-    }
-    case 'qsOpen': {
-      const pages = { wifi: 'internet', bluetooth: 'bluetooth', power: 'power' };
-      const page = pages[msg.page];
-      if (!page || os !== 'cros' || state.switches.allowSystemSettings === false || state.paused) return { error: 'unavailable' };
-      return openSettingsPanel(page, sender);
     }
     case 'qsNet': return netCheck();
   }

@@ -25,7 +25,10 @@
     left: I('<path d="m15 6-6 6 6 6"/>'),
     right: I('<path d="m9 6 6 6-6 6"/>'),
     layout: I('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 9v11"/>'),
-    lock: I('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')
+    lock: I('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    link: I('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
+    check: I('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+    up: I('<path d="m6 14 6-6 6 6"/>')
   };
 
   const CSS = `
@@ -79,6 +82,21 @@
   h3 { margin: 0 0 4px; font-size: 18px; line-height: 1.35; font-weight: 600; letter-spacing: -.01em; }
   h3 a { color: var(--link); } h3 a:visited { color: var(--visited); } h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
   p.snip { margin: 0; color: var(--ink2); font-size: 14px; line-height: 1.55; }
+  li { position: relative; outline: none; }
+  li.kb { border-color: rgba(var(--acc-rgb), .7); box-shadow: 0 0 0 3px rgba(var(--acc-rgb), .16); }
+  .acts { position: absolute; top: 12px; right: 12px; display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
+  li:hover .acts, li.kb .acts, .acts:focus-within { opacity: 1; }
+  .acts button { width: 30px; height: 30px; border: 0; border-radius: 9px; background: var(--card2); color: var(--ink2); display: grid; place-items: center; cursor: pointer; }
+  .acts button:hover { color: var(--ink); background: color-mix(in srgb, var(--card2) 70%, var(--ink) 12%); }
+  .acts button svg { width: 15px; height: 15px; }
+  .acts button.done { color: #5fd38d; }
+  .ftype { display: inline-block; margin-right: 8px; padding: 1px 6px; border-radius: 6px; font: 700 10.5px system-ui, sans-serif; letter-spacing: .03em; background: var(--card2); color: var(--ink2); vertical-align: 2px; }
+  .skel { height: 118px; border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(100deg, var(--card) 30%, var(--card2) 50%, var(--card) 70%); background-size: 300% 100%; animation: shimmer 1.3s linear infinite; }
+  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+  .totop { position: fixed; right: 24px; bottom: 110px; width: 44px; height: 44px; border-radius: 14px; border: 1px solid var(--line2); background: var(--card); color: var(--ink); display: grid; place-items: center; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,.35); opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .2s, transform .2s; }
+  .totop.show { opacity: 1; transform: none; pointer-events: auto; }
+  .totop svg { width: 18px; height: 18px; }
+  .keys { color: var(--faint); font-size: 12px; } .keys kbd { font: 600 11px ui-monospace, Menlo, monospace; padding: 1px 5px; border-radius: 5px; background: var(--card2); color: var(--ink2); }
   .badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font: 600 11px system-ui, sans-serif; background: rgba(255,107,107,.14); color: #ff9a9a; vertical-align: 2px; }
   li.blocked h3 a { color: var(--muted); }
   .pages { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 26px; flex-wrap: wrap; }
@@ -140,7 +158,7 @@
         <nav class="tabs"><div>${scopes.map(([n, p], i) => `<a href="${esc(scopeUrl(p))}" class="${i === 0 ? 'on' : ''}">${n}</a>`).join('')}</div></nav>
       </header>
       <main>
-        <section class="list"><div class="meta"></div><div class="fixes"></div><div class="notes"></div><ol></ol><nav class="pages"></nav></section>
+        <section class="list"><div class="meta"></div><div class="fixes"></div><div class="notes"></div><ol aria-live="polite"><div class="skel"></div><div class="skel"></div><div class="skel"></div></ol><nav class="pages"></nav></section>
         <aside>
           <div class="card"><h4>Protected search</h4><div class="prot">
             <div><i class="${sw.safeSearch !== false ? '' : 'off'}"></i>SafeSearch ${sw.safeSearch !== false ? 'on' : 'off'}</div>
@@ -149,16 +167,42 @@
             <div><i class="${sw.hideSearchRecommendations !== false ? '' : 'off'}"></i>${sw.hideSearchRecommendations !== false ? 'No suggested searches' : 'Suggested searches shown'}</div>
           </div></div>
           <div class="card rel" hidden><h4>Related</h4><div class="related"></div></div>
+          <div class="card keys"><h4>Keys</h4><kbd>/</kbd> search · <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>J</kbd> <kbd>K</kbd> move · <kbd>Enter</kbd> open</div>
         </aside>
       </main>
-      <footer><span>Results from Google · shown by rOS · press / to search again</span></footer>`;
+      <footer><span>Results from Google · shown by rOS</span></footer>
+      <button class="totop" type="button" aria-label="Back to top">${ICON.up}</button>`;
     const form = root.querySelector('form'), input = root.querySelector('input[name=q]');
     root.querySelector('.x').onclick = () => { input.value = ''; input.focus(); };
     form.addEventListener('submit', (e) => { if (!input.value.trim()) e.preventDefault(); });
     root.querySelector('.glayout').onclick = () => { sessionStorage.setItem('rosGoogleLayout', '1'); giveUp(); };
+    // Keys: / searches again, arrows or J/K move between results, Enter opens one.
+    let kb = -1;
+    const items = () => [...root.querySelectorAll('ol > li')];
+    const mark = (i) => {
+      const all = items(); if (!all.length) return;
+      kb = Math.max(0, Math.min(all.length - 1, i));
+      all.forEach((li, k) => li.classList.toggle('kb', k === kb));
+      all[kb].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
     document.addEventListener('keydown', (e) => {
-      if (e.key === '/' && !/input|textarea/i.test((e.composedPath()[0] || {}).tagName || '')) { e.preventDefault(); input.focus(); input.select(); }
+      const inField = /input|textarea/i.test((e.composedPath()[0] || {}).tagName || '');
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === '/' && !inField) { e.preventDefault(); input.focus(); input.select(); }
+      else if (e.key === 'Escape' && inField) input.blur();
+      else if (!inField && (e.key === 'ArrowDown' || e.key === 'j')) { e.preventDefault(); mark(kb + 1); }
+      else if (!inField && (e.key === 'ArrowUp' || e.key === 'k')) { e.preventDefault(); mark(kb - 1); }
+      else if (!inField && e.key === 'Enter' && kb >= 0) { const a = items()[kb] && items()[kb].querySelector('h3 a'); if (a) { e.preventDefault(); location.href = a.href; } }
     });
+    // Copy link on each result.
+    root.addEventListener('click', async (e) => {
+      const b = e.target.closest && e.target.closest('button[data-copy]'); if (!b) return;
+      try { await navigator.clipboard.writeText(b.dataset.copy); } catch { const ta = document.createElement('textarea'); ta.value = b.dataset.copy; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+      b.classList.add('done'); b.innerHTML = ICON.check; setTimeout(() => { b.classList.remove('done'); b.innerHTML = ICON.link; }, 1400);
+    });
+    const top = root.querySelector('.totop');
+    top.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+    addEventListener('scroll', () => top.classList.toggle('show', scrollY > 600), { passive: true });
     // A site icon that doesn't load shows the site's first letter instead.
     root.addEventListener('error', (e) => {
       const img = e.target;
@@ -167,6 +211,12 @@
     (document.body || document.documentElement).prepend(host);
   }
 
+  function ftype(u) {
+    const m = /\.(pdf|docx?|pptx?|xlsx?|csv|txt)(?:[?#]|$)/i.exec(u);
+    if (!m) return '';
+    const k = m[1].toLowerCase();
+    return `<span class="ftype">${{ doc: 'WORD', docx: 'WORD', ppt: 'SLIDES', pptx: 'SLIDES', xls: 'SHEET', xlsx: 'SHEET' }[k] || k.toUpperCase()}</span>`;
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   const matches = (h, d) => h === d || h.endsWith('.' + d);
   function realUrl(a) {
@@ -241,7 +291,8 @@
       return `<li class="${blocked ? 'blocked' : ''}" style="--i:${i}">
         <div class="site"><span class="fav"><img alt="" loading="lazy" data-l="${esc((r.site || r.host)[0] || '?')}" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(r.host)}&sz=32"></span>
           <div><b>${esc(r.site || r.host)}</b><span>${esc(r.host)}${r.crumbs ? ' › ' + esc(r.crumbs) : ''}</span></div></div>
-        <h3><a href="${esc(r.url)}">${esc(r.title)}</a>${blocked ? '<span class="badge">Not on your list</span>' : ''}</h3>
+        <h3>${ftype(r.url)}<a href="${esc(r.url)}">${esc(r.title)}</a>${blocked ? '<span class="badge">Not on your list</span>' : ''}</h3>
+        <div class="acts"><button type="button" data-copy="${esc(r.url)}" title="Copy link" aria-label="Copy link">${ICON.link}</button></div>
         ${r.snip ? `<p class="snip">${esc(r.snip)}</p>` : ''}
       </li>`;
     }).join('');

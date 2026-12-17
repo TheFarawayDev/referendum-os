@@ -372,7 +372,6 @@ export const SWITCHES = {
   blockRightClick:     { def: false },
   blockChromeShortcuts: { def: true },
   quickSettings:       { def: true },
-  allowSystemSettings: { def: true },
   allowScreenshots:    { def: true },
   autoUpdateRestart:   { def: true },
   // System
@@ -1123,8 +1122,6 @@ export function buildRules(state, blockedPage) {
 
 // Browser pages a student may still open. Other chrome:// pages are closed.
 const SAFE_BROWSER_PAGES = [/^chrome:\/\/print/i];
-// Only these ChromeOS settings pages; the rest of Settings stays closed.
-export const OS_SETTINGS_PAGES = /^chrome:\/\/os-settings\/(internet|networks|networkDetail|knownNetworks|bluetooth|bluetoothDevices|bluetoothDeviceDetail|power)(\?[^#]*)?$/i;
 // Chrome's new tab page (and the footer/Customize Chrome it carries) is swapped for rOS.
 const NEW_TAB_PAGES = /^(chrome:\/\/(newtab|new-tab-page)|chrome-search:\/\/(local-ntp|new-tab|remote-ntp))/i;
 
@@ -1158,8 +1155,6 @@ export function tabRedirect(url, state, extBase) {
   if (/^(chrome|edge|about|chrome-untrusted):/i.test(url)) {
     if (/^about:blank/i.test(url)) return null; // guard.js handles about:blank
     if (SAFE_BROWSER_PAGES.some((re) => re.test(url))) return null;
-    // ChromeOS's own Wi-Fi, Bluetooth and power pages, opened from rOS quick settings.
-    if (state.switches.allowSystemSettings !== false && OS_SETTINGS_PAGES.test(url)) return null;
     return block('system', url.split(/[?#]/)[0].slice(0, 60));
   }
   return null;

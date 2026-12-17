@@ -185,6 +185,7 @@
   .b.stat.open { background: rgba(var(--acc-rgb), .16); }
   .pop.menu.qsp { width: 360px; max-height: none; padding: 0; --qs-acc: var(--acc); --qs-acc-ink: var(--acc-ink); --qs-ink: #eef1f4; --qs-muted: #8e959f; --qs-card: #25282c; }
   .pop.menu.qsp > * { animation: none; }
+  .qsm-scrim { --qs-acc: var(--acc); --qs-acc-ink: var(--acc-ink); --qs-ink: #eef1f4; --qs-muted: #8e959f; --qs-card: #25282c; --qs-bg: #1b1d21; pointer-events: auto; }
   /* Never taller than the space above (or below) the bar: it scrolls instead. */
   .pop.menu.qsp > .qs { width: 100%; max-height: calc(100vh - 120px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
   :host(.ros-saver) .np.on .eq i { animation-play-state: paused; }
@@ -612,7 +613,11 @@
   const QS = self.rosQS;
   if (QS) { const st = document.createElement('style'); st.textContent = QS.css; root.append(st); }
   const qsSend = (msg) => send(msg).then((r) => { if (msg.type === 'qsOpen' && r && r.ok) closeQs(); return r; });
-  const qsOpts = { beforeShot: () => { closeQs(); $('dock').hidden = true; }, notify: (t) => { if (!collapsed) $('dock').hidden = false; tip(t); } };
+  const qsOpts = {
+    beforeShot: () => { closeQs(); $('dock').hidden = true; }, notify: (t) => { if (!collapsed) $('dock').hidden = false; tip(t); },
+    modalHost: () => root, beforeModal: () => closeQs(), afterModal: () => armHide(),
+    openHome: (hash) => send({ type: 'dockHome', hash })
+  };
   function closeQs() { $('qs').hidden = true; $('statBtn').classList.remove('open'); $('statBtn').setAttribute('aria-expanded', 'false'); }
   async function showQs() {
     const m = $('qs');

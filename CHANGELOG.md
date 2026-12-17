@@ -13,10 +13,22 @@
   - With YouTube blocked, those addresses are blocked, and so are YouTube videos embedded in other pages (a Doc, a Slides deck, a Google Site, an "unblocked" page) and direct video streams. Videos inside learning tools still play: Classroom, Khan Academy, Edpuzzle, Nearpod, Quizizz, Kahoot and similar.
   - Invidious, Piped and other YouTube look-alikes are blocked, including servers rOS has never seen that are named like one.
   - New switches: `youtubeEmbedRedirect`, `youtubeInLearningApps`, `blockYouTubeFrontends`.
-- **Wi-Fi and Bluetooth in quick settings.** ChromeOS only lets kiosk apps switch Wi-Fi or Bluetooth directly. So the Wi-Fi and Bluetooth tiles now open ChromeOS's own controls as a small panel at the right edge, kept to those pages only, which closes when you click back into rOS.
-  - The Bluetooth tile shows whether Bluetooth is on.
-  - The Wi-Fi tile shows the connection.
-  - The network row checks how fast Google answers and spots Wi-Fi that wants a sign-in page first.
+- **Wi-Fi, Bluetooth and Battery modals.** Quick settings no longer opens ChromeOS's Settings app (the `allowSystemSettings` switch is gone, and Settings stays locked).
+  - **Wi-Fi:** shows whether you're online and a signal rating, with a live graph of how fast Google answers. It also has a download speed test, flags Wi-Fi that wants a sign-in page, and shows the IP and MAC address on school-managed ChromeOS.
+  - **Bluetooth:** shows whether Bluetooth is on and lets rOS Home add, connect and forget Bluetooth LE devices (sensors, robots, micro:bits), with their battery level.
+  - **Battery:** shows the battery and battery saver, and lists what saver is doing right now.
+
+  Chrome only lets kiosk apps switch networks or turn radios on and off, so each modal shows the ChromeOS shortcut (Alt + Shift + S) for that.
+- **Battery saver now changes things you can see.**
+  - Unused tabs sleep after 2, 5, 10 or 15 minutes, and **Sleep now** puts them to sleep straight away.
+  - YouTube plays at 480p.
+  - Silent videos in background tabs pause.
+  - Stay awake turns off.
+  - rOS checks for music and updates less often.
+
+  The YouTube and background-video parts each have their own switch, and the Battery modal shows live counts.
+- **Results page polish:** move through results with ↑/↓ or J/K and open one with Enter. It also adds a copy-link button on each result, PDF / Word / Slides badges, placeholder cards while results load, and a back-to-top button.
+- New permission: `enterprise.networkingAttributes`, which shows the IP and MAC address. It only works when rOS is installed by Google Admin on ChromeOS; Chrome on Windows lists it as not applicable.
 - **One bad site rule can't turn off the others.** Chrome rejects a whole rule set if one rule is invalid, and rOS used to fall back to only its core blocks. Now it adds every rule it can and records the ones Chrome skipped. The tests also check every rule against Chrome's limits, so a bad one can't ship.
 
 ## New in 2.8.0

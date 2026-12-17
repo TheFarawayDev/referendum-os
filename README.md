@@ -136,7 +136,6 @@ More switches (all can be set in Google Admin, or changed on one device in Admin
 | Block YouTube look-alikes (Invidious, Piped and similar) | `blockYouTubeFrontends` | on |
 | rOS results page for Google web results | `rosResults` | on |
 | Quick settings | `quickSettings` | on |
-| Open ChromeOS Wi-Fi, Bluetooth and power pages from quick settings | `allowSystemSettings` | on |
 | Screenshots from quick settings | `allowScreenshots` | on |
 | Install updates when the device is idle | `autoUpdateRestart` | on |
 | Students can request sites | `allowRequests` | on |
