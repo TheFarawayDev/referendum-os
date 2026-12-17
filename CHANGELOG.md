@@ -1,5 +1,16 @@
 # rOS changelog
 
+## New in 2.9.1
+
+- **Videos, News and Images in the rOS layout.** Every search tab now uses the rOS results page.
+  - **Videos:** thumbnails with their length, the channel and the date.
+  - **News:** the source, how long ago, and a picture.
+  - **Images:** a grid of pictures, each labeled with its title and the site it's from.
+
+  Results from sites the student can't open are hidden on every tab, and if rOS can't read a tab, Google's own page shows instead.
+- **The rOS bar and the results page follow your rOS theme.** Before, they had their own fixed dark colours. Now they use the same background, cards, text and accent as rOS Home, light themes and the school's background colour included.
+- **Split logo.** With a school logo set, the results page header and the bar's home button show the rOS logo, a divider and the school logo, like rOS Home.
+
 ## New in 2.9.0
 
 - **rOS results page.** Google web results now appear in rOS's own layout:

@@ -144,5 +144,23 @@
     root.dataset.surface = theme.surface || 'graphite';
     root.dataset.tone = s.light ? 'light' : 'dark';
   }
-  self.rosTheme = { ACCENTS, SECONDARIES, SURFACES, isHex, palette, resolve, apply, surfaceFrom, logoColors, contrast: (a, b) => contrast(hexRgb(a), hexRgb(b)), inkOn: (h) => inkOn(hexRgb(h)) };
+  /** The theme as plain colours, for places that can't use these CSS variables (the rOS bar
+   *  inside websites, the rOS results page). Same surfaces, inks and accent as rOS Home. */
+  function tokens(theme = {}) {
+    const s = theme.surface === 'custom' && isHex(theme.surfaceHex)
+      ? surfaceFrom(theme.surfaceHex)
+      : { ...(SURFACES[theme.surface] || SURFACES.graphite), light: false };
+    const p = palette(theme.accent || 'baby', s.bg);
+    const ink = s.light ? LIGHT_INK : DARK_INK;
+    const face = isHex(theme.secondary) ? theme.secondary : p.accent;
+    const logoBase = s.light ? toHex(mix(hexRgb(s.side), [0, 0, 0], 0.06)) : toHex(mix(hexRgb(s.side), [0, 0, 0], 0.32));
+    return {
+      light: !!s.light, bg: s.bg, side: s.side, card: s.card, card2: s.card2, hover: s.hover,
+      ink: ink['--ink'], ink2: ink['--ink-2'], muted: ink['--muted'], faint: ink['--faint'], line: ink['--line'], line2: ink['--line-2'], stop: ink['--stop'],
+      accent: p.accent, rgb: p.rgb, onAccent: p.ink, accentLight: p.light, bgRgb: hexRgb(s.bg).join(', '), sideRgb: hexRgb(s.side).join(', '),
+      corners: theme.corners === 'square' ? 'square' : 'round',
+      logo: logoColors(face, logoBase, p.accent)
+    };
+  }
+  self.rosTheme = { ACCENTS, SECONDARIES, SURFACES, isHex, palette, resolve, tokens, apply, surfaceFrom, logoColors, contrast: (a, b) => contrast(hexRgb(a), hexRgb(b)), inkOn: (h) => inkOn(hexRgb(h)) };
 })();

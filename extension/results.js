@@ -1,4 +1,4 @@
-// rOS results page: Google web results (udm=14) shown in rOS's own layout.
+// rOS results page: Google's Web, Images, Videos and News results shown in rOS's own layout.
 // Google still does the searching; this reads the results off Google's page and shows them
 // as rOS cards, with the scope tabs, a "did you mean", pages, and the rOS protections in view.
 // If Google's page can't be read (a layout rOS doesn't know yet), Google's own page shows.
@@ -8,7 +8,12 @@
   if (window.top !== window || location.pathname !== '/search') return;
   const url = new URL(location.href);
   const q = (url.searchParams.get('q') || '').trim();
-  if (!q || url.searchParams.get('udm') !== '14' || url.searchParams.get('tbm')) return;
+  // Which tab: Web (udm=14), Images (udm=2), Videos (udm=7) or News (tbm=nws).
+  const SCOPE = url.searchParams.get('tbm') === 'nws' || url.searchParams.get('udm') === '12' ? 'news'
+    : url.searchParams.get('udm') === '2' || url.searchParams.get('tbm') === 'isch' ? 'images'
+    : url.searchParams.get('udm') === '7' || url.searchParams.get('tbm') === 'vid' ? 'videos'
+    : url.searchParams.get('udm') === '14' && !url.searchParams.get('tbm') ? 'web' : '';
+  if (!q || !SCOPE) return;
   if (sessionStorage.getItem('rosGoogleLayout') === '1') return;
   const html = document.documentElement;
   // Hide Google's page straight away so it doesn't flash; shown again if rOS can't read it.
@@ -43,7 +48,11 @@
   .bar { padding-top: 14px; align-items: center; }
   .bar .glayout { justify-self: start; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; }
-  .brand svg { width: 34px; height: 34px; display: block; }
+  .brand svg { width: 34px; height: 34px; display: block; flex: none; }
+  .brand .lk-div { width: 1px; height: 28px; background: var(--line2); flex: none; }
+  .brand .lk-school { height: 34px; max-width: 120px; object-fit: contain; flex: none; border-radius: 9px; padding: 4px 9px; box-sizing: border-box; }
+  .lk-school[data-plate="white"] { background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08); } .lk-school[data-plate="dark"] { background: #15171a; box-shadow: 0 0 0 1px rgba(255,255,255,.1); } .lk-school[data-plate="none"] { padding: 0; }
+  .brand.split > div { display: none; }
   .brand small { display: block; font-weight: 500; font-size: 11.5px; color: var(--muted); letter-spacing: 0; }
   polygon[fill="#9fd4ff"] { fill: var(--lg-face, var(--acc)); } polygon[fill="#d7ecff"] { fill: var(--lg-top, #d7ecff); }
   polygon[fill="#5f9fd6"] { fill: var(--lg-side, #5f9fd6); } polygon[stroke="#9fd4ff"] { stroke: var(--lg-ring, var(--acc)); stroke-opacity: 1; }
@@ -73,6 +82,31 @@
   li { padding: 14px 16px 15px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); transition: border-color .15s, transform .15s, background .15s; animation: in .35s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 28ms); }
   @keyframes in { from { opacity: 0; transform: translateY(6px); } }
   li:hover { border-color: rgba(var(--acc-rgb), .35); background: color-mix(in srgb, var(--card) 85%, var(--card2)); }
+  :host(.light) li, :host(.light) .card, :host(.light) form { box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  /* Videos and News: a picture beside each result. */
+  li.media { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; align-items: start; }
+  li.media.news { grid-template-columns: minmax(0, 1fr) 132px; }
+  li.media.news .thumb { order: 2; aspect-ratio: 1; }
+  .thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--card2); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .dur { position: absolute; right: 6px; bottom: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(0,0,0,.78); color: #fff; font: 600 11.5px system-ui, sans-serif; }
+  .thumb .play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; opacity: 0; transition: opacity .15s; background: rgba(0,0,0,.25); }
+  li:hover .thumb .play { opacity: 1; } .thumb .play svg { width: 34px; height: 34px; }
+  .when { color: var(--muted); font-size: 12.5px; margin: 0 0 4px; }
+  li.media.news .acts { right: 160px; }
+  li.media h3 { font-size: 17px; }
+  /* Images: a grid of pictures. */
+  ol.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  ol.grid li { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+  ol.grid li a.pic { display: block; aspect-ratio: 4 / 3; background: var(--card2); overflow: hidden; }
+  ol.grid li a.pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s; }
+  ol.grid li:hover a.pic img { transform: scale(1.04); }
+  ol.grid li .cap { padding: 9px 11px 11px; min-width: 0; }
+  ol.grid li .cap b { display: block; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  ol.grid li .cap span { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  ol.grid li .acts { top: 8px; right: 8px; }
+  main.wide > .list { grid-column: 2 / span 2; }
+  main.wide > aside { display: none; }
   .site { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; min-width: 0; }
   .fav { width: 26px; height: 26px; border-radius: 8px; background: var(--card2); display: grid; place-items: center; flex: none; overflow: hidden; }
   .fav img { width: 16px; height: 16px; display: block; }
@@ -132,33 +166,40 @@
     host.style.cssText = 'display:block;position:relative;z-index:1';
     root = host.attachShadow({ mode: 'closed' });
     const st = document.createElement('style'); st.textContent = CSS; root.append(st);
+    // rOS's theme: the same background, cards, text and accent as rOS Home.
     if (theme) {
-      const rgb = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)).join(',') : null; };
-      if (theme.accent) { host.style.setProperty('--acc', theme.accent); host.style.setProperty('--link', theme.accent); const r = rgb(theme.accent); if (r) host.style.setProperty('--acc-rgb', r); }
-      if (theme.ink) host.style.setProperty('--acc-ink', theme.ink);
+      const set = (k, v) => v && host.style.setProperty(k, v);
+      set('--bg', theme.bg); set('--side', theme.side); set('--card', theme.card); set('--card2', theme.card2);
+      set('--line', theme.line); set('--line2', theme.line2); set('--ink', theme.ink); set('--ink2', theme.ink2);
+      set('--muted', theme.muted); set('--faint', theme.faint);
+      set('--acc', theme.accent); set('--link', theme.accent); set('--acc-ink', theme.onAccent); set('--acc-rgb', theme.rgb);
+      set('--visited', theme.light ? '#6b4fbf' : '#c8b6ff');
+      if (theme.bg) { document.documentElement.style.setProperty('background', theme.bg, 'important'); if (document.body) document.body.style.setProperty('background', theme.bg, 'important'); }
+      host.classList.toggle('light', !!theme.light);
       const lg = theme.logo || {};
-      for (const k of ['face', 'top', 'side', 'ring']) if (lg[k]) host.style.setProperty('--lg-' + k, lg[k]);
+      for (const k of ['base', 'face', 'top', 'side', 'ring']) if (lg[k]) host.style.setProperty('--lg-' + k, lg[k]);
     }
+    const school = (theme && theme.school) || {};
     const sw = (state && state.switches) || {};
     const scopes = [['Web', { udm: '14' }], ['Images', { udm: '2' }], ['Videos', { udm: '7' }], ['News', { tbm: 'nws' }]];
     const scopeUrl = (p) => { const u = new URL('https://www.google.com/search'); u.searchParams.set('q', q); u.searchParams.set('safe', 'active'); for (const [k, v] of Object.entries(p)) u.searchParams.set(k, v); return u.toString(); };
     root.innerHTML += `
       <header class="top">
         <div class="bar">
-          <a class="brand" href="https://www.google.com/webhp?udm=14" title="New search">${LOGO}<div>rOS Search<small>${esc((state && state.orgName) || 'Results from Google')}</small></div></a>
+          <a class="brand${school.logo ? ' split' : ''}" href="https://www.google.com/webhp?udm=14" title="rOS Search · new search">${LOGO}${school.logo ? `<i class="lk-div"></i><img class="lk-school" alt="${esc(school.name || 'School')}" data-plate="${esc(school.plate || 'white')}" src="${esc(school.logo)}">` : ''}<div>rOS Search<small>${esc((state && state.orgName) || 'Results from Google')}</small></div></a>
           <form role="search" action="https://www.google.com/search">
             ${ICON.search}
             <input name="q" type="search" value="${esc(q)}" aria-label="Search" autocomplete="off" spellcheck="false">
-            <input type="hidden" name="udm" value="14"><input type="hidden" name="safe" value="active">
+            ${SCOPE === 'news' ? '<input type="hidden" name="tbm" value="nws">' : `<input type="hidden" name="udm" value="${{ web: '14', images: '2', videos: '7' }[SCOPE]}">`}<input type="hidden" name="safe" value="active">
             <button class="x" type="button" aria-label="Clear">${ICON.clear}</button>
             <button class="go" type="submit">Search</button>
           </form>
           <button class="glayout" type="button" title="Show Google’s own layout for this tab">${ICON.layout}<span>Google’s layout</span></button>
         </div>
-        <nav class="tabs"><div>${scopes.map(([n, p], i) => `<a href="${esc(scopeUrl(p))}" class="${i === 0 ? 'on' : ''}">${n}</a>`).join('')}</div></nav>
+        <nav class="tabs"><div>${scopes.map(([n, p]) => `<a href="${esc(scopeUrl(p))}" class="${n.toLowerCase() === SCOPE ? 'on' : ''}">${n}</a>`).join('')}</div></nav>
       </header>
-      <main>
-        <section class="list"><div class="meta"></div><div class="fixes"></div><div class="notes"></div><ol aria-live="polite"><div class="skel"></div><div class="skel"></div><div class="skel"></div></ol><nav class="pages"></nav></section>
+      <main class="${SCOPE === 'images' ? 'wide' : ''}">
+        <section class="list"><div class="meta"></div><div class="fixes"></div><div class="notes"></div><ol aria-live="polite" class="${SCOPE === 'images' ? 'grid' : ''}"><div class="skel"></div><div class="skel"></div><div class="skel"></div></ol><nav class="pages"></nav></section>
         <aside>
           <div class="card"><h4>Protected search</h4><div class="prot">
             <div><i class="${sw.safeSearch !== false ? '' : 'off'}"></i>SafeSearch ${sw.safeSearch !== false ? 'on' : 'off'}</div>
@@ -226,8 +267,61 @@
       return /^https?:$/.test(u.protocol) ? u : null;
     } catch { return null; }
   }
+  const AREA = () => document.getElementById('rso') || document.getElementById('islrg') || document.getElementById('search') || document.getElementById('center_col');
+  const DUR_RE = /^\d{1,2}:\d{2}(:\d{2})?$/;
+  const WHEN_RE = /(\d+\s+(sec|min|minute|hour|day|week|month|year)s?\s+ago|\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},\s+\d{4}|yesterday)/i;
+  const goodImg = (img) => {
+    if (!img) return '';
+    const src = img.currentSrc || img.src || img.dataset.src || img.getAttribute('data-src') || '';
+    if (!src || /^data:image\/gif/.test(src)) return '';
+    const w = img.naturalWidth || img.width || parseInt(img.getAttribute('width') || '0', 10);
+    return w && w < 40 ? '' : src;
+  };
+  // Videos and News: a link with a heading, plus the picture, source and time around it.
+  function readMedia() {
+    const area = AREA(); if (!area) return null;
+    const seen = new Set(), out = [];
+    area.querySelectorAll('a[href]').forEach((a) => {
+      const h = a.querySelector('h3, [role="heading"]'); if (!h) return;
+      const u = realUrl(a); if (!u || (/(^|\.)google\.[a-z.]+$/.test(u.hostname) && /^\/(search|url)$/.test(u.pathname))) return;
+      const key = u.href.split('#')[0]; if (seen.has(key)) return; seen.add(key);
+      const block = a.closest('.MjjYud, .g, .SoaBEf, [data-hveid], [data-news-doc-id]') || a;
+      // Google's page is hidden, so read the text piece by piece (innerText has no line breaks there).
+      const lines = [...block.querySelectorAll('span, div, time, cite')].filter((e) => !e.children.length || e.tagName === 'TIME').map((e) => e.textContent.trim()).filter(Boolean);
+      const title = h.textContent.trim();
+      const dur = lines.find((x) => DUR_RE.test(x)) || '';
+      const when = WHEN_RE.exec(block.textContent || '');
+      const src = [...block.querySelectorAll('img')].map(goodImg).find(Boolean) || '';
+      const sourceEl = block.querySelector('.MgUUmf, .NUnG9d, .CEMjEf, .VuuXrf, cite');
+      const source = (sourceEl ? sourceEl.textContent : lines.find((x) => x !== title && x.length < 40 && !DUR_RE.test(x)) || '').replace(/\s*›.*$/, '').trim();
+      const snipEl = block.querySelector('.GI74Re, .VwiC3b, .ITZIwc, [data-sncf]');
+      const snip = (snipEl ? snipEl.textContent : lines.filter((x) => x !== title && x.length > 60).sort((x, y) => y.length - x.length)[0] || '').trim();
+      out.push({ url: u.href, host: u.hostname.replace(/^www\./, ''), title, snip: snip.slice(0, 240), site: source || u.hostname.replace(/^www\./, ''), thumb: src, dur, when: when ? when[0] : '' });
+    });
+    return out;
+  }
+  // Images: each picture and the page it's on.
+  function readImages() {
+    const area = AREA(); if (!area) return null;
+    const seen = new Set(), out = [];
+    const take = (img, pageUrl, title) => {
+      const src = goodImg(img); if (!src || !pageUrl) return;
+      let u; try { u = new URL(pageUrl, location.href); } catch { return; }
+      if (/(^|\.)google\.[a-z.]+$/.test(u.hostname)) {
+        const real = u.searchParams.get('imgrefurl') || u.searchParams.get('url') || u.searchParams.get('q');
+        if (!real) return; try { u = new URL(real); } catch { return; }
+      }
+      if (!/^https?:$/.test(u.protocol) || seen.has(u.href)) return; seen.add(u.href);
+      out.push({ url: u.href, host: u.hostname.replace(/^www\./, ''), title: (title || img.alt || '').trim() || u.hostname, thumb: src });
+    };
+    area.querySelectorAll('[data-lpage]').forEach((el) => take(el.querySelector('img'), el.getAttribute('data-lpage'), (el.querySelector('[role="heading"], h3') || {}).textContent));
+    if (out.length < 4) area.querySelectorAll('a[href] img').forEach((img) => { const a = img.closest('a'); const block = a.closest('[data-ri], [jsname], div') || a; take(img, a.getAttribute('href'), (block.querySelector('[role="heading"], h3') || {}).textContent || img.alt); });
+    return out;
+  }
   // Read the results off Google's page.
   function read() {
+    if (SCOPE === 'images') return readImages();
+    if (SCOPE === 'videos' || SCOPE === 'news') return readMedia();
     const rso = document.getElementById('rso') || document.getElementById('search');
     if (!rso) return null;
     const seen = new Set(), out = [];
@@ -240,7 +334,7 @@
       const sn = block && block.querySelector('.VwiC3b, [data-sncf] span, [style*="-webkit-line-clamp"], .ITZIwc, .lEBKkf');
       if (sn) snip = sn.textContent.trim();
       if (!snip && block) {
-        const t = (block.innerText || '').split('\n').map((x) => x.trim()).filter((x) => x && x !== h3.textContent.trim() && !x.includes(u.hostname) && !/^https?:|›/.test(x));
+        const t = [...block.querySelectorAll('span, div')].filter((e) => !e.children.length).map((e) => e.textContent.trim()).filter((x) => x && x !== h3.textContent.trim() && !x.includes(u.hostname) && !/^https?:|›/.test(x));
         snip = t.sort((x, y) => y.length - x.length)[0] || '';
       }
       const site = (block && block.querySelector('.VuuXrf, .CA5RN, [data-dtld]') || {}).textContent || '';
@@ -286,8 +380,18 @@
     if (list.length === lastCount && !final) return true;
     lastCount = list.length;
     const ol = root.querySelector('ol');
+    const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
+    const copyBtn = (u) => `<div class="acts"><button type="button" data-copy="${esc(u)}" title="Copy link" aria-label="Copy link">${ICON.link}</button></div>`;
     ol.innerHTML = list.map((r, i) => {
       const blocked = !open(r.host);
+      if (SCOPE === 'images') return `<li class="${blocked ? 'blocked' : ''}" style="--i:${Math.min(i, 24)}">
+        <a class="pic" href="${esc(r.url)}" title="${esc(r.title)}"><img alt="${esc(r.title)}" loading="lazy" src="${esc(r.thumb)}"></a>
+        <div class="cap"><b>${esc(r.title)}</b><span>${esc(r.host)}${blocked ? ' · not on your list' : ''}</span></div>${copyBtn(r.url)}</li>`;
+      if (SCOPE === 'videos' || SCOPE === 'news') return `<li class="media ${SCOPE}${blocked ? ' blocked' : ''}" style="--i:${i}">
+        ${r.thumb ? `<a class="thumb" href="${esc(r.url)}" tabindex="-1" aria-hidden="true"><img alt="" loading="lazy" src="${esc(r.thumb)}">${r.dur ? `<span class="dur">${esc(r.dur)}</span>` : ''}${SCOPE === 'videos' ? `<span class="play">${PLAY}</span>` : ''}</a>` : '<span class="thumb"></span>'}
+        <div><div class="site"><span class="fav"><img alt="" loading="lazy" data-l="${esc((r.site || r.host)[0] || '?')}" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(r.host)}&sz=32"></span><div><b>${esc(r.site)}</b><span>${esc(r.host)}</span></div></div>
+        <h3><a href="${esc(r.url)}">${esc(r.title)}</a>${blocked ? '<span class="badge">Not on your list</span>' : ''}</h3>
+        ${r.when ? `<p class="when">${esc(r.when)}</p>` : ''}${r.snip ? `<p class="snip">${esc(r.snip)}</p>` : ''}</div>${copyBtn(r.url)}</li>`;
       return `<li class="${blocked ? 'blocked' : ''}" style="--i:${i}">
         <div class="site"><span class="fav"><img alt="" loading="lazy" data-l="${esc((r.site || r.host)[0] || '?')}" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(r.host)}&sz=32"></span>
           <div><b>${esc(r.site || r.host)}</b><span>${esc(r.host)}${r.crumbs ? ' › ' + esc(r.crumbs) : ''}</span></div></div>
@@ -327,7 +431,8 @@
       const obs = new MutationObserver(() => { ok = render(state, false) || ok; });
       obs.observe(document.body, { childList: true, subtree: true });
       const finish = () => setTimeout(() => {
-        obs.disconnect();
+        // Images keep arriving as Google loads them; watch a little longer there.
+        if (SCOPE !== 'images') obs.disconnect(); else setTimeout(() => obs.disconnect(), 6000);
         if (!render(state, true) || (lastCount === 0 && !readExtras().none && !(read() || []).length)) giveUp();
       }, 600);
       if (document.readyState === 'complete') finish(); else addEventListener('load', finish, { once: true });

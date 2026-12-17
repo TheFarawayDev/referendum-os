@@ -205,7 +205,7 @@ async function runRefresh(online) {
 let memState = null;
 // rOS pages check this. If Chrome kept an older background worker running after an
 // update, the page asks Chrome to reload rOS so both run the same version.
-const VERSION = '2.9.0'; // keep in step with manifest.json and ROS_VERSION in home.js
+const VERSION = '2.9.1'; // keep in step with manifest.json and ROS_VERSION in home.js
 
 // Content scripts can't use the encrypted store, so they get a copy of just the rules
 // in session storage: kept in memory only (never written to disk) and cleared when
@@ -836,11 +836,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (type && type.startsWith('qs') && sender && sender.tab) return qsMessage(msg, sender);
     if (type === 'updStatus' || type === 'updCheck' || type === 'updApply') return updateMessage(msg);
     if (type === 'pageTheme') {
-      // Colors for rOS pages drawn inside websites (the results page).
       const { prefs = {} } = await rosSecure.get('prefs');
-      const t = rosTheme.resolve(prefs, await getBranding());
-      const pal = rosTheme.palette(t.accent, '#1f2226');
-      return { ...pal, logo: rosTheme.logoColors(rosTheme.isHex(t.secondary) ? t.secondary : pal.accent, '#16181b', pal.accent) };
+      return pageTheme(prefs);
     }
     if (type === 'googleAccount') {
       // From the account button on a Google page. Checked against the signed-in email.
@@ -1132,11 +1129,7 @@ async function dockMessage(msg, sender) {
         show: !state.paused && state.switches.takeover && (state.switches.kioskFullscreen || prefs.dockMode === 'always'),
         position: prefs.dockPosition === 'top' ? 'top' : 'bottom',
         style: ['mounted', 'island'].includes(prefs.dockStyle) ? prefs.dockStyle : 'floating',
-        theme: await (async () => {
-          const t = rosTheme.resolve(prefs, await getBranding());
-          const pal = rosTheme.palette(t.accent, '#1d1f22');
-          return { ...pal, logo: rosTheme.logoColors(rosTheme.isHex(t.secondary) ? t.secondary : pal.accent, '#16181b', pal.accent) };
-        })(),
+        theme: await pageTheme(prefs),
         autoHide: prefs.dockAutoHide !== false,
         hideDelay: Number(prefs.dockHideDelay) || 3,
         showZoom: prefs.dockZoom !== false,
@@ -1339,6 +1332,14 @@ async function trimmedLogo(logo) {
   } catch {}
   try { await chrome.storage.session.set({ [key]: out }); } catch {}
   return out;
+}
+/* The rOS theme for things drawn inside websites (the rOS bar, the results page): the same
+ * colours as rOS Home, plus the school logo for the split logo (rOS | school). */
+async function pageTheme(prefs) {
+  const brand = await getBranding();
+  const t = rosTheme.tokens(rosTheme.resolve(prefs || {}, brand));
+  const state = memState || (await rosSecure.get('state')).state || {};
+  return { ...t, school: { logo: brand.logo || '', plate: brand.plate || 'white', name: state.orgName || '' } };
 }
 async function getBranding() {
   const cfg = await getManaged();
