@@ -366,7 +366,7 @@
 
   // Must match VERSION in background.js. If they differ, Chrome is still running an older
   // rOS background after an update, and rOS reloads itself once to finish the update.
-  const ROS_VERSION = '2.9.2';
+  const ROS_VERSION = '2.10.0';
   // If they differ, Chrome is still running the old background worker after the files
   // were replaced. rOS doesn't reload itself, because a reload at the wrong moment can
   // leave the extension off. It shows a banner instead, and an admin can finish the update.
@@ -426,7 +426,8 @@
     { key: 'blockDownloads', title: 'Block risky download types', desc: 'Cancels the file types listed below.' },
     { key: 'blockAllDownloads', title: 'Block all downloads', desc: 'No files can be downloaded at all.' },
     { group: 'Search' },
-    { key: 'hideAiOverviews', title: 'AI Overviews off', desc: 'Web results only. AI Mode sends you back to them.' },
+    { key: 'hideAiOverviews', title: 'AI Overviews off', desc: 'Google searches open on the Web results view, which has no AI Overview, and any AI Overview box is hidden. Google has no off switch for searchers, so rOS does it for them.' },
+    { key: 'blockAiMode', title: 'Block AI Mode', desc: 'AI Mode, step-by-step homework answers and Web Guide go back to normal results, and their tabs and “Dive deeper” buttons are hidden. Works on its own, so you can allow AI Overviews and still block AI Mode.' },
     { key: 'rosResults', title: 'rOS results page', desc: 'Google web results shown in rOS’s own layout, with the scope tabs, pages and protections in view. Students can switch back to Google’s layout for a tab.' },
     { key: 'filterSearchResults', title: 'Limit Google results', desc: 'Hides results for sites that aren’t approved.' },
     { key: 'hideSearchRecommendations', title: 'Hide Google recommendations', desc: 'People also ask, related and trending searches, short videos and forum carousels. Results and typed suggestions stay.' },
@@ -739,8 +740,9 @@
         return [on === keys.length ? 'ok' : 'warn', `${on} of ${keys.length} on, ${state.blocked.length} sites restricted`];
       }],
       ['Setting up search filters', async () => {
-        const on = ['hideAiOverviews', 'filterSearchResults', 'safeSearch', 'youtubeRestricted'].filter((k) => state.switches[k]).length;
-        return ['ok', `${on} of 4 on`];
+        const keys = ['hideAiOverviews', 'blockAiMode', 'filterSearchResults', 'safeSearch', 'youtubeRestricted'];
+        const on = keys.filter((k) => state.switches[k]).length;
+        return ['ok', `${on} of ${keys.length} on`];
       }],
       ['Checking classroom tools', async () => {
         try {
@@ -994,7 +996,8 @@
 
     $('status').replaceChildren(
       railItem(ICON.sync, '', data.remoteError ? 'Sheet offline, using last copy' : 'Lists updated', data.updatedAt ? ago(data.updatedAt) : 'Not loaded'),
-      railItem(sw.hideAiOverviews ? ICON.check : ICON.x, sw.hideAiOverviews ? '' : 'gray', sw.hideAiOverviews ? 'AI Overviews off' : 'AI Overviews allowed', 'Google Search'),
+      railItem(sw.hideAiOverviews && sw.blockAiMode ? ICON.check : ICON.x, sw.hideAiOverviews || sw.blockAiMode ? '' : 'gray',
+        sw.hideAiOverviews && sw.blockAiMode ? 'Google AI off' : sw.hideAiOverviews ? 'AI Overviews off, AI Mode allowed' : sw.blockAiMode ? 'AI Overviews shown, AI Mode off' : 'Google AI allowed', 'Google Search'),
       railItem(sw.blockProxies ? ICON.check : ICON.x, sw.blockProxies ? '' : 'gray', sw.blockProxies ? 'Proxy shield on' : 'Proxy shield off', 'Proxies and unblockers'),
       railItem(sw.lockdown ? ICON.check : ICON.x, sw.lockdown ? '' : 'gray', sw.lockdown ? 'Lockdown on' : 'Lockdown off', sw.kioskFullscreen ? 'Full-screen kiosk' : 'One rOS window')
     );
@@ -1147,8 +1150,8 @@
 
     $('flags').replaceChildren(
       ...[
-        ['Web results only', sw.hideAiOverviews],
         ['AI Overviews off', sw.hideAiOverviews],
+        ['AI Mode off', sw.blockAiMode],
         ['SafeSearch on', true],
         ['Results limited to approved sites', sw.filterSearchResults]
       ].map(([t, onx]) => { const f = el('span', 'flag' + (onx ? '' : ' off')); f.append(el('i'), t); return f; })
@@ -1186,7 +1189,6 @@
       t.href = a.url;
       t.title = a.label;
       t.append(icoFor(a.url, a.label), el('span', 'name', a.label));
-      if (/^Alt/.test(a.sub)) t.append(el('span', 'badge-k', a.sub.replace('Alt ', '⌥')));
       return t;
     });
     const addApp = el('button', 'app-tile add');
@@ -1278,7 +1280,7 @@
     $('scCount').textContent = `${shortcuts.length} of 18`;
     $('scTiles').replaceChildren(
       ...(shortcuts.length
-        ? shortcuts.map((s, i) => tile(s.label, s.url, `Alt + ${i + 1 <= 9 ? i + 1 : '–'} · ${cleanHost(s.url)}`, ok ? () => { shortcuts.splice(i, 1); saveShortcuts(); } : null))
+        ? shortcuts.map((s, i) => tile(s.label, s.url, cleanHost(s.url), ok ? () => { shortcuts.splice(i, 1); saveShortcuts(); } : null))
         : [el('div', 'empty', 'No shortcuts yet. Add a doc, class page or site you use a lot.')])
     );
   }
@@ -1725,7 +1727,8 @@
     safeSearch: 'Google will stop filtering explicit results.',
     blockDownloads: 'Every file type will download, including programs and scripts.',
     blockChromeShortcuts: 'F12 and Ctrl+Shift+I open developer tools, and Ctrl+U shows page source.',
-    hideAiOverviews: 'Google’s AI Overviews and AI Mode come back in search.'
+    hideAiOverviews: 'Google’s AI Overview box comes back at the top of search results.',
+    blockAiMode: 'Students can open Google AI Mode and its step-by-step homework answers.'
   };
   function confirmOff(key) {
     return new Promise((done) => {
@@ -2145,6 +2148,7 @@
     const sw = state.switches;
     const school = data.schoolSwitches || {};
     renderSessionChip();
+    renderIt();
     // Tiles
     conTile('csMode', state.paused ? 'Paused' : state.mode === 'enforce' ? 'On' : 'Audit only',
       state.paused ? `Until ${state.pausedUntil > Date.now() + 864e5 ? 'Chrome restarts' : timeOf(state.pausedUntil)}` : state.mode === 'enforce' ? `${state.allowed.length} sites allowed` : 'Visits are recorded, nothing blocked',
@@ -2507,6 +2511,48 @@
     load();
   }
   $('adminRestore').addEventListener('click', restore);
+
+  /* IT and deployment: checks, a device report for help-desk tickets, and policy export. */
+  let itReport = '';
+  async function renderIt() {
+    const r = await chrome.runtime.sendMessage({ type: 'itStatus' }).catch(() => null);
+    if (!r || !r.checks) { $('itCard').hidden = true; return; }
+    $('itCard').hidden = false;
+    itReport = r.report;
+    const count = (lv) => r.checks.filter((c) => c.level === lv).length;
+    const sum = [['bad', 'to fix'], ['warn', 'to check'], ['ok', 'good']].filter(([lv]) => count(lv)).map(([lv, t]) => {
+      const sp = el('span'); sp.append(el('i', 'lv-' + lv), `${count(lv)} ${t}`); return sp;
+    });
+    $('itSum').replaceChildren(...sum);
+    $('itList').replaceChildren(...r.checks.map((c) => {
+      const row = el('div', 'it-row');
+      row.append(el('i', 'dot lv-' + c.level), el('b', '', c.title));
+      if (c.detail) row.append(el('p', '', c.detail));
+      return row;
+    }));
+  }
+  async function copyOut(text, done) {
+    try { await navigator.clipboard.writeText(text); toast(done); } catch { toast('Couldn’t copy. Select the text and press Ctrl+C.'); }
+  }
+  $('itCopy').addEventListener('click', async () => {
+    if (!itReport) await renderIt();
+    if (itReport) copyOut(itReport, 'Device report copied. It has no student data.');
+  });
+  $('itExport').addEventListener('click', async () => {
+    const r = await chrome.runtime.sendMessage({ type: 'itExport' }).catch(() => null);
+    if (!r || !r.policy) { toast('Unlock admin to export'); return; }
+    $('itJson').value = JSON.stringify(r.policy, null, 2);
+    $('itExportBox').hidden = false;
+    $('itJson').scrollTop = 0;
+    $('itExportBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('itJsonCopy').addEventListener('click', () => copyOut($('itJson').value, 'Policy JSON copied'));
+  $('itJsonSave').addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([$('itJson').value + '\n'], { type: 'application/json' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'rOS-policy.json' });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  });
   $('resumeBtn').addEventListener('click', async () => { await chrome.runtime.sendMessage({ type: 'resume' }); load(); });
 
   /* ================= Navigation ================= */

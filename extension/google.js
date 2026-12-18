@@ -4,9 +4,11 @@
 // - Hides results for sites the student can't open, with a short notice.
 (() => {
   const WEB_VIEW = '14';
-  const AI_MODE = '50';
+  // Google's AI views by udm number; must match AI_VIEWS in policy.js (a unit test checks this).
+  const AI_VIEWS = ['50', '51', '56', '57', '58'];
+  const AI_LINK = 'a[href*="udm=50"], a[href*="udm=51"], a[href*="udm=56"], a[href*="udm=57"], a[href*="udm=58"], [data-udm="50"], [data-udm="51"], [data-udm="58"]';
   const AI_HEADING = /^ai overviews?$/i;
-  const AI_MODE_TEXT = /^(ai mode|dive deeper in ai mode|ask ai mode|try ai mode|start ai mode|ai overview)$/i;
+  const AI_MODE_TEXT = /^(ai mode|dive deeper in ai mode|ask ai mode|try ai mode|start ai mode|ask a follow-?up|show step-by-step|step-by-step answers?|web guide)$/i;
   // Recommendation blocks on the results page. Search results themselves stay.
   const RECOMMENDATION_HEADING = /^(people also ask|people also search(ed)? for|related searches|searches related to.*|things to know|trending searches|people also watch|others searched|also searched for|related topics|explore more|short videos|discussions and forums|what people are saying|more to ask|you might also like|recommended for you|popular on (youtube|tiktok|instagram)|also asked)$/i;
   const SEARCH_PAGE = /^\/(search)?$|^\/webhp$|^\/imghp$/;
@@ -29,12 +31,10 @@
     const url = new URL(location.href);
     if (!url.searchParams.get('q')) return false;
     let changed = false;
-    if (sw.hideAiOverviews) {
-      const udm = url.searchParams.get('udm');
-      if (udm === AI_MODE || (!udm && !url.searchParams.get('tbm'))) {
-        url.searchParams.set('udm', WEB_VIEW);
-        changed = true;
-      }
+    const udm = url.searchParams.get('udm');
+    if ((sw.blockAiMode && AI_VIEWS.includes(udm)) || (sw.hideAiOverviews && !udm && !url.searchParams.get('tbm'))) {
+      url.searchParams.set('udm', WEB_VIEW);
+      changed = true;
     }
     if (sw.safeSearch !== false && url.searchParams.get('safe') !== 'active') {
       url.searchParams.set('safe', 'active');
@@ -100,13 +100,17 @@
     sync();
   }
 
-  function hideAi(root) {
-    root.querySelectorAll('a[href*="udm=50"], [data-udm="50"]').forEach((a) => a.setAttribute('data-ros-hide', ''));
+  // AI Mode and the other AI views: their tabs, links and "Dive deeper" buttons.
+  function hideAiMode(root) {
+    root.querySelectorAll(AI_LINK).forEach((a) => a.setAttribute('data-ros-hide', ''));
     // Only elements not looked at before (the selector skips the rest without touching them).
     root.querySelectorAll('a:not([data-ros-ai]), button:not([data-ros-ai]), [role="button"]:not([data-ros-ai]), [role="link"]:not([data-ros-ai]), [role="tab"]:not([data-ros-ai])').forEach((el) => {
       el.setAttribute('data-ros-ai', '');
       if (AI_MODE_TEXT.test((el.textContent || el.getAttribute('aria-label') || '').trim())) el.setAttribute('data-ros-hide', '');
     });
+  }
+  // The AI Overview box at the top of the results.
+  function hideAiOverview(root) {
     root.querySelectorAll('h1:not([data-ros-seen]), h2:not([data-ros-seen]), h3:not([data-ros-seen]), [role="heading"]:not([data-ros-seen])').forEach((el) => {
       el.setAttribute('data-ros-seen', '');
       if (!AI_HEADING.test((el.textContent || '').trim())) return;
@@ -167,7 +171,8 @@
       queued = false;
       const area = document.getElementById('rcnt') || document.getElementById('center_col') || document.body;
       if (!area) return;
-      if (sw.hideAiOverviews || sw.blockAiChat) hideAi(document.body);
+      if (sw.blockAiMode) hideAiMode(document.body);
+      if (sw.hideAiOverviews) hideAiOverview(document.body);
       if (sw.closeGoogleLoopholes !== false) hideLens(document.body);
       if (sw.hideSearchRecommendations !== false) hideRecommendations(area);
       if (sw.filterSearchResults && location.pathname === '/search') filterResults(state);

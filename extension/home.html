@@ -52,33 +52,33 @@
 
       <button class="nav" data-go="home" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>
-        <span class="t">Home</span><kbd>Alt H</kbd>
+        <span class="t">Home</span>
       </button>
 
       <div class="side-label">Browse</div>
       <button class="nav" data-go="sites" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
-        <span class="t">Approved sites</span><kbd>Alt S</kbd>
+        <span class="t">Approved sites</span>
       </button>
       <button class="nav" data-go="shortcuts" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4 7.2 18.9l.9-5.4-3.9-3.8 5.4-.8z"/></svg>
-        <span class="t">Shortcuts</span><kbd>Alt K</kbd>
+        <span class="t">Shortcuts</span>
       </button>
       <button class="nav" data-go="history" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
-        <span class="t">History</span><kbd>Alt Y</kbd>
+        <span class="t">History</span>
       </button>
       <button class="nav" data-go="downloads" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19h14"/></svg>
-        <span class="t">Downloads</span><kbd>Alt J</kbd>
+        <span class="t">Downloads</span>
       </button>
       <button class="nav" data-go="tabs" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="13" rx="2"/><path d="M3.5 10h17M8 6V4.5h8V6"/></svg>
-        <span class="t">Tabs</span><kbd>Alt T</kbd>
+        <span class="t">Tabs</span>
       </button>
       <button class="nav" data-go="bookmarks" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg>
-        <span class="t">Bookmarks</span><kbd>Alt B</kbd>
+        <span class="t">Bookmarks</span>
       </button>
 
       <div class="side-label">System</div>
@@ -110,7 +110,7 @@
       <header class="top">
         <div class="crumb"><span class="m" id="orgCrumb">School</span><span class="m">/</span><span id="viewName">Home</span></div>
         <div class="top-right">
-          <button class="tabs-btn" data-go="tabs" type="button" title="Open tabs (Alt T)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="13" rx="2"/><path d="M3.5 10h17M8 6V4.5h8V6"/></svg><span id="tabCount">1</span></button>
+          <button class="tabs-btn" data-go="tabs" type="button" title="Open tabs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="13" rx="2"/><path d="M3.5 10h17M8 6V4.5h8V6"/></svg><span id="tabCount">1</span></button>
           <button class="head-stat" id="statBtn" type="button" title="Quick settings" aria-haspopup="dialog" aria-expanded="false"><span class="net" id="netIco"></span><span class="batt" id="heroBatt" hidden><svg class="bolt" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><i class="batt-ico" id="heroBattIco"><i class="fill"></i><b class="n" id="heroBattPct"></b><b class="n on" id="heroBattPct2"></b></i><i class="cap"></i></span></button>
           <span class="pill" id="mode"><i></i><span id="modeText">Protected</span></span>
           <button class="iconbtn" id="refresh" type="button" title="Refresh lists" aria-label="Refresh lists">
@@ -253,7 +253,7 @@
 
       <!-- TABS -->
       <div class="content" data-view="tabs" hidden>
-        <div class="page-head"><div><h1>Tabs</h1><p>Your open tabs. In lockdown, this and the rOS bar replace Chrome's tab strip.</p></div><button class="btn primary" id="newTab" type="button">New tab</button></div>
+        <div class="page-head"><div><h1>Tabs</h1><p>Your open tabs. In lockdown, this and the rOS bar replace Chrome's tab strip.</p></div><button class="btn primary" id="newTab" type="button">New tab<kbd class="btn-k">Ctrl T</kbd></button></div>
         <section class="card"><div class="list" id="tabList"></div></section>
       </div>
 
@@ -454,6 +454,35 @@
               </div>
             </section>
 
+            <section class="card span2" id="itCard">
+              <div class="card-head">
+                <div><h2 class="h">IT and deployment</h2><p class="card-sub">What to fix before rolling rOS out, worst first. Checked on this device.</p></div>
+                <div class="it-actions">
+                  <button class="btn sm" id="itCopy" type="button">Copy device report</button>
+                  <button class="btn sm primary" id="itExport" type="button">Export as Google Admin policy</button>
+                </div>
+              </div>
+              <div class="it-sum" id="itSum"></div>
+              <div class="it-list" id="itList"></div>
+              <div class="it-export" id="itExportBox" hidden>
+                <p class="fine">Paste this into Google Admin: <b>Devices › Chrome › Apps &amp; extensions › Users &amp; browsers</b>, choose rOS, then <b>Policy for extensions</b>. It has every switch, list and file type as set on this device. Add your own <code>adminCode</code>; it’s never exported.</p>
+                <textarea class="field mono" id="itJson" readonly spellcheck="false"></textarea>
+                <div class="it-actions"><button class="btn sm" id="itJsonCopy" type="button">Copy JSON</button><button class="btn sm" id="itJsonSave" type="button">Download .json</button></div>
+              </div>
+              <details class="it-rec">
+                <summary>Google Admin settings to pair with rOS</summary>
+                <div class="kbd-list it-rec-list">
+                  <span>Incognito mode</span><b>Disallow incognito mode</b>
+                  <span>Developer tools</span><b>Never allow use of built-in developer tools</b>
+                  <span>Guest mode</span><b>Disable guest mode</b>
+                  <span>Task manager</span><b>Block users from ending processes</b>
+                  <span>Apps and extensions</span><b>Block all, then allow rOS and your classroom tools</b>
+                  <span>Browser history</span><b>Never allow deleting browser history</b>
+                  <span>rOS itself</span><b>Force install + pin, from the custom update URL</b>
+                </div>
+              </details>
+            </section>
+
             <section class="card span2">
               <div class="card-head">
                 <div><h2 class="h" data-device>Changed on this Chromebook</h2><p class="card-sub">Differences from what the school set. Everything else follows school policy.</p></div>
@@ -540,7 +569,7 @@
         </div>
       </div>
 
-      <footer class="foot"><span id="updated"></span><span>rOS 2.9.2 · TheFarawayDev</span></footer>
+      <footer class="foot"><span id="updated"></span><span>rOS 2.10.0 · TheFarawayDev</span></footer>
     </div>
 
     <!-- Right rail -->

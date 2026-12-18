@@ -1,5 +1,23 @@
 # rOS changelog
 
+## New in 2.10.0
+
+- **AI Overviews and AI Mode are now separate switches.** Google still has no off switch for searchers: its June 2026 opt-out, rolled out to every site on August 31, 2026, only lets website owners keep their own pages out of AI answers. So rOS keeps doing it on the device, and now lets schools choose each part.
+  - **AI Overviews off** (`hideAiOverviews`) opens searches on Google's Web view and hides any AI Overview box.
+  - **Block AI Mode** (`blockAiMode`, new) sends AI Mode, step-by-step homework answers, Web Guide and Google's other AI views (`udm=50`, `51`, `56`, `57`, `58`) back to normal results before the page loads. Before, only `udm=50` was caught. It also hides their tabs and "Dive deeper" buttons.
+  - A school can allow AI Overviews and still block AI Mode. A policy from 2.9 or earlier that sets `hideAiOverviews: false` still allows both, as before.
+  - Google Lens searches with typed words (`udm=24`), which show an AI Overview, are now closed with the other Lens loopholes.
+- **IT and deployment card in Admin.**
+  - **Checks:** lists what to fix before rolling rOS out, worst first. It covers whether rOS is force-installed, Google Admin policy, the default admin code, rules Chrome didn't install, the Sheet backend, updates, Incognito, and switches changed on that device only.
+  - **Copy device report:** copies a plain-text report for help-desk tickets, with no student names, emails or history.
+  - **Export as Google Admin policy:** turns everything set on the device (switches, lists, file types and school name) into "Policy for extensions" JSON you can paste in, or download as a file. The admin code is never exported.
+  - **Google Admin settings to pair with rOS:** Incognito, developer tools, guest mode, task manager, extensions and history.
+- **Guide for IT departments** in `docs/FOR-IT.md`. It covers why to pick rOS, a rollout plan, support and what rOS doesn't do.
+- **No more letter keys on quick actions.**
+  - **Removed:** the sidebar's Alt + letter labels and the ⌥ numbers on Home's app tiles. The keys still work, and they're all listed on the Shortcuts page.
+  - **Kept:** the shortcut shown for opening a new tab.
+- **New tab in the bar's ⋯ menu**, labelled Ctrl T. The New tab buttons in the bar's tab list and on the Tabs page show the same key.
+
 ## New in 2.9.2
 
 - **Type in the bar's address box.** Click the address on the rOS bar, or press Ctrl+L, Alt+D or F6, to type a web address or a search.

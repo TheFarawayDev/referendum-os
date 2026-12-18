@@ -151,6 +151,7 @@
   .pop-new { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--acc); color: var(--acc-ink); font: 650 12.5px system-ui, sans-serif; cursor: pointer; }
   .pop-new:hover { background: var(--acc2); }
   .pop-new svg { width: 14px; height: 14px; }
+  .pop-new kbd { margin-left: 4px; font: 600 10.5px ui-monospace, Menlo, monospace; opacity: .7; }
   .pop-list { overflow-y: auto; padding: 6px; display: flex; flex-direction: column; }
   .pop.bottom .pop-list { flex-direction: column; }
   .row { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 6px 0 10px; border-radius: 10px; cursor: pointer; flex: none;
@@ -245,7 +246,7 @@
   .mi:hover { background: var(--d-card2, #2d3136); }
   .mi svg { width: 16px; height: 16px; color: var(--d-muted, #8e959f); flex: none; }
   .mi span { flex: 1; }
-  .mi kbd { font: 11px ui-monospace, Menlo, monospace; color: #6b727c; }
+  .mi kbd { font: 11px ui-monospace, Menlo, monospace; color: var(--d-muted, #8e959f); padding: 2px 6px; border-radius: 5px; background: var(--d-card2, rgba(255,255,255,.06)); }
   .msep { height: 1px; background: var(--d-line0, rgba(255,255,255,.07)); margin: 4px 6px; }
   .mfind { display: flex; gap: 6px; padding: 4px 6px 6px; }
   .mfind input { flex: 1; min-width: 0; height: 32px; border-radius: 8px; border: 1px solid var(--d-line2, rgba(255,255,255,.12)); background: var(--d-card, #25282c); color: var(--d-ink, #eef1f4); padding: 0 10px; font: 13px system-ui, sans-serif; outline: 0; }
@@ -528,7 +529,7 @@
     head.innerHTML = `<b>Open tabs</b><span class="n">${info.tabs.length}</span><span class="sp"></span>`;
     const nb = document.createElement('button');
     nb.className = 'pop-new';
-    nb.innerHTML = ICON.plus + 'New tab';
+    nb.innerHTML = ICON.plus + `New tab<kbd>${NEWTAB_KEY}</kbd>`;
     nb.addEventListener('click', () => { send({ type: 'dockNewTab' }); pop.hidden = true; });
     head.append(nb);
     const list = document.createElement('div');
@@ -569,6 +570,8 @@
   $('starBtn').addEventListener('click', toggleBookmark);
   $('copyBtn').addEventListener('click', () => copyText(location.href, 'Link copied'));
 
+  // The one key shown in menus: new tab (Chrome reserves it, and it opens rOS).
+  const NEWTAB_KEY = /Mac/.test(navigator.platform) ? '⌘T' : 'Ctrl T';
   function menuItem(icon, label, fn, key) {
     const b = document.createElement('button');
     b.className = 'mi'; b.type = 'button';
@@ -732,6 +735,7 @@
         menuItem(ICON.printer, 'Print', () => { closeMenu(); setTimeout(() => window.print(), 50); }),
         menuItem(ICON.dup, 'Duplicate tab', () => { closeMenu(); send({ type: 'dockDuplicate' }); }));
     }
+    m.append(menuItem(ICON.plus, 'New tab', () => { closeMenu(); send({ type: 'dockNewTab' }); }, NEWTAB_KEY));
     m.append(menuItem(ICON.info, 'Why this page opens', async () => {
       const r = await send({ type: 'dockPageInfo' });
       const box = document.createElement('div'); box.className = 'minfo';

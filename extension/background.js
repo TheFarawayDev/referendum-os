@@ -1,7 +1,7 @@
 // rOS background service worker. By TheFarawayDev.
 import './secure.js';
 import './theme.js';
-import { parseListAccounts, parseAccountLabel, RULE_IDS, ATTEMPT_POINTS, UNENROLL_RE, VPN_DOMAINS, PROXY_DOMAINS, adaptiveScore, adaptiveLevel, adaptiveHoursLeft, findLookalike, explainUrl, resolve, buildRules, isAllowed, tabRedirect, isRiskyDownload, isHandsOff, SWITCHES, ADMIN, schoolSwitches, weakAdminCode } from './policy.js';
+import { parseListAccounts, parseAccountLabel, RULE_IDS, ATTEMPT_POINTS, UNENROLL_RE, VPN_DOMAINS, PROXY_DOMAINS, adaptiveScore, adaptiveLevel, adaptiveHoursLeft, findLookalike, explainUrl, resolve, buildRules, isAllowed, tabRedirect, isRiskyDownload, isHandsOff, SWITCHES, ADMIN, schoolSwitches, weakAdminCode, deploymentChecks, exportPolicy } from './policy.js';
 
 const ALARM_REFRESH = 'ros-refresh';
 const ALARM_PAUSE_END = 'ros-pause-end';
@@ -205,7 +205,7 @@ async function runRefresh(online) {
 let memState = null;
 // rOS pages check this. If Chrome kept an older background worker running after an
 // update, the page asks Chrome to reload rOS so both run the same version.
-const VERSION = '2.9.2'; // keep in step with manifest.json and ROS_VERSION in home.js
+const VERSION = '2.10.0'; // keep in step with manifest.json and ROS_VERSION in home.js
 
 // Content scripts can't use the encrypted store, so they get a copy of just the rules
 // in session storage: kept in memory only (never written to disk) and cleared when
@@ -896,6 +896,18 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const win = sender.tab ? sender.tab.windowId : (await chrome.windows.getLastFocused()).id;
         await openNewTab(win);
         return { ok: true };
+      }
+      case 'itStatus':
+        if (!(await isAdmin())) return { error: 'admin' };
+        return itStatus();
+      case 'itExport': {
+        if (!(await isAdmin())) return { error: 'admin' };
+        await keepAdminAlive();
+        const [cfg, state, { branding = {} }] = await Promise.all([getManaged(), currentState(), rosSecure.get('branding')]);
+        let schemaKeys = [];
+        try { schemaKeys = Object.keys((await (await fetch(chrome.runtime.getURL('managed_schema.json'))).json()).properties || {}); } catch {}
+        await logAdmin('export', 'Exported settings as Google Admin policy');
+        return { policy: exportPolicy(cfg, state, schemaKeys, { orgName: branding.name }) };
       }
       case 'diagnostics': {
         // Used by Secure Boot to report what is really running.
@@ -1767,6 +1779,42 @@ const cmpVersion = (a, b) => {
 };
 async function updRead() { const { rosUpdate } = await chrome.storage.local.get('rosUpdate'); return rosUpdate || {}; }
 async function updWrite(patch) { const u = { ...(await updRead()), ...patch }; await chrome.storage.local.set({ rosUpdate: u }); return u; }
+/* For IT: what to fix before rollout, and a device report for help-desk tickets (no student data). */
+async function itStatus() {
+  const [cfg, state, rules, code, upd, type, plat, { adminOverrides = {}, updatedAt, remoteError } ] = await Promise.all([
+    getManaged(), currentState(), chrome.declarativeNetRequest.getDynamicRules(), expectedHash(), updRead(), installType(),
+    chrome.runtime.getPlatformInfo().catch(() => ({})), rosSecure.get(['adminOverrides', 'updatedAt', 'remoteError'])
+  ]);
+  let incognitoAllowed = false;
+  try { incognitoAllowed = await chrome.extension.isAllowedIncognitoAccess(); } catch {}
+  const managedKeys = Object.keys(cfg);
+  const checks = deploymentChecks({
+    version: VERSION, installType: type, managedKeys, adminCodeSource: code.source, remoteError, hasBackend: state.hasBackend,
+    ruleCount: rules.length, update: upd, incognitoAllowed, overrides: adminOverrides, paused: state.paused
+  });
+  const chrome_ = (navigator.userAgent.match(/Chrome\/([\d.]+)/) || [])[1] || '?';
+  const when = (t) => t ? new Date(t).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : 'never';
+  const report = [
+    `Referendum OS ${VERSION} — device report`,
+    `Created: ${when(Date.now())}`,
+    `Extension ID: ${chrome.runtime.id} (${type})`,
+    `Platform: ${plat.os || '?'} ${plat.arch || ''} · Chrome ${chrome_}`,
+    `Policy: ${managedKeys.length} keys from Google Admin${managedKeys.length ? ' (' + managedKeys.slice(0, 40).join(', ') + ')' : ''}`,
+    `Admin code: ${code.source}`,
+    `Mode: ${state.mode}${state.paused ? ', PAUSED' : ''} · adaptive level ${state.adaptive ? state.adaptive.level : 0}`,
+    `Rules installed: ${rules.length} · lists updated ${when(updatedAt)}${remoteError ? ' · error: ' + remoteError : ''}`,
+    `Sheet backend: ${state.hasBackend ? 'yes' : 'no'}`,
+    `Updates: latest ${upd.latest || '?'}, checked ${when(upd.checkedAt)}${upd.pending ? ', pending ' + upd.pending : ''}${upd.error ? ', error: ' + upd.error : ''}`,
+    `Switches changed on this device: ${Object.entries(adminOverrides).map(([k, v]) => `${k}=${v ? 'on' : 'off'}`).join(', ') || 'none'}`,
+    `Incognito access: ${incognitoAllowed ? 'yes' : 'no'}`,
+    '',
+    'Checks:',
+    ...checks.map((c) => `  [${c.level}] ${c.title}${c.detail ? ' — ' + c.detail : ''}`),
+    '',
+    'No student names, emails or browsing history are included in this report.'
+  ].join('\n');
+  return { checks, report, version: VERSION, extensionId: chrome.runtime.id, installType: type };
+}
 async function installType() { try { return (await chrome.management.getSelf()).installType; } catch { return 'unknown'; } }
 async function checkForUpdates() {
   const type = await installType();

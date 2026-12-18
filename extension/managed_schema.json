@@ -81,8 +81,13 @@
       }
     },
     "hideAiOverviews": {
-      "title": "Hide Google AI Overviews and AI Mode",
-      "description": "Default on.",
+      "title": "Hide Google AI Overviews",
+      "description": "Default on. Searches open on Google's Web view, which has no AI Overview, and any AI Overview box is hidden.",
+      "type": "boolean"
+    },
+    "blockAiMode": {
+      "title": "Block Google AI Mode",
+      "description": "Default on. AI Mode, step-by-step homework answers and Web Guide go back to normal results. If not set, follows hideAiOverviews (as before 2.10).",
       "type": "boolean"
     },
     "remoteConfigUrl": {

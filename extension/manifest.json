@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Referendum OS (rOS)",
   "short_name": "rOS",
-  "version": "2.9.2",
+  "version": "2.10.0",
   "description": "Referendum OS: a managed layer for school Chromebooks. Per-group and per-student allowlists, AI Overviews hidden, proxy and cloaking blocks, Lockdown Browser friendly. By TheFarawayDev.",
   "author": "TheFarawayDev",
   "minimum_chrome_version": "116",

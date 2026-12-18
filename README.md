@@ -6,6 +6,8 @@ rOS is a Chrome extension that takes over school Chromebooks. When Chrome opens,
 
 rOS runs alongside the school's web filter. It does not replace it.
 
+**For IT departments:** [docs/FOR-IT.md](docs/FOR-IT.md) covers why schools pick rOS (free, no student data leaves the device, no proxy or certificate, works next to GoGuardian, Securly, Lightspeed and others), how to roll it out from Google Admin, and what it doesn't do. In rOS, **Admin › IT and deployment** checks a device and exports its settings as Google Admin policy.
+
 ## What's in here
 
 | Path | What it is |
@@ -15,6 +17,7 @@ rOS runs alongside the school's web filter. It does not replace it.
 | `apps-script/Code.gs` | An optional Google Sheet backend: lists, names and site requests. |
 | `previews/` | Screenshots of every screen, including the rOS bar on a real site. |
 | `extension/icons/logo.svg` | The hexagon logo (vector). |
+| `docs/FOR-IT.md` | The guide for IT departments: why, rollout, support and limits. |
 | `CHANGELOG.md` | What changed in each version. |
 | `tools/pack-crx.mjs` | Builds the signed `.crx` and `updates.xml` (used by the release workflow). |
 | `.github/workflows/release.yml` | Publishes a GitHub release whenever the version in `extension/manifest.json` goes up. |
@@ -114,7 +117,8 @@ Overriding Chrome's new tab page isn't enough on its own, because Chrome's own c
 | Block proxies and unblockers | `blockProxies` | on | Blocks known proxy sites, plus pages running proxy code (Ultraviolet, Scramjet, Rammerhead, bare-mux). |
 | Block hidden pages | `blockCloaking` | on | Closes about:blank tabs that load a site in a frame, and blob: HTML pages. |
 | Block risky downloads | `blockDownloads` | on | Cancels downloads that open as web pages (.html, .svg, .mhtml and similar). |
-| AI Overviews off | `hideAiOverviews` | on | Keeps Google on Web results and sends AI Mode back to them. |
+| AI Overviews off | `hideAiOverviews` | on | Opens Google searches on the Web view, which has no AI Overview, and hides any AI Overview box. Google has no off switch for searchers. |
+| Block AI Mode | `blockAiMode` | on | AI Mode, step-by-step homework answers and Web Guide go back to normal results. Separate from AI Overviews. If not set, follows `hideAiOverviews`. |
 | Limit Google results | `filterSearchResults` | on | Hides search results for sites the student can't open. |
 | Startup sequence | `bootAnimation` | on | Plays the startup sequence. |
 

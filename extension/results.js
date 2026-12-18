@@ -204,6 +204,7 @@
           <div class="card"><h4>Protected search</h4><div class="prot">
             <div><i class="${sw.safeSearch !== false ? '' : 'off'}"></i>SafeSearch ${sw.safeSearch !== false ? 'on' : 'off'}</div>
             <div><i class="${sw.hideAiOverviews ? '' : 'off'}"></i>AI Overviews ${sw.hideAiOverviews ? 'off' : 'shown'}</div>
+            <div><i class="${sw.blockAiMode ? '' : 'off'}"></i>AI Mode ${sw.blockAiMode ? 'off' : 'allowed'}</div>
             <div><i class="${sw.filterSearchResults ? '' : 'off'}"></i>${sw.filterSearchResults ? 'Only sites you can open' : 'All results shown'}</div>
             <div><i class="${sw.hideSearchRecommendations !== false ? '' : 'off'}"></i>${sw.hideSearchRecommendations !== false ? 'No suggested searches' : 'Suggested searches shown'}</div>
           </div></div>

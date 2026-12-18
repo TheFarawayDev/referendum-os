@@ -347,3 +347,55 @@ console.log('v1.7 tests passed');
   console.log('v2.9 tests passed');
 }
 
+
+// v2.10: Google's AI views, separate AI Mode switch, IT checks and policy export
+{
+  const P = await import('./extension/policy.js');
+  const fs = await import('node:fs');
+  const ruleSet = (sw) => P.buildRules(P.resolve(sw, 'a@x.org', null, {}), 'chrome-extension://x/blocked.html');
+  const ai = (sw) => ruleSet(sw).find((r) => r.id === P.RULE_IDS.AI_MODE);
+  const re = new RegExp(ai({}).condition.regexFilter);
+  for (const u of ['https://www.google.com/search?q=x&udm=50', 'https://www.google.com/search?udm=51&q=2x%2B3%3D7', 'https://www.google.co.uk/search?q=x&udm=58#a', 'https://www.google.com/search?q=x&udm=57&aep=1'])
+    assert.ok(re.test(u), u);
+  for (const u of ['https://www.google.com/search?q=x&udm=14', 'https://www.google.com/search?q=x&udm=5', 'https://www.google.com/search?q=x&udm=500', 'https://www.google.com/search?q=udm=50'])
+    assert.ok(!re.test(u), u);
+  // AI Mode has its own switch now; an old policy that allowed AI Overviews also allowed AI Mode.
+  assert.ok(ai({ hideAiOverviews: false }) === undefined, 'old policy keeps working');
+  assert.ok(ai({ hideAiOverviews: false, blockAiMode: true }), 'allow AI Overviews, still block AI Mode');
+  assert.ok(!ai({ blockAiMode: false }));
+  assert.equal(P.resolve({}, 'a@x.org', null, {}).switches.blockAiMode, true);
+  // Lens with typed words (udm=24) shows an AI Overview.
+  const lens = ruleSet({}).filter((r) => r.id >= 70 && r.id < 79).map((r) => new RegExp(r.condition.regexFilter));
+  assert.ok(lens.some((r) => r.test('https://www.google.com/search?q=x&udm=24')) && !lens.some((r) => r.test('https://www.google.com/search?q=x&udm=2')));
+  // google.js must know the same AI views.
+  const g = fs.readFileSync(new URL('./extension/google.js', import.meta.url), 'utf8');
+  assert.equal(g.match(/const AI_VIEWS = (\[[^\]]+\])/)[1].replace(/'/g, '"'), JSON.stringify(P.AI_VIEWS).replace(/,/g, ', '));
+  // Deployment checks: worst first, and the default code is always flagged.
+  const checks = P.deploymentChecks({ version: '2.10.0', installType: 'normal', managedKeys: [], adminCodeSource: 'default', ruleCount: 30, update: {} });
+  assert.equal(checks[0].level, 'bad');
+  assert.ok(checks.some((c) => c.title === 'Default admin code') && checks.some((c) => c.title === 'Not force-installed'));
+  const good = P.deploymentChecks({ version: '2.10.0', installType: 'admin', managedKeys: ['mode'], adminCodeSource: 'policy', ruleCount: 30, update: { latest: '2.10.0' }, incognitoAllowed: true, hasBackend: true });
+  assert.ok(good.every((c) => c.level === 'ok'), JSON.stringify(good));
+  assert.equal(P.deploymentChecks({ version: '2.10.0', installType: 'admin', update: { latest: '2.11.0' } }).find((c) => /waiting/.test(c.title)).level, 'warn');
+  assert.equal(P.deploymentChecks({ remoteError: 'Chrome skipped 1 site rule (90): x' })[0].level, 'bad');
+  // Policy export: Google Admin's {"key": {"Value": ...}} shape, no admin code, local changes kept.
+  const schema = JSON.parse(fs.readFileSync(new URL('./extension/managed_schema.json', import.meta.url), 'utf8'));
+  const keys = Object.keys(schema.properties);
+  for (const k of Object.keys(P.SWITCHES)) assert.ok(keys.includes(k), `schema has ${k}`);
+  const cfg = { orgName: 'Carroll', adminCode: '481516', alwaysAllow: ['a.org'], hideAiOverviews: true, mode: 'enforce' };
+  const st = P.resolve(cfg, 'a@x.org', null, { overrides: { blockMusic: true, autoBlock: false }, fileTypes: { add: ['exe'] } });
+  const out = P.exportPolicy(cfg, st, keys);
+  assert.ok(!('adminCode' in out));
+  assert.deepEqual(Object.keys(out).slice(0, 2), ['orgName', 'mode']);
+  assert.equal(out.mode.Value, 'audit');
+  assert.equal(out.blockMusic.Value, true);
+  assert.deepEqual(out.alwaysAllow.Value, ['a.org']);
+  assert.ok(out.blockedFileTypes.Value.includes('exe'));
+  for (const [k, v] of Object.entries(out)) assert.ok(keys.includes(k) && v && 'Value' in v, k);
+  // Exported policy gives the same switches back.
+  const back = Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.Value]));
+  const again = P.resolve(back, 'a@x.org', null, {});
+  for (const k of Object.keys(P.SWITCHES)) assert.equal(again.switches[k], st.switches[k], k);
+  assert.deepEqual(again.fileTypes, st.fileTypes);
+  console.log('v2.10 tests passed');
+}

@@ -358,6 +358,7 @@ export const SWITCHES = {
   musicHideLyrics:     { def: false },
   // Search and video
   hideAiOverviews:     { def: true },
+  blockAiMode:         { def: true },
   filterSearchResults: { def: true },
   safeSearch:          { def: true },
   youtubeRestricted:   { def: true },
@@ -386,6 +387,13 @@ export const ADMIN = {
   defaultHash: '52e833230d799c948c6b716a75ece1b955d648ebb6e0d918a7f4cfe22ada5986'
 };
 
+/**
+ * Google's AI search views, by their udm number (checked December 2026):
+ * 50 AI Mode, 51 step-by-step homework answers, 56 and 57 other AI Mode views,
+ * 58 Web Guide (links grouped by Gemini). udm=14 is the plain Web view with no AI Overview.
+ */
+export const AI_VIEWS = ['50', '51', '56', '57', '58'];
+export const AI_VIEW_URL_RE = '^https://(www\\.)?google\\.[a-z.]+/search\\?([^#]*&)?udm=5[01678]([&#].*)?$';
 export const RULE_IDS = { BLOCK_ALL: 1, ALLOW: 2, ALWAYS_BLOCK: 3, PROXIES: 4, YT_RESTRICT: 5, TRANSLATE: 6, STRICT_BING: 7, STRICT_DDG: 8, STRICT_YAHOO: 9, DOWNLOADS: 10, PROXY_CODE: 20, EMBEDS: 50, PROXY_URL: 60, PROXY_PATH: 65, LOOPHOLES: 70, AI_MODE: 79, GOOGLE_WEB: 80, GOOGLE_SAFE: 81, GOOGLE_DONE: 82, YT_EMBED_TOP: 90, YT_EMBED_FRAME: 91, YT_FRONTENDS: 92, YT_STREAM: 93, YT_EMBED_LIST: 94 };
 
 // Google pages that work as ways around rOS. google.com has to stay open for Search,
@@ -393,7 +401,7 @@ export const RULE_IDS = { BLOCK_ALL: 1, ALLOW: 2, ALWAYS_BLOCK: 3, PROXIES: 4, Y
 export const GOOGLE_LOOPHOLES = [
   // Google Lens: image search and "ask about this" answers, homework help
   ['Google Lens', '^https?://lens\\.google(\\.com)?/.*'],
-  ['Google Lens', '^https://(www\\.)?google\\.[a-z.]+/search\\?[^#]*(lns_mode=|lns_surface=|vsrid=|udm=26)[^#]*'],
+  ['Google Lens', '^https://(www\\.)?google\\.[a-z.]+/search\\?[^#]*(lns_mode=|lns_surface=|vsrid=|udm=2[46](?:[&#]|$))[^#]*'],
   // Google's AMP viewer shows other sites' pages from google.com
   ['Google AMP viewer', '^https://(www\\.)?google\\.[a-z.]+/amp/s/.*'],
   // Games: Snake, Minesweeper, Solitaire, Pac-Man and the playable Doodles
@@ -550,6 +558,8 @@ export function schoolSwitches(cfg = {}) {
   // Older policy names.
   if (cfg.useDefaultSites === false && typeof cfg.defaultSites !== 'boolean') sw.defaultSites = false;
   if (cfg.useDefaultRestricted === false && typeof cfg.blockAiChat !== 'boolean') sw.blockAiChat = false;
+  // Before 2.10, "hideAiOverviews: false" also let AI Mode through.
+  if (cfg.hideAiOverviews === false && typeof cfg.blockAiMode !== 'boolean') sw.blockAiMode = false;
   return sw;
 }
 
@@ -734,6 +744,7 @@ export function resolve(cfg = {}, email = '', remote = null, runtime = {}) {
     blocked: [...blocked].sort(),
     pinned,
     hideAiOverviews: sw.hideAiOverviews,
+    blockAiMode: sw.blockAiMode,
     hasBackend: typeof cfg.remoteConfigUrl === 'string' && /^https:\/\//.test(cfg.remoteConfigUrl),
     refreshMinutes: Math.max(1, Math.min(240, parseInt(cfg.refreshMinutes, 10) || 15)),
     trustedExtensions: Array.isArray(cfg.trustedExtensions) ? cfg.trustedExtensions.filter((x) => /^[a-p]{32}$/.test(x)) : []
@@ -1049,13 +1060,14 @@ export function buildRules(state, blockedPage) {
       condition: { regexFilter: re, resourceTypes: ['main_frame', 'sub_frame'] }
     }));
   }
-  if (sw.hideAiOverviews || sw.blockAiChat) {
-    // Google's AI Mode goes back to normal results before the page even loads.
+  if (sw.blockAiMode) {
+    // Google's AI search views (AI Mode, step-by-step homework answers, Web Guide and the
+    // other Gemini views) go back to normal results before the page even loads.
     rules.push({
       id: RULE_IDS.AI_MODE,
       priority: 6,
       action: { type: 'redirect', redirect: { transform: { queryTransform: { addOrReplaceParams: [{ key: 'udm', value: '14' }] } } } },
-      condition: { regexFilter: '^https://(www\\.)?google\\.[a-z.]+/search\\?[^#]*\\budm=50', resourceTypes: ['main_frame', 'sub_frame'] }
+      condition: { regexFilter: AI_VIEW_URL_RE, resourceTypes: ['main_frame', 'sub_frame'] }
     });
   }
   // Google search: web results only and SafeSearch, set before the page loads (no second load).
@@ -1186,4 +1198,86 @@ export function isHandsOff(url, extBase, trustedIds = []) {
   const host = hostOf(url);
   if (host && HANDS_OFF_DOMAINS.some((d) => domainMatches(host, d))) return true;
   return trustedIds.some((id) => url.includes(id));
+}
+
+/* ---------- For IT: deployment checks and policy export ---------- */
+
+const cmpVer = (a, b) => {
+  const x = String(a || '').split('.').map(Number), y = String(b || '').split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; }
+  return 0;
+};
+
+/**
+ * What an IT admin should fix before rolling rOS out, worst first.
+ * info: { version, installType, managedKeys, adminCodeSource, remoteError, hasBackend,
+ *         ruleCount, update: { latest, error }, incognitoAllowed, overrides, paused }
+ * Each check: { level: 'bad' | 'warn' | 'info' | 'ok', title, detail }
+ */
+export function deploymentChecks(info = {}) {
+  const out = [];
+  const add = (level, title, detail = '') => out.push({ level, title, detail });
+  const type = info.installType || 'unknown';
+  if (type === 'admin') add('ok', 'Force-installed by Google Admin', 'Students can’t remove or turn off rOS.');
+  else if (type === 'development') add('bad', 'Loaded by hand, not force-installed', 'Anyone on this device could remove it. Force-install rOS from Google Admin with the update URL in the guide.');
+  else add('bad', 'Not force-installed', 'Students could remove or turn off rOS. Force-install it in Google Admin: Apps & extensions › Users & browsers.');
+
+  const keys = Array.isArray(info.managedKeys) ? info.managedKeys : [];
+  if (keys.length) add('ok', `${keys.length} setting${keys.length === 1 ? '' : 's'} from Google Admin policy`, 'Every device in the OU gets the same settings.');
+  else add('warn', 'No Google Admin policy', 'rOS is using its defaults and changes made on this device. Export this device’s settings below and paste them into Policy for extensions.');
+
+  if (info.adminCodeSource === 'policy') add('ok', 'Admin code set by policy');
+  else if (info.adminCodeSource === 'device') add('warn', 'Admin code set on this device only', 'Other devices still use the default code. Put adminCode in the policy.');
+  else add('bad', 'Default admin code', 'The default code is the same for every school. Set your own adminCode in the policy.');
+
+  const err = String(info.remoteError || '');
+  if (/^Chrome skipped/.test(err)) add('bad', 'Some protection rules didn’t install', err);
+  else add('ok', 'Protection rules installed', info.ruleCount ? `${info.ruleCount} rules, checked before each page loads.` : '');
+
+  if (info.hasBackend) {
+    if (err && !/^Chrome skipped/.test(err)) add('warn', 'Sheet backend offline', 'Using the last saved copy of the lists. ' + err.slice(0, 120));
+    else add('ok', 'Sheet backend connected', 'Groups, per-student sites and site requests come from your Google Sheet.');
+  } else add('info', 'No Sheet backend', 'Optional. Add remoteConfigUrl for groups, per-student sites and site requests.');
+
+  const u = info.update || {};
+  if (u.latest && cmpVer(u.latest, info.version) > 0) add('warn', `Update to ${u.latest} waiting`, 'Chrome installs it when the device is idle or restarts.');
+  else if (u.error && type !== 'development') add('warn', 'Couldn’t check for updates', u.error);
+  else if (!u.latest) add('info', 'Update check hasn’t run yet', 'rOS checks GitHub for a new release every few hours.');
+  else add('ok', `Up to date (${info.version || '?'})`, 'Signed releases install on their own from GitHub.');
+
+  if (info.incognitoAllowed) add('ok', 'rOS also runs in Incognito');
+  else add('info', 'Turn off Incognito in Google Admin', 'Set Incognito mode to “Disallow incognito mode”. rOS closes Incognito windows it can see, but the policy is the sure fix.');
+
+  const n = Object.keys(info.overrides || {}).length;
+  if (n) add('info', `${n} switch${n === 1 ? '' : 'es'} changed on this device only`, 'Export the policy below so every device matches.');
+  if (info.paused) add('warn', 'rOS is paused on this device', 'Students browse with only the school’s network filter until it resumes.');
+
+  const rank = { bad: 0, warn: 1, info: 2, ok: 3 };
+  return out.sort((a, b) => rank[a.level] - rank[b.level]);
+}
+
+/**
+ * This device's settings as "Policy for extensions" JSON for Google Admin, so a setup tried
+ * on one Chromebook can go to every device. The admin code is never included.
+ * cfg: the current managed policy; state: resolved state; schemaKeys: managed_schema.json's keys.
+ */
+export function exportPolicy(cfg = {}, state = {}, schemaKeys = [], extra = {}) {
+  const allowed = new Set(schemaKeys);
+  const out = {};
+  for (const [k, v] of Object.entries(cfg || {})) {
+    if (['adminCode', 'mode', 'useDefaultSites', 'useDefaultRestricted'].includes(k)) continue;
+    out[k] = v;
+  }
+  const sw = state.switches || {};
+  for (const k of Object.keys(SWITCHES)) if (typeof sw[k] === 'boolean') out[k] = sw[k];
+  out.mode = sw.autoBlock === false ? 'audit' : 'enforce';
+  if (!out.orgName && extra.orgName) out.orgName = String(extra.orgName).slice(0, 80);
+  if (Array.isArray(state.fileTypes) && state.fileTypes.join(',') !== resolveFileTypes(cfg || {}, {}).join(',')) {
+    out.blockedFileTypes = state.fileTypes;
+    delete out.extraBlockedFileTypes; delete out.allowedFileTypes;
+  }
+  const first = ['orgName', 'mode'];
+  const keys = Object.keys(out).filter((k) => !allowed.size || allowed.has(k))
+    .sort((a, b) => (first.includes(a) ? first.indexOf(a) : 99) - (first.includes(b) ? first.indexOf(b) : 99) || a.localeCompare(b));
+  return Object.fromEntries(keys.map((k) => [k, { Value: out[k] }]));
 }
