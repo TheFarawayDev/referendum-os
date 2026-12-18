@@ -375,7 +375,8 @@ console.log('v1.7 tests passed');
   assert.equal(checks[0].level, 'bad');
   assert.ok(checks.some((c) => c.title === 'Default admin code') && checks.some((c) => c.title === 'Not force-installed'));
   const good = P.deploymentChecks({ version: '2.10.0', installType: 'admin', managedKeys: ['mode'], adminCodeSource: 'policy', ruleCount: 30, update: { latest: '2.10.0' }, incognitoAllowed: true, hasBackend: true });
-  assert.ok(good.every((c) => c.level === 'ok'), JSON.stringify(good));
+  assert.ok(good.every((c) => c.level === 'ok' || /^Google Search without AI/.test(c.title)), JSON.stringify(good));
+  assert.ok(good.some((c) => /^Google Search without AI/.test(c.title)), 'reminds admins about Google\'s school Search setting');
   assert.equal(P.deploymentChecks({ version: '2.10.0', installType: 'admin', update: { latest: '2.11.0' } }).find((c) => /waiting/.test(c.title)).level, 'warn');
   assert.equal(P.deploymentChecks({ remoteError: 'Chrome skipped 1 site rule (90): x' })[0].level, 'bad');
   // Policy export: Google Admin's {"key": {"Value": ...}} shape, no admin code, local changes kept.

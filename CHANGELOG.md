@@ -1,5 +1,15 @@
 # rOS changelog
 
+## New in 2.10.1
+
+- **Corrected what rOS says about Google's AI setting for schools.** 2.10.0 said Google had no way for schools to turn off AI Overviews. That was out of date. On December 16, 2026, as part of its FTC settlement, Google said K-12 admins will be able to choose a version of Search without AI Overviews, AI Mode or Lens, in the coming months, from the Admin console.
+  - **IT and deployment card:** now reminds admins to set Google's Search experience to **Web** for student OUs when it arrives, and lists it with the other Google Admin settings to pair with rOS.
+  - **IT guide and switch descriptions:** explain how Google's setting and rOS fit together. Google's setting follows the school account. rOS works on the device, so it still covers:
+    - the months before the rollout
+    - signed-out and non-school accounts
+    - Chrome on Windows
+    - grades where a school allows AI Overviews but not AI Mode
+
 ## New in 2.10.0
 
 - **AI Overviews and AI Mode are now separate switches.** Google still has no off switch for searchers: its June 2026 opt-out, rolled out to every site on August 31, 2026, only lets website owners keep their own pages out of AI answers. So rOS keeps doing it on the device, and now lets schools choose each part.

@@ -366,7 +366,7 @@
 
   // Must match VERSION in background.js. If they differ, Chrome is still running an older
   // rOS background after an update, and rOS reloads itself once to finish the update.
-  const ROS_VERSION = '2.10.0';
+  const ROS_VERSION = '2.10.1';
   // If they differ, Chrome is still running the old background worker after the files
   // were replaced. rOS doesn't reload itself, because a reload at the wrong moment can
   // leave the extension off. It shows a banner instead, and an admin can finish the update.
@@ -426,7 +426,7 @@
     { key: 'blockDownloads', title: 'Block risky download types', desc: 'Cancels the file types listed below.' },
     { key: 'blockAllDownloads', title: 'Block all downloads', desc: 'No files can be downloaded at all.' },
     { group: 'Search' },
-    { key: 'hideAiOverviews', title: 'AI Overviews off', desc: 'Google searches open on the Web results view, which has no AI Overview, and any AI Overview box is hidden. Google has no off switch for searchers, so rOS does it for them.' },
+    { key: 'hideAiOverviews', title: 'AI Overviews off', desc: 'Google searches open on the Web results view, which has no AI Overview, and any AI Overview box is hidden. Also set Google’s own Search experience to Web in the Admin console when it reaches your school. rOS keeps covering signed-out and non-school accounts.' },
     { key: 'blockAiMode', title: 'Block AI Mode', desc: 'AI Mode, step-by-step homework answers and Web Guide go back to normal results, and their tabs and “Dive deeper” buttons are hidden. Works on its own, so you can allow AI Overviews and still block AI Mode.' },
     { key: 'rosResults', title: 'rOS results page', desc: 'Google web results shown in rOS’s own layout, with the scope tabs, pages and protections in view. Students can switch back to Google’s layout for a tab.' },
     { key: 'filterSearchResults', title: 'Limit Google results', desc: 'Hides results for sites that aren’t approved.' },

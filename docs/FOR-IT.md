@@ -32,9 +32,23 @@ That makes privacy reviews and data agreements short: there's no third party hol
 
 ## Google AI Overviews and AI Mode
 
-Google still has no setting that lets a searcher, or a school, turn off AI Overviews. The opt-out Google announced on June 3, 2026, and rolled out to every website on August 31, 2026, is a Search Console setting for website owners. It keeps a site's own content out of AI answers. It doesn't change what students see.
+**Google's own setting is coming.** On December 16, 2026, as part of its settlement with the FTC, Google said K-12 admins will be able to choose a version of Search without AI Overviews, AI Mode or Lens. That version keeps the Web, Images, Videos, News and Books tabs. It's due "in the coming months" and will be a Google Search experience setting in the Admin console, with these options:
+- Standard
+- Enhanced learning (beta)
+- Web
+- Blocked
 
-So rOS does it on the device, with two switches you can set separately:
+When it reaches your domain, set student OUs to **Web**. That's the source-level fix, and rOS works with it.
+
+(Don't confuse this with Google's June 2026 Search Console opt-out. That one is for website owners and doesn't change what students see.)
+
+**Why keep rOS's switches on too?** Google's setting follows the student's school Google account. rOS works on the device, so it covers:
+- the months before Google's setting rolls out
+- searches made while signed out, or signed in to another account
+- Chrome on Windows devices that aren't signed in to a school account
+- OUs where you picked Standard or Enhanced learning, but still want AI Mode blocked for some grades
+
+rOS has two switches you can set separately:
 
 | Switch | What it does | Default |
 | --- | --- | --- |
@@ -72,6 +86,8 @@ Policies written for rOS 2.9 or earlier that set `hideAiOverviews: false` also a
    | Task manager | Block users from ending processes with the Chrome task manager |
    | Apps and extensions | Block all, then allow rOS and your classroom tools |
    | Browser history | Never allow deleting browser history |
+   | Google Search experience (Admin console, rolling out from early 2027) | Web |
+   | Sign-in restrictions | Only allow school accounts to sign in, so Google's school settings always apply |
 
 6. **Test with your own apps.** Try LockDown Browser, your LMS, your testing platforms and any classroom extensions. Use the **Why this page opens** item in the rOS bar's ⋯ menu to see which rule allowed or blocked a page.
 7. **Move it to student OUs**, one building or grade at a time.

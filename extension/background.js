@@ -205,7 +205,7 @@ async function runRefresh(online) {
 let memState = null;
 // rOS pages check this. If Chrome kept an older background worker running after an
 // update, the page asks Chrome to reload rOS so both run the same version.
-const VERSION = '2.10.0'; // keep in step with manifest.json and ROS_VERSION in home.js
+const VERSION = '2.10.1'; // keep in step with manifest.json and ROS_VERSION in home.js
 
 // Content scripts can't use the encrypted store, so they get a copy of just the rules
 // in session storage: kept in memory only (never written to disk) and cleared when

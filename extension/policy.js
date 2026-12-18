@@ -1248,6 +1248,8 @@ export function deploymentChecks(info = {}) {
   if (info.incognitoAllowed) add('ok', 'rOS also runs in Incognito');
   else add('info', 'Turn off Incognito in Google Admin', 'Set Incognito mode to “Disallow incognito mode”. rOS closes Incognito windows it can see, but the policy is the sure fix.');
 
+  add('info', 'Google Search without AI is coming for schools', 'In the coming months Google adds a Search experience setting to the Admin console for K-12 domains. Set student OUs to Web when it arrives. rOS keeps covering signed-out and non-school accounts.');
+
   const n = Object.keys(info.overrides || {}).length;
   if (n) add('info', `${n} switch${n === 1 ? '' : 'es'} changed on this device only`, 'Export the policy below so every device matches.');
   if (info.paused) add('warn', 'rOS is paused on this device', 'Students browse with only the school’s network filter until it resumes.');
