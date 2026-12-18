@@ -6,6 +6,8 @@ rOS is a Chrome extension that takes over school Chromebooks. When Chrome opens,
 
 rOS runs alongside the school's web filter. It does not replace it.
 
+**Website and Console:** [thefarawaydev.github.io/referendum-os](https://thefarawaydev.github.io/referendum-os/). The [rOS Console](https://thefarawaydev.github.io/referendum-os/console/) walks a school through setup, writes the Google Admin policy, and manages a linked Google Sheet's lists and site requests.
+
 **For IT departments:** [docs/FOR-IT.md](docs/FOR-IT.md) covers why schools pick rOS (free, no student data leaves the device, no proxy or certificate, works next to GoGuardian, Securly, Lightspeed and others), how to roll it out from Google Admin, and what it doesn't do. In rOS, **Admin › IT and deployment** checks a device and exports its settings as Google Admin policy.
 
 ## What's in here
@@ -17,7 +19,11 @@ rOS runs alongside the school's web filter. It does not replace it.
 | `apps-script/Code.gs` | An optional Google Sheet backend: lists, names and site requests. |
 | `previews/` | Screenshots of every screen, including the rOS bar on a real site. |
 | `extension/icons/logo.svg` | The hexagon logo (vector). |
-| `docs/FOR-IT.md` | The guide for IT departments: why, rollout, support and limits. |
+| `docs/FOR-IT.md` | The guide for IT departments: why, rollout, the Console, plans, support and limits. |
+| `site/` | The website and the rOS Console, published to GitHub Pages by `.github/workflows/pages.yml`. |
+| `extension/license.js` | Plan license keys and teacher codes, checked on the device. |
+| `tools/issue-license.mjs` | Issues a signed plan key. The signing key is kept offline, never in the repo. |
+| `tools/build-site.mjs` | Builds the website and Console into `_site/`. |
 | `CHANGELOG.md` | What changed in each version. |
 | `tools/pack-crx.mjs` | Builds the signed `.crx` and `updates.xml` (used by the release workflow). |
 | `.github/workflows/release.yml` | Publishes a GitHub release whenever the version in `extension/manifest.json` goes up. |
@@ -226,7 +232,12 @@ rOS works the same in Chrome on Windows, macOS and Linux. On those systems, rOS 
 
 ## Sheet backend (optional)
 
-Make a Sheet, then open **Extensions > Apps Script**, paste in `apps-script/Code.gs`, run `setup()` and deploy it as a web app. Then set `remoteConfigUrl` to the web app's URL. The Sheet has these tabs:
+The [rOS Console](https://thefarawaydev.github.io/referendum-os/console/#/link) walks you through this.
+1. Make a Sheet and open **Extensions > Apps Script**.
+2. Paste in `apps-script/Code.gs` and deploy it as a web app, with **Execute as: Me** and **Who has access: Anyone**.
+3. Reload the Sheet and choose **rOS > Open rOS Console**. The Console opens linked to the Sheet, edits its tabs and adds the right `remoteConfigUrl` to your policy.
+
+The Sheet has these tabs:
 
 - Groups
 - Assignments

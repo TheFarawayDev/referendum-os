@@ -1250,6 +1250,12 @@ export function deploymentChecks(info = {}) {
 
   add('info', 'Google Search without AI is coming for schools', 'In the coming months Google adds a Search experience setting to the Admin console for K-12 domains. Set student OUs to Web when it arrives. rOS keeps covering signed-out and non-school accounts.');
 
+  const lic = info.license || { status: 'none' };
+  if (lic.status === 'active') add('ok', `${lic.name} plan${lic.org ? ' for ' + lic.org : ''}`, `${lic.students ? lic.students.toLocaleString('en-US') + ' students, ' : ''}until ${lic.ends}.${info.teacherCodes ? ' Teacher codes are on.' : lic.features && lic.features.teacherCodes ? ' Add teacherCodeSecret to policy to turn on teacher codes.' : ''}`);
+  else if (lic.status === 'grace') add('warn', `${lic.name} plan ended on ${lic.ends}`, `Its features keep working for ${45 + (lic.daysLeft || 0)} more days. Renew to keep them.`);
+  else if (lic.status === 'none') add('info', 'Community plan (free)', 'All protection is included. A School or District plan adds teacher codes, support and paperwork.');
+  else add('warn', lic.status === 'expired' ? 'Plan expired' : 'License key not accepted', (lic.problem || '') + ' Protection is unchanged; only plan features are off.');
+
   const n = Object.keys(info.overrides || {}).length;
   if (n) add('info', `${n} switch${n === 1 ? '' : 'es'} changed on this device only`, 'Export the policy below so every device matches.');
   if (info.paused) add('warn', 'rOS is paused on this device', 'Students browse with only the school’s network filter until it resumes.');

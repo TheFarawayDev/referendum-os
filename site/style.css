@@ -1,0 +1,62 @@
+/* rOS website and Console. Gray + baby blue, like rOS itself. By TheFarawayDev. */
+:root {
+  --bg: #1d1f22; --side: #191b1e; --card: #25282c; --card-2: #2d3136; --hover: #30343a;
+  --line: rgba(255, 255, 255, .07); --line-2: rgba(255, 255, 255, .12);
+  --ink: #eef1f4; --ink-2: #c5cbd3; --muted: #8e959f; --faint: #60666f;
+  --baby: #9fd4ff; --baby-2: #c4e5ff; --baby-soft: rgba(159, 212, 255, .12); --on-ink: #0d2236;
+  --off: #474c54; --stop: #ff7a7a; --stop-soft: rgba(255, 122, 122, .12); --warn: #ffd27a; --warn-soft: rgba(255, 210, 122, .12);
+  --good: #6fdba0; --good-soft: rgba(111, 219, 160, .12);
+  --r: 16px; --r-m: 12px; --r-s: 8px;
+  --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: dark; font: 14px/1.5 var(--sans); color: var(--ink); background: var(--bg);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); overflow-x: clip; }
+a { color: var(--baby); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, input, textarea, select { font: inherit; color: inherit; }
+code, kbd { font: 12.5px var(--mono); }
+code { padding: 1px 6px; border-radius: 5px; background: var(--card-2); color: var(--ink-2); }
+h1, h2, h3 { margin: 0; letter-spacing: -.01em; }
+p { margin: 0; }
+[hidden] { display: none !important; }
+
+/* Buttons, fields, switches */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: var(--r-s); background: var(--card-2); color: var(--ink); font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s; text-decoration: none !important; }
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--baby); border-color: var(--baby); color: var(--on-ink); }
+.btn.primary:hover { background: var(--baby-2); }
+.btn.danger { color: var(--stop); }
+.btn.sm { height: 30px; padding: 0 10px; font-size: 12.5px; }
+.btn.lg { height: 44px; padding: 0 20px; font-size: 14.5px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn svg { width: 16px; height: 16px; }
+.field { width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--r-s); background: var(--side); outline: 0; transition: border-color .15s; }
+.field:focus { border-color: var(--baby); }
+textarea.field { height: auto; min-height: 96px; padding: 10px 12px; resize: vertical; line-height: 1.5; }
+.field.mono, textarea.mono { font: 12.5px/1.55 var(--mono); }
+label.lbl { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+.hint { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.switch { position: relative; width: 48px; height: 28px; flex: none; padding: 0; border: 0; cursor: pointer; border-radius: 7px; background: var(--off); transition: background .25s var(--ease); }
+.switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 4px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .28s var(--ease); }
+.switch[aria-checked="true"] { background: var(--baby); }
+.switch[aria-checked="true"]::after { transform: translateX(20px); }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 7px; background: var(--card-2); color: var(--ink-2); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.chip i { width: 7px; height: 7px; border-radius: 2px; background: var(--faint); }
+.chip.good { background: var(--good-soft); color: var(--good); } .chip.good i { background: var(--good); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); } .chip.warn i { background: var(--warn); }
+.chip.baby { background: var(--baby-soft); color: var(--baby-2); } .chip.baby i { background: var(--baby); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; }
+.card + .card { margin-top: 14px; }
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.card-head h2 { font-size: 16px; font-weight: 650; }
+.card-head p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.mono-box { position: relative; padding: 10px 12px; border-radius: var(--r-s); background: var(--side); border: 1px solid var(--line); font: 12.5px/1.5 var(--mono); word-break: break-all; }
+.logo { width: 30px; height: 30px; flex: none; }
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 50; padding: 10px 16px; border-radius: 10px; background: var(--ink); color: #1d1f22; font-weight: 600; font-size: 13px; box-shadow: 0 12px 34px rgba(0,0,0,.4); animation: toastIn .2s var(--ease); }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } }
+body { overflow-x: clip; }
+.grid2 > .card + .card, .grid3 > .card + .card, .steps > .card + .card, .plans > .card + .card { margin-top: 0; }

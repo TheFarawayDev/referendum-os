@@ -154,6 +154,17 @@
           </div>
         </section>
 
+        <!-- First days only: four things worth knowing, until the student closes it. -->
+        <section class="card tips rise" style="--i:1" id="tipsCard" hidden>
+          <div class="card-head"><div><h2 class="h">New to rOS? Four things to know</h2></div><button class="btn sm" id="tipsDone" type="button">Got it</button></div>
+          <ol class="tips-list">
+            <li><b>Search or type an address</b><span>Use the box above, or click the address on the rOS bar at the bottom of any page.</span></li>
+            <li><b>The ⋯ button on the bar</b><span>Bookmark, copy the link, find on the page, reading view, read aloud and your history.</span></li>
+            <li><b>The Wi-Fi and battery button</b><span>Quick settings: battery saver, night light, keep the screen on, mute and screenshots.</span></li>
+            <li><b>Need a blocked site for class?</b><span>Ask for it from the blocked page. Your school decides.</span></li>
+          </ol>
+        </section>
+
         <!-- Widgets: everything under the search bar can be added, removed and moved. -->
         <div class="w-bar rise" style="--i:1">
           <div><h2 class="h" id="wBarTitle">Your home</h2><p class="card-sub" id="wBarSub">Add, remove and move widgets. The search bar always stays.</p></div>
@@ -410,6 +421,12 @@
             <div class="pins" id="pins"></div>
             <div class="keypad" id="keypad"></div>
             <div class="admin-msg" id="adminMsg" role="status"></div>
+            <form class="teacher-form" id="teacherForm" autocomplete="off" hidden>
+              <div class="tf-or"><span>Teacher?</span></div>
+              <p>Enter the class code from the rOS Console to pause rOS on this Chromebook for <b id="tfMin">50</b> minutes.</p>
+              <div class="tf-row"><input class="field" id="teacherCode" inputmode="numeric" maxlength="6" placeholder="6-digit code" aria-label="Teacher code"><button class="btn primary" type="submit">Pause</button></div>
+              <div class="admin-msg" id="teacherMsg" role="status"></div>
+            </form>
           </div>
         </div>
         <div class="console" id="adminOpen" hidden>
@@ -570,7 +587,7 @@
         </div>
       </div>
 
-      <footer class="foot"><span id="updated"></span><span>rOS 2.10.1 · TheFarawayDev</span></footer>
+      <footer class="foot"><span id="updated"></span><span>rOS 2.11.0 · TheFarawayDev</span></footer>
     </div>
 
     <!-- Right rail -->

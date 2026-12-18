@@ -45,7 +45,15 @@
     info: I('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>'),
     shortcut: I('<path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/>'),
     close: I('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m9 9 6 6M15 9l-6 6"/>'),
-    muted: I('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>')
+    muted: I('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'),
+    book: I('<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>'),
+    speak: I('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
+    undo: I('<path d="M9 7 4.5 11.5 9 16"/><path d="M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-2"/>'),
+    clock: I('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    dl: I('<path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19h14"/>'),
+    help: I('<circle cx="12" cy="12" r="8.5"/><path d="M9.8 9.5a2.3 2.3 0 1 1 3.2 2.1c-.6.3-1 .8-1 1.4v.5M12 16.6v.1"/>'),
+    textMinus: I('<path d="M4 18 8.5 6 13 18M5.7 14h5.6M15 12h5"/>'),
+    textPlus: I('<path d="M4 18 8.5 6 13 18M5.7 14h5.6M15 12h5M17.5 9.5v5"/>')
   };
 
   const host = document.createElement('ros-dock');
@@ -230,7 +238,7 @@
   .bat.low { --bfill: #ff6b6b; --bon: #fff; }
   /* The More menu spills out of the ⋯ button: lined up with the button's side and growing
      from it, with a small notch pointing back at it. */
-  .pop.menu { width: 290px; padding: 6px; left: var(--mx, 50%); transform: none; overflow: visible;
+  .pop.menu { width: 290px; padding: 6px; max-height: calc(100vh - 96px); left: var(--mx, 50%); transform: none; overflow: visible;
     transform-origin: var(--ox, 100%) 100%; animation: spill .3s cubic-bezier(.2,.8,.2,1); }
   .pop.menu.top { transform-origin: var(--ox, 100%) 0; animation-name: spillT; }
   @keyframes spill { from { opacity: 0; transform: translateY(10px) scale(.6); clip-path: inset(70% 0 0 60% round 16px); } to { clip-path: inset(0 0 0 0 round 16px); } }
@@ -247,6 +255,49 @@
   .mi svg { width: 16px; height: 16px; color: var(--d-muted, #8e959f); flex: none; }
   .mi span { flex: 1; }
   .mi kbd { font: 11px ui-monospace, Menlo, monospace; color: var(--d-muted, #8e959f); padding: 2px 6px; border-radius: 5px; background: var(--d-card2, rgba(255,255,255,.06)); }
+  .mrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 4px; padding: 2px 2px 4px; }
+  .mt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 58px; padding: 0 2px; border: 0; border-radius: 10px; background: var(--d-card, #25282c); color: var(--d-ink, #eef1f4); font: 500 11px system-ui, sans-serif; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mt:hover { background: var(--d-hover, #30343a); }
+  .mt svg { width: 18px; height: 18px; color: var(--d-muted, #8e959f); }
+  .mt.on svg { color: var(--acc); }
+  .mlabel { padding: 8px 10px 2px; font: 600 11px system-ui, sans-serif; color: var(--d-muted, #8e959f); }
+  .pop-find { padding: 8px 10px 0; flex: none; }
+  .pop-find input { width: 100%; height: 32px; border-radius: 8px; border: 1px solid var(--d-line2, rgba(255,255,255,.12)); background: var(--d-card, #25282c); color: var(--d-ink, #eef1f4); padding: 0 10px; font: 13px system-ui, sans-serif; outline: 0; }
+  .pop-find input:focus { border-color: var(--acc); }
+  .pop-sub { padding: 10px 10px 4px; font: 600 11px system-ui, sans-serif; color: var(--d-muted, #8e959f); flex: none; }
+  .pop-empty { padding: 14px 10px; color: var(--d-muted, #8e959f); font-size: 12.5px; }
+  .row.closed .h2 { opacity: .8; }
+  .row .ago { font: 11px system-ui, sans-serif; color: var(--d-muted, #8e959f); flex: none; }
+  /* Read aloud: a small pill on the bar while it speaks. */
+  .rd { display: flex; align-items: center; gap: 2px; height: 36px; padding: 0 2px 0 10px; border-radius: 9px; background: rgba(var(--acc-rgb), .14); color: var(--acc); font: 600 12px system-ui, sans-serif; white-space: nowrap; }
+  .rd .b { width: 30px; height: 30px; color: var(--acc); }
+  .rd .b svg { width: 16px; height: 16px; }
+  .rd .eq { margin-right: 6px; }
+  .rd:not(.paused) .eq i { animation: eq 0.9s ease-in-out infinite; }
+  .rd .eq i:nth-child(2) { animation-delay: -.3s; } .rd .eq i:nth-child(3) { animation-delay: -.6s; }
+  .rd.paused .eq i { height: 3px; opacity: .5; }
+  /* Reading view: the page's article alone, in a calm layout. */
+  .rv { position: fixed; inset: 0; z-index: 2147483645; display: flex; flex-direction: column; background: var(--rv-bg, #f6f3ec); color: var(--rv-ink, #24211c); animation: rvIn .25s ease both; }
+  .rv.dark { --rv-bg: #17191c; --rv-ink: #e6e3dc; --rv-muted: #9a968d; --rv-line: rgba(255,255,255,.09); --rv-btn: #24272b; }
+  @keyframes rvIn { from { opacity: 0; transform: translateY(8px); } }
+  .rv-bar { display: flex; align-items: center; gap: 6px; height: 54px; padding: 0 14px 0 20px; border-bottom: 1px solid var(--rv-line, rgba(0,0,0,.08)); flex: none; font: 500 13px system-ui, sans-serif; color: var(--rv-muted, #77716a); }
+  .rv-bar .sp { flex: 1; }
+  .rv-bar button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: var(--rv-btn, #ebe6db); color: var(--rv-ink, #24211c); font: 600 12.5px system-ui, sans-serif; cursor: pointer; }
+  .rv-bar button svg { width: 16px; height: 16px; }
+  .rv-bar button.ic { width: 34px; padding: 0; justify-content: center; }
+  .rv-bar button.on { background: var(--acc); color: var(--acc-ink); }
+  .rv-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 40px 20px 140px; }
+  .rv-in { max-width: 680px; margin: 0 auto; font: var(--rv-size, 20px)/1.7 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  .rv-in h1 { font: 700 1.6em/1.2 Georgia, serif; margin: 0 0 10px; }
+  .rv-in .meta { font: 500 13px system-ui, sans-serif; color: var(--rv-muted, #77716a); margin-bottom: 28px; }
+  .rv-in h2, .rv-in h3, .rv-in h4 { font: 700 1.15em/1.3 Georgia, serif; margin: 1.6em 0 .4em; }
+  .rv-in p, .rv-in li, .rv-in blockquote { margin: 0 0 1em; }
+  .rv-in li { margin-left: 1.2em; list-style: disc; display: list-item; }
+  .rv-in blockquote { border-left: 3px solid var(--acc); padding-left: 16px; color: var(--rv-muted, #77716a); }
+  .rv-in pre { font: .8em/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; background: var(--rv-btn, #ebe6db); padding: 12px 14px; border-radius: 10px; }
+  .rv-in img { display: block; max-width: 100%; height: auto; margin: 1.2em auto; border-radius: 10px; }
+  .rv-in .cap { font: 13px/1.5 system-ui, sans-serif; color: var(--rv-muted, #77716a); margin-top: -.6em; }
+  .rv-in .speaking { background: rgba(var(--acc-rgb), .28); border-radius: 6px; box-shadow: 0 0 0 4px rgba(var(--acc-rgb), .28); }
   .msep { height: 1px; background: var(--d-line0, rgba(255,255,255,.07)); margin: 4px 6px; }
   .mfind { display: flex; gap: 6px; padding: 4px 6px 6px; }
   .mfind input { flex: 1; min-width: 0; height: 32px; border-radius: 8px; border: 1px solid var(--d-line2, rgba(255,255,255,.12)); background: var(--d-card, #25282c); color: var(--d-ink, #eef1f4); padding: 0 10px; font: 13px system-ui, sans-serif; outline: 0; }
@@ -272,6 +323,7 @@
     <button class="b" id="npPlay" title="Pause">${ICON.pause}</button>
     <button class="b" id="npMute" title="Mute">${ICON.sound}</button>
   </div>
+  <div class="rd" id="rd" hidden><span class="eq on"><i></i><i></i><i></i></span><span id="rdText">Reading aloud</span><button class="b" id="rdPause" title="Pause">${ICON.pause}</button><button class="b" id="rdStop" title="Stop reading">${ICON.x}</button></div>
   <button class="b count" id="tabsBtn" title="Tabs">${ICON.tabs}<i id="tabCount">1</i></button>
   <div class="sep"></div>
   <span id="zoomGroup" style="display:contents">
@@ -512,6 +564,26 @@
     return row;
   }
 
+  function closedRow(c, i) {
+    const row = document.createElement('div');
+    row.className = 'row closed';
+    const ico = document.createElement('img'); ico.src = favicon(c.url);
+    ico.onerror = () => ico.replaceWith(Object.assign(document.createElement('span'), { className: 'fi' }));
+    let hostName = '';
+    try { hostName = new URL(c.url).hostname.replace(/^www\./, ''); } catch {}
+    const tt = document.createElement('div'); tt.className = 'tt';
+    const b = document.createElement('b'); b.textContent = c.title || hostName;
+    const h = document.createElement('span'); h.className = 'h2'; h.textContent = hostName;
+    tt.append(b, h);
+    const ago = document.createElement('span'); ago.className = 'ago';
+    const min = Math.round((Date.now() - c.at) / 60000);
+    ago.textContent = min < 1 ? 'just now' : min < 60 ? `${min} min ago` : `${Math.round(min / 60)} h ago`;
+    row.append(ico, tt, ago);
+    row.title = 'Open again';
+    row.addEventListener('click', () => { send({ type: 'dockReopen', index: i }); $('pop').hidden = true; });
+    return row;
+  }
+
   function updateCount(delta) {
     const n = Math.max(1, (parseInt($('tabCount').textContent, 10) || 1) + delta);
     $('tabCount').textContent = String(n);
@@ -534,8 +606,35 @@
     head.append(nb);
     const list = document.createElement('div');
     list.className = 'pop-list';
-    list.append(...info.tabs.map(tabRow));
-    pop.append(head, list);
+    const rows = info.tabs.map(tabRow);
+    list.append(...rows);
+    // Recently closed web pages, newest first. Click one to open it again.
+    const { closed = [] } = (await send({ type: 'dockClosed' })) || {};
+    if (closed.length) {
+      const sub = document.createElement('div'); sub.className = 'pop-sub'; sub.textContent = 'Recently closed';
+      list.append(sub, ...closed.slice(0, 5).map((c, i) => closedRow(c, i)));
+    }
+    pop.append(head);
+    // A search box once there are enough tabs to need one.
+    if (info.tabs.length >= 6) {
+      const f = document.createElement('div'); f.className = 'pop-find';
+      const fi = Object.assign(document.createElement('input'), { type: 'search', placeholder: `Search ${info.tabs.length} tabs` });
+      fi.addEventListener('input', () => {
+        const q = fi.value.trim().toLowerCase();
+        let shown = 0;
+        rows.forEach((r) => { const hit = !q || r.textContent.toLowerCase().includes(q); r.hidden = !hit; if (hit) shown++; });
+        list.querySelector('.pop-empty')?.remove();
+        if (!shown) list.prepend(Object.assign(document.createElement('div'), { className: 'pop-empty', textContent: 'No open tabs match.' }));
+      });
+      fi.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') { const r = rows.find((x) => !x.hidden); if (r) r.click(); }
+        if (e.key === 'Escape') pop.hidden = true;
+      });
+      f.append(fi); pop.append(f);
+      requestAnimationFrame(() => fi.focus());
+    }
+    pop.append(list);
     pop.hidden = false;
     // Start scrolled so the current tab is in view.
     const on = list.querySelector('.row.on');
@@ -571,7 +670,17 @@
   $('copyBtn').addEventListener('click', () => copyText(location.href, 'Link copied'));
 
   // The one key shown in menus: new tab (Chrome reserves it, and it opens rOS).
-  const NEWTAB_KEY = /Mac/.test(navigator.platform) ? '⌘T' : 'Ctrl T';
+  const MAC = /Mac/.test(navigator.platform);
+  const NEWTAB_KEY = MAC ? '⌘T' : 'Ctrl T', REOPEN_KEY = MAC ? '⇧⌘T' : 'Ctrl Shift T';
+  // A big tile in the menu's top row: the things people do most to a page.
+  function menuTile(icon, label, fn, on) {
+    const b = document.createElement('button');
+    b.className = 'mt' + (on ? ' on' : ''); b.type = 'button'; b.title = label;
+    b.innerHTML = icon + '<span></span>';
+    b.querySelector('span').textContent = label;
+    b.addEventListener('click', fn);
+    return b;
+  }
   function menuItem(icon, label, fn, key) {
     const b = document.createElement('button');
     b.className = 'mi'; b.type = 'button';
@@ -713,37 +822,51 @@
     $('pop').hidden = true; closeQs();
     m.replaceChildren();
     const web = !OWN;
+    const { closed = [] } = (await send({ type: 'dockClosed' })) || {};
+    // 1. This page: the common actions as big tiles, then find, reading view and read aloud.
     if (web) {
-      m.append(
-        menuItem(info && info.bookmarked ? ICON.starOn : ICON.star, info && info.bookmarked ? 'Remove bookmark' : 'Bookmark this page', async () => { closeMenu(); await toggleBookmark(); refresh(); }),
-        menuItem(ICON.link, 'Copy link', () => { closeMenu(); copyText(location.href, 'Link copied'); }),
-        menuItem(ICON.copy, 'Copy title and link', () => { closeMenu(); copyText(`${document.title}\n${location.href}`, 'Title and link copied'); }));
-      if (info && info.canShortcut) m.append(menuItem(ICON.shortcut, 'Add to rOS shortcuts', async () => {
+      const row = document.createElement('div'); row.className = 'mrow';
+      const saved = !!(info && info.bookmarked);
+      row.append(
+        menuTile(saved ? ICON.starOn : ICON.star, saved ? 'Saved' : 'Bookmark', async () => { closeMenu(); await toggleBookmark(); refresh(); }, saved),
+        menuTile(ICON.link, 'Copy link', () => { closeMenu(); copyText(location.href, 'Link copied'); }),
+        menuTile(ICON.copy, 'Copy title', () => { closeMenu(); copyText(`${document.title}\n${location.href}`, 'Title and link copied'); }),
+        menuTile(ICON.printer, 'Print', () => { closeMenu(); setTimeout(() => window.print(), 50); }));
+      if (info && info.canShortcut) row.insertBefore(menuTile(ICON.shortcut, 'Shortcut', async () => {
         closeMenu();
         const r = await send({ type: 'dockShortcut' });
         tip(r && r.ok ? (r.already ? 'Already in your shortcuts' : 'Added to your rOS shortcuts') : (r && r.why) || 'Couldn’t add it');
-      }));
-      m.append(sep());
+      }), row.lastChild);
+      m.append(row);
       // Find on page, right in the menu.
       const f = document.createElement('div'); f.className = 'mfind';
       const fi = Object.assign(document.createElement('input'), { placeholder: 'Find on this page', type: 'search' });
       const go = (back) => { if (fi.value && !window.find(fi.value, false, back, true)) tip('Not found'); };
       fi.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(e.shiftKey); } if (e.key === 'Escape') closeMenu(); });
-      const fb = menuItem(ICON.find, '', () => go(false)); fb.style.cssText = 'width:38px;padding:0;justify-content:center';
+      const fb = menuItem(ICON.find, '', () => go(false)); fb.style.cssText = 'width:38px;padding:0;justify-content:center'; fb.title = 'Find next';
       f.append(fi, fb);
       m.append(f,
-        menuItem(ICON.printer, 'Print', () => { closeMenu(); setTimeout(() => window.print(), 50); }),
-        menuItem(ICON.dup, 'Duplicate tab', () => { closeMenu(); send({ type: 'dockDuplicate' }); }));
+        menuItem(ICON.book, reader ? 'Close reading view' : 'Reading view', () => { closeMenu(); reader ? closeReader() : openReader(); }),
+        menuItem(ICON.speak, speech.on ? 'Stop reading aloud' : 'Read aloud', () => { closeMenu(); speech.on ? stopReading() : readAloud(); }));
     }
-    m.append(menuItem(ICON.plus, 'New tab', () => { closeMenu(); send({ type: 'dockNewTab' }); }, NEWTAB_KEY));
-    m.append(menuItem(ICON.info, 'Why this page opens', async () => {
-      const r = await send({ type: 'dockPageInfo' });
-      const box = document.createElement('div'); box.className = 'minfo';
-      const t = document.createElement('b'); t.textContent = r ? (r.verdict === 'blocked' ? 'Blocked: ' : '') + r.title : 'Browser page';
-      box.append(t, document.createTextNode((r && r.detail) || ''));
-      m.querySelector('.minfo')?.remove();
-      m.append(box);
-    }), sep(), menuItem(ICON.close, 'Close tab', () => send({ type: 'dockCloseTab' })));
+    // 2. Tabs.
+    m.append(sep(), menuItem(ICON.plus, 'New tab', () => { closeMenu(); send({ type: 'dockNewTab' }); }, NEWTAB_KEY));
+    if (closed.length) m.append(menuItem(ICON.undo, 'Reopen closed tab', () => { closeMenu(); send({ type: 'dockReopen' }); }, REOPEN_KEY));
+    if (web) m.append(menuItem(ICON.dup, 'Duplicate tab', () => { closeMenu(); send({ type: 'dockDuplicate' }); }));
+    // 3. rOS pages and help.
+    m.append(sep(),
+      menuItem(ICON.clock, 'History', () => send({ type: 'dockHome', hash: 'history' })),
+      menuItem(ICON.dl, 'Downloads', () => send({ type: 'dockHome', hash: 'downloads' })),
+      menuItem(ICON.info, 'Why this page opens', async () => {
+        const r = await send({ type: 'dockPageInfo' });
+        const box = document.createElement('div'); box.className = 'minfo';
+        const t = document.createElement('b'); t.textContent = r ? (r.verdict === 'blocked' ? 'Blocked: ' : '') + r.title : 'Browser page';
+        box.append(t, document.createTextNode((r && r.detail) || ''));
+        m.querySelector('.minfo')?.remove();
+        m.append(box);
+      }),
+      menuItem(ICON.help, 'Help and shortcuts', () => send({ type: 'dockHome', hash: 'shortcuts' })),
+      sep(), menuItem(ICON.close, 'Close tab', () => send({ type: 'dockCloseTab' })));
     // Items spill out in order from the button's end of the menu.
     const kids = [...m.children], up = !m.classList.contains('top');
     kids.forEach((c, k) => c.style.setProperty('--k', up ? kids.length - 1 - k : k));
@@ -753,6 +876,167 @@
     showBar();
   }
   $('moreBtn').addEventListener('click', showMenu);
+
+  /* ---------- Reading view and read aloud ----------
+   * Reading view shows the page's article alone, in large calm type, with the page's own words
+   * copied as plain text (nothing from the page runs in it). Read aloud speaks the selected
+   * text, the reading view, or the page's article, a sentence at a time.
+   */
+  const SKIP = 'nav, header, footer, aside, form, button, script, style, noscript, svg, [aria-hidden="true"], [role="navigation"], [role="complementary"], [role="banner"], [role="contentinfo"], .ad, .ads, .advert, .share, .social, .related, .comments, ros-dock';
+  function articleRoot() {
+    const textOf = (el) => [...el.querySelectorAll('p')].reduce((n, p) => n + (p.textContent || '').trim().length, 0);
+    let best = null, bestScore = 0;
+    for (const c of document.querySelectorAll('article, main, [role="main"], #content, .post, .article, .entry-content, .mw-parser-output')) {
+      const sc = textOf(c);
+      if (sc > bestScore) { best = c; bestScore = sc; }
+    }
+    if (!best || bestScore < 400) {
+      // Otherwise, the block holding the most paragraph text.
+      const tally = new Map();
+      document.querySelectorAll('p').forEach((p) => {
+        const l = (p.textContent || '').trim().length;
+        if (l < 40 || p.closest(SKIP)) return;
+        for (const [el, w] of [[p.parentElement, 1], [p.parentElement && p.parentElement.parentElement, 0.6]]) if (el) tally.set(el, (tally.get(el) || 0) + l * w);
+      });
+      for (const [el, v] of tally) if (v > bestScore) { best = el; bestScore = v; }
+    }
+    return best;
+  }
+  function extractArticle() {
+    const r = articleRoot();
+    if (!r) return null;
+    const blocks = [];
+    let words = 0;
+    for (const el of r.querySelectorAll('h1, h2, h3, h4, p, li, blockquote, pre, img, figcaption')) {
+      const bad = el.closest(SKIP);
+      if (bad && r.contains(bad)) continue;
+      const tag = el.tagName.toLowerCase();
+      if (tag === 'img') {
+        const src = el.currentSrc || el.src || '';
+        if (/^https?:/.test(src) && (el.naturalWidth || el.width) >= 200) blocks.push({ tag, src, alt: el.alt || '' });
+        continue;
+      }
+      if ((tag === 'p' && el.closest('li, blockquote, figcaption')) || (tag === 'li' && el.querySelector('p'))) continue;
+      const text = tag === 'pre' ? (el.textContent || '').replace(/\s+$/, '') : (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!text || (tag === 'p' && text.length < 3)) continue;
+      blocks.push({ tag, text });
+      words += text.split(' ').length;
+    }
+    const h1 = r.querySelector('h1') || document.querySelector('h1');
+    const title = ((h1 && h1.textContent) || document.title || '').replace(/\s+/g, ' ').trim();
+    if (blocks[0] && blocks[0].tag === 'h1' && blocks[0].text === title) blocks.shift();
+    return { title, blocks, words };
+  }
+
+  let reader = null, rvSize = 20;
+  try { rvSize = Math.min(30, Math.max(15, parseInt(localStorage.getItem('rosReaderSize'), 10) || 20)); } catch {}
+  function openReader() {
+    const a = extractArticle();
+    if (!a || a.words < 60) { tip('This page has no article to show in reading view'); return; }
+    stopReading();
+    const rv = document.createElement('div');
+    rv.className = 'rv' + (host.classList.contains('light') ? '' : ' dark');
+    rv.setAttribute('role', 'dialog'); rv.setAttribute('aria-label', 'Reading view');
+    const bar = document.createElement('div'); bar.className = 'rv-bar';
+    const site = document.createElement('span'); site.textContent = location.hostname.replace(/^www\./, '');
+    const btn = (html, title, fn, cls = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; b.title = title; b.addEventListener('click', fn); return b; };
+    const size = (d) => { rvSize = Math.min(30, Math.max(15, rvSize + d)); inner.style.setProperty('--rv-size', rvSize + 'px'); try { localStorage.setItem('rosReaderSize', rvSize); } catch {} };
+    const speakBtn = btn(ICON.speak + '<span>Read aloud</span>', 'Read this page aloud', () => { speech.on ? stopReading() : readAloud(); });
+    speakBtn.dataset.role = 'speak';
+    bar.append(site, Object.assign(document.createElement('span'), { className: 'sp' }),
+      btn(ICON.textMinus, 'Smaller text', () => size(-2), 'ic'), btn(ICON.textPlus, 'Bigger text', () => size(2), 'ic'),
+      speakBtn, btn(ICON.x + '<span>Close</span>', 'Close reading view (Esc)', closeReader));
+    const sc = document.createElement('div'); sc.className = 'rv-scroll';
+    const inner = document.createElement('article'); inner.className = 'rv-in';
+    inner.style.setProperty('--rv-size', rvSize + 'px');
+    const h = document.createElement('h1'); h.textContent = a.title;
+    const meta = document.createElement('div'); meta.className = 'meta';
+    meta.textContent = `${Math.max(1, Math.round(a.words / 200))} min read · ${a.words.toLocaleString()} words`;
+    inner.append(h, meta);
+    for (const b of a.blocks) {
+      let el;
+      if (b.tag === 'img') { el = document.createElement('img'); el.src = b.src; el.alt = b.alt; el.loading = 'lazy'; el.referrerPolicy = 'no-referrer'; el.onerror = () => el.remove(); }
+      else if (b.tag === 'figcaption') { el = document.createElement('p'); el.className = 'cap'; el.textContent = b.text; }
+      else { el = document.createElement(b.tag === 'li' ? 'li' : b.tag); el.textContent = b.text; }
+      inner.append(el);
+    }
+    sc.append(inner); rv.append(bar, sc);
+    root.append(rv);
+    reader = { rv, inner, speakBtn, overflow: document.documentElement.style.overflow };
+    document.documentElement.style.overflow = 'hidden';
+    sc.tabIndex = -1; sc.focus({ preventScroll: true });
+  }
+  function closeReader() {
+    if (!reader) return;
+    if (speech.inReader) stopReading();
+    document.documentElement.style.overflow = reader.overflow;
+    reader.rv.remove(); reader = null;
+  }
+
+  const speech = { on: false, paused: false, parts: [], i: 0, inReader: false };
+  function readAloud() {
+    const synth = window.speechSynthesis;
+    if (!synth) { tip('Read aloud isn’t available on this page'); return; }
+    stopReading();
+    // What to read: the selection, the reading view, or the page's article.
+    let units = [];
+    const sel = String(window.getSelection() || '').trim();
+    if (sel.length > 15) units = [{ text: sel, el: null }];
+    else if (reader) units = [...reader.inner.querySelectorAll('h1, h2, h3, h4, p, li, blockquote')].map((el) => ({ text: el.textContent, el }));
+    else { const a = extractArticle(); if (a) units = [{ text: a.title, el: null }, ...a.blocks.filter((b) => b.text).map((b) => ({ text: b.text, el: null }))]; }
+    units = units.filter((u) => u.text && u.text.trim());
+    if (!units.length || units.reduce((n, u) => n + u.text.length, 0) < 40) { tip('Select some text, then choose Read aloud'); return; }
+    // Chrome stops long utterances partway, so speak a sentence or two at a time.
+    speech.parts = units.flatMap((u) => (u.text.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [u.text])
+      .reduce((out, piece) => { const last = out[out.length - 1]; if (last && last.text.length + piece.length < 220) last.text += piece; else out.push({ text: piece, el: u.el }); return out; }, []));
+    speech.i = 0; speech.fails = 0; speech.on = true; speech.paused = false; speech.inReader = !!reader;
+    speakNext();
+    drawRead();
+  }
+  function speakNext() {
+    if (!speech.on) return;
+    reader && reader.inner.querySelectorAll('.speaking').forEach((x) => x.classList.remove('speaking'));
+    if (speech.i >= speech.parts.length) { stopReading(); return; }
+    const part = speech.parts[speech.i++];
+    if (part.el) { part.el.classList.add('speaking'); part.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    const u = new SpeechSynthesisUtterance(part.text.trim());
+    u.rate = 1;
+    u.onend = speakNext;
+    u.onerror = (e) => {
+      if (e.error === 'interrupted' || e.error === 'canceled') return;
+      // No voice on this device (or speech is turned off): stop instead of racing through the text.
+      if (speech.i <= 1 || ++speech.fails > 2) { stopReading(); tip('Read aloud isn’t available on this device'); return; }
+      speakNext();
+    };
+    window.speechSynthesis.speak(u);
+  }
+  function stopReading() {
+    if (!speech.on) return;
+    speech.on = false; speech.paused = false;
+    try { window.speechSynthesis.cancel(); } catch {}
+    reader && reader.inner.querySelectorAll('.speaking').forEach((x) => x.classList.remove('speaking'));
+    drawRead();
+  }
+  function drawRead() {
+    $('rd').hidden = !speech.on;
+    $('rd').classList.toggle('paused', speech.paused);
+    $('rdText').textContent = speech.paused ? 'Paused' : 'Reading aloud';
+    $('rdPause').innerHTML = speech.paused ? ICON.play : ICON.pause;
+    $('rdPause').title = speech.paused ? 'Keep reading' : 'Pause';
+    if (reader) { reader.speakBtn.classList.toggle('on', speech.on); reader.speakBtn.querySelector('span').textContent = speech.on ? 'Stop reading' : 'Read aloud'; }
+    if (speech.on) showBar(); else armHide();
+  }
+  $('rdPause').addEventListener('click', () => {
+    if (!speech.on) return;
+    speech.paused = !speech.paused;
+    speech.paused ? window.speechSynthesis.pause() : window.speechSynthesis.resume();
+    drawRead();
+  });
+  $('rdStop').addEventListener('click', stopReading);
+  addEventListener('pagehide', () => { if (speech.on) window.speechSynthesis.cancel(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && reader && $('menu').hidden && $('qs').hidden) { e.preventDefault(); e.stopPropagation(); closeReader(); }
+  }, true);
   document.addEventListener('click', (e) => { if (!e.composedPath().includes(host) && !$('menu').hidden) closeMenu(); }, true);
   addEventListener('resize', () => { if (!$('menu').hidden) anchorMenu(); if (!$('qs').hidden) anchorMenu($('qs'), $('statBtn')); });
 

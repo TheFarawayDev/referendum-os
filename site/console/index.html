@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>rOS Console</title>
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="console.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="../"><img class="logo" src="../logo.svg" alt=""><div><b>rOS Console</b><small>Referendum OS</small></div></a>
+    <nav id="nav">
+      <button class="nav" data-v="start" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg><span>Get started</span><i class="prog" id="navProg"></i></button>
+      <div class="side-label">School policy</div>
+      <button class="nav" data-v="settings" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><rect x="13" y="5" width="4" height="4" rx="1"/><rect x="7" y="15" width="4" height="4" rx="1"/></svg><span>Settings</span></button>
+      <button class="nav" data-v="sites" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Sites and branding</span></button>
+      <button class="nav" data-v="plan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.5 19 6v5.5c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6z"/></svg><span>Plan and teacher codes</span></button>
+      <button class="nav" data-v="policy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M7 4h7l4 4v12H7z"/><path d="M14 4v4h4M10 13h5M10 16h5"/></svg><span>Policy for Google Admin</span></button>
+      <div class="side-label">Google Sheet</div>
+      <button class="nav" data-v="lists" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg><span>Groups and lists</span></button>
+      <button class="nav" data-v="requests" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 6h16v10H8l-4 4z"/></svg><span>Site requests</span><i class="badge" id="reqBadge" hidden></i></button>
+      <button class="nav" data-v="link" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Link a Sheet</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="link-state" id="linkState"><i></i><span>No Sheet linked</span></div>
+      <p>Settings are saved in this browser only. Nothing is sent anywhere except your own Google Sheet.</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top"><h1 id="title">Get started</h1><div class="top-r" id="topR"></div></header>
+
+    <!-- GET STARTED -->
+    <section class="view" data-view="start">
+      <p class="lead">Four steps. The Console writes the Google Admin policy for you, and your Chromebooks pick it up on their own.</p>
+      <div class="step" data-step="install">
+        <div class="step-n">1</div>
+        <div class="step-b">
+          <h2>Add rOS in Google Admin</h2>
+          <p>In <b>Devices › Chrome › Apps &amp; extensions › Users &amp; browsers</b>, pick a test OU, then <b>＋ › Add from custom URL</b>. Set it to <b>Force install + pin</b>.</p>
+          <div class="copy-row"><label>Extension ID</label><div class="mono-box" id="extId"></div><button class="btn sm" data-copy="extId" type="button">Copy</button></div>
+          <div class="copy-row"><label>Custom URL</label><div class="mono-box" id="updUrl"></div><button class="btn sm" data-copy="updUrl" type="button">Copy</button></div>
+          <label class="done"><input type="checkbox" data-done="install"> Done</label>
+        </div>
+      </div>
+      <div class="step" data-step="settings">
+        <div class="step-n">2</div>
+        <div class="step-b">
+          <h2>Pick your settings</h2>
+          <p>Start from rOS's defaults, which suit most schools. Change only what you need, and add your school's name, logo and admin code.</p>
+          <div class="row-actions"><button class="btn primary" data-go="settings" type="button">Choose settings</button><button class="btn" data-go="sites" type="button">Sites and branding</button><label class="btn" for="importFile">Import a device export</label></div>
+          <label class="done"><input type="checkbox" data-done="settings"> Done</label>
+        </div>
+      </div>
+      <div class="step" data-step="sheet">
+        <div class="step-n">3</div>
+        <div class="step-b">
+          <h2>Link a Google Sheet <span class="chip">Optional</span></h2>
+          <p>For groups of sites, extra sites for one student, and site requests from students. The Sheet lives in your Google account.</p>
+          <div class="row-actions"><button class="btn primary" data-go="link" type="button">Link a Sheet</button></div>
+          <label class="done"><input type="checkbox" data-done="sheet"> Done, or skipped</label>
+        </div>
+      </div>
+      <div class="step" data-step="policy">
+        <div class="step-n">4</div>
+        <div class="step-b">
+          <h2>Paste the policy into Google Admin</h2>
+          <p>Copy the JSON the Console built into rOS's <b>Policy for extensions</b> box, then save. Chromebooks in the OU follow it within a few minutes.</p>
+          <div class="row-actions"><button class="btn primary" data-go="policy" type="button">Get the policy</button></div>
+          <label class="done"><input type="checkbox" data-done="policy"> Done</label>
+        </div>
+      </div>
+      <div class="card tip-card"><b>Then check a Chromebook.</b> In rOS, open <b>Admin › IT and deployment</b>. It lists anything left to fix, worst first.</div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" data-view="settings" hidden>
+      <div class="toolbar">
+        <input class="field" id="swFind" type="search" placeholder="Find a setting: YouTube, AI, proxies, downloads…">
+        <div class="seg" id="swShow"><button type="button" data-s="all" class="on">All</button><button type="button" data-s="changed">Changed</button></div>
+        <button class="btn sm" id="swReset" type="button">Back to defaults</button>
+      </div>
+      <div class="card"><div id="swList"></div></div>
+    </section>
+
+    <!-- SITES AND BRANDING -->
+    <section class="view" data-view="sites" hidden>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-head"><div><h2>School</h2><p>Shown on rOS Home, the bar and the welcome screen.</p></div></div>
+          <label class="lbl" for="orgName">School or district name</label>
+          <input class="field" id="orgName" maxlength="80" placeholder="Northwest Allen County Schools">
+          <label class="lbl" for="adminCode" style="margin-top:14px">Admin code</label>
+          <input class="field mono" id="adminCode" inputmode="numeric" maxlength="12" placeholder="6 to 12 digits" autocomplete="off">
+          <p class="hint" id="codeHint">Unlocks rOS on a Chromebook. Not saved in this browser: type it again each time you copy the policy.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Mode</h2><p>What happens with sites that aren't approved.</p></div></div>
+          <div class="radio-list">
+            <label class="radio"><input type="radio" name="mode" value="enforce"><span><b>Block them</b> Students reach approved sites only. Recommended.</span></label>
+            <label class="radio"><input type="radio" name="mode" value="audit"><span><b>Only record them</b> Nothing extra is blocked. Use for a first week to see which sites students need.</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:14px">
+        <div class="card">
+          <div class="card-head"><div><h2>Always allowed</h2><p>Open for every student, on top of rOS's school list. One per line.</p></div><span class="chip" id="allowN">0</span></div>
+          <textarea class="field mono" id="alwaysAllow" rows="9" placeholder="instructure.com&#10;myschool.org&#10;desmos.com"></textarea>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Always blocked</h2><p>Blocked for everyone, even if another list allows it. One per line.</p></div><span class="chip" id="blockN">0</span></div>
+          <textarea class="field mono" id="alwaysBlock" rows="9" placeholder="example-games.com"></textarea>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card-head"><div><h2>Pinned on rOS Home</h2><p>Tiles every student sees first. Label, then the https:// link.</p></div><button class="btn sm" id="pinAdd" type="button">Add a pin</button></div>
+        <div id="pinList" class="pin-list"></div>
+      </div>
+    </section>
+
+    <!-- PLAN AND TEACHER CODES -->
+    <section class="view" data-view="plan" hidden>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-head"><div><h2>Plan</h2><p>Paste the license key from FTI. Without one, rOS runs the free Community plan, with every protection.</p></div><span class="chip" id="planChip">Community</span></div>
+          <textarea class="field mono" id="licenseKey" rows="4" placeholder="rOS1.…"></textarea>
+          <p class="hint" id="planHint">Checked here and on each Chromebook. Nothing is looked up online.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Teacher codes</h2><p>A teacher pauses rOS on one Chromebook for a class period with a 6-digit code that changes every 30 minutes.</p></div></div>
+          <div id="tcOff">
+            <p class="hint" id="tcNeed">Needs a School, District or Pilot plan.</p>
+            <div class="row-actions" style="margin-top:10px"><button class="btn primary" id="tcMake" type="button">Turn on teacher codes</button></div>
+          </div>
+          <div id="tcOn" hidden>
+            <div class="code-big"><span id="tcCode">------</span><small id="tcLeft"></small></div>
+            <label class="lbl" for="tcMin" style="margin-top:12px">Pause length</label>
+            <select class="field" id="tcMin"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="50">50 minutes</option><option value="60">60 minutes</option><option value="90">90 minutes</option></select>
+            <div class="row-actions" style="margin-top:12px"><button class="btn sm" id="tcLink" type="button">Copy teacher link</button><button class="btn sm danger" id="tcReset" type="button">Make a new secret</button></div>
+            <p class="hint">The teacher link shows only the current code. Share it with teachers, not students. A new secret stops old links after you paste the new policy.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- POLICY -->
+    <section class="view" data-view="policy" hidden>
+      <div class="checks" id="polChecks"></div>
+      <div class="card">
+        <div class="card-head"><div><h2>Policy for extensions</h2><p>Google Admin › Devices › Chrome › Apps &amp; extensions › Users &amp; browsers › rOS › <b>Policy for extensions</b>.</p></div>
+          <div class="row-actions"><button class="btn primary" id="polCopy" type="button">Copy policy</button><button class="btn" id="polSave" type="button">Download .json</button></div></div>
+        <textarea class="field mono" id="polJson" rows="22" readonly spellcheck="false"></textarea>
+        <p class="hint">Only settings that differ from rOS's defaults are included, so new defaults in later versions still reach you.</p>
+      </div>
+    </section>
+
+    <!-- LINK A SHEET -->
+    <section class="view" data-view="link" hidden>
+      <div class="card" id="linkedCard" hidden>
+        <div class="card-head"><div><h2 id="linkedName">Linked</h2><p id="linkedUrl" class="mono-line"></p></div><div class="row-actions"><button class="btn sm" id="linkRefresh" type="button">Reload</button><button class="btn sm danger" id="unlink" type="button">Unlink</button></div></div>
+        <p class="hint">Chromebooks read this Sheet's lists because the policy includes its address as <code>remoteConfigUrl</code>.</p>
+      </div>
+      <div class="card" id="linkHow">
+        <div class="card-head"><div><h2>Link a Google Sheet in five minutes</h2><p>Do this once, signed in with the Google account that should own the Sheet.</p></div></div>
+        <ol class="how">
+          <li><a href="https://sheets.new" target="_blank" rel="noopener">Make a new Google Sheet</a> and name it, for example, <b>rOS lists</b>.</li>
+          <li>Open <b>Extensions › Apps Script</b>. Delete what's there, paste the rOS script and press <b>Save</b>. <button class="btn sm" id="copyScript" type="button">Copy the rOS script</button></li>
+          <li>Choose <b>Deploy › New deployment</b>, type <b>Web app</b>. Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>, then <b>Deploy</b> and allow access.</li>
+          <li>Go back to the Sheet and reload it. Choose <b>rOS › Open rOS Console</b> and click the button. The Console opens linked to your Sheet.</li>
+        </ol>
+        <details class="manual"><summary>Or paste the link by hand</summary>
+          <div class="manual-b">
+            <label class="lbl" for="linkPaste">Console link from the Sheet (rOS › Open rOS Console)</label>
+            <div class="tf"><input class="field mono" id="linkPaste" placeholder="https://thefarawaydev.github.io/referendum-os/console/#sheet=…&amp;key=…"><button class="btn" id="linkGo" type="button">Link</button></div>
+          </div>
+        </details>
+        <p class="hint" style="margin-top:12px">Chromebooks read site lists from the Sheet's web address. Student names and photos only go to devices whose address includes your school's read key, which the Console adds to the policy for you. Editing needs the console key, which only the Sheet's editors can see; make a new one any time with <b>rOS › Make a new console key</b>.</p>
+      </div>
+    </section>
+
+    <!-- LISTS -->
+    <section class="view" data-view="lists" hidden>
+      <div class="need-link card" hidden><b>No Sheet linked.</b> <button class="btn sm primary" data-go="link" type="button">Link a Sheet</button></div>
+      <div class="tabs" id="tabBar"></div>
+      <div class="card">
+        <div class="card-head"><div><h2 id="tabTitle"></h2><p id="tabHelp"></p></div><div class="row-actions"><button class="btn sm" id="rowAdd" type="button">Add a row</button><button class="btn sm primary" id="tabSave" type="button" disabled>Save to Sheet</button></div></div>
+        <input class="field" id="rowFind" type="search" placeholder="Filter rows" style="margin-bottom:10px">
+        <div class="tbl-wrap"><table class="tbl" id="tbl"></table></div>
+      </div>
+    </section>
+
+    <!-- REQUESTS -->
+    <section class="view" data-view="requests" hidden>
+      <div class="need-link card" hidden><b>No Sheet linked.</b> <button class="btn sm primary" data-go="link" type="button">Link a Sheet</button></div>
+      <div class="toolbar"><div class="seg" id="reqShow"><button type="button" data-s="new" class="on">New</button><button type="button" data-s="all">All</button></div><button class="btn sm" id="reqReload" type="button">Reload</button></div>
+      <div id="reqList"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Teacher view: only the current code (opened from a teacher link). -->
+<div class="teacher" id="teacherView" hidden>
+  <img class="logo" src="../logo.svg" alt="" style="width:44px;height:44px">
+  <h1>Class code</h1>
+  <p id="tvOrg"></p>
+  <div class="code-big xl"><span id="tvCode">------</span><small id="tvLeft"></small></div>
+  <p class="hint">On the student's Chromebook: rOS › Admin › <b>Teacher?</b> Type the code to pause rOS for this class. Codes change every 30 minutes.</p>
+</div>
+
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<script type="module" src="console.js"></script>
+</body>
+</html>

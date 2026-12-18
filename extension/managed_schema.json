@@ -12,7 +12,7 @@
     },
     "orgName": {
       "title": "School name",
-      "description": "Shown on the rOS home and blocked pages. Comes first; if it isn\u2019t set, the name an admin set on the device (Controls \u203a School) is used.",
+      "description": "Shown on the rOS home and blocked pages. Comes first; if it isn’t set, the name an admin set on the device (Controls › School) is used.",
       "type": "string"
     },
     "alwaysAllow": {
@@ -82,13 +82,28 @@
     },
     "hideAiOverviews": {
       "title": "Hide Google AI Overviews",
-      "description": "Default on. Searches open on Google's Web view, which has no AI Overview, and any AI Overview box is hidden.",
+      "description": "Google searches open on the Web results view, which has no AI Overview, and any AI Overview box is hidden. Also set Google’s own Search experience to Web in the Admin console when it reaches your school. rOS keeps covering signed-out and non-school accounts. Default on.",
       "type": "boolean"
     },
     "blockAiMode": {
       "title": "Block Google AI Mode",
-      "description": "Default on. AI Mode, step-by-step homework answers and Web Guide go back to normal results. If not set, follows hideAiOverviews (as before 2.10).",
+      "description": "AI Mode, step-by-step homework answers and Web Guide go back to normal results, and their tabs and “Dive deeper” buttons are hidden. Works on its own, so you can allow AI Overviews and still block AI Mode. Default on.",
       "type": "boolean"
+    },
+    "licenseKey": {
+      "title": "rOS plan license key",
+      "description": "The key from FTI for a Pilot, School or District plan. Checked on each device; nothing is looked up online. Without it, rOS runs the free Community plan, with all protection.",
+      "type": "string"
+    },
+    "teacherCodeSecret": {
+      "title": "Teacher code secret",
+      "description": "Paid plans. A random text of 16 or more characters, made by the rOS Console. Teachers see a 6-digit code in the Console that pauses rOS on one Chromebook for a class period.",
+      "type": "string"
+    },
+    "teacherPauseMinutes": {
+      "title": "Minutes a teacher code pauses rOS",
+      "description": "10 to 120. Default 50.",
+      "type": "integer"
     },
     "remoteConfigUrl": {
       "title": "Sheet backend URL",
@@ -101,42 +116,42 @@
     },
     "autoBlock": {
       "title": "Auto-block unlisted sites",
-      "description": "Block every site that is not on the student's lists. Default on. Turn off for audit mode.",
+      "description": "Anything not on your lists is blocked. Off means audit only. Default on.",
       "type": "boolean"
     },
     "filterSearchResults": {
       "title": "Limit Google results to approved sites",
-      "description": "Hide search results for sites the student cannot open. Default on.",
+      "description": "Hides results for sites that aren’t approved. Default on.",
       "type": "boolean"
     },
     "blockCloaking": {
       "title": "Block about:blank and blob cloaking",
-      "description": "Default on.",
+      "description": "Stops about:blank and blob: pages that hide other sites. Default on.",
       "type": "boolean"
     },
     "blockProxies": {
       "title": "Block proxies and unblockers",
-      "description": "Known proxy sites plus pages running proxy code. Default on.",
+      "description": "Known proxy sites and pages running proxy code. Default on.",
       "type": "boolean"
     },
     "bootAnimation": {
       "title": "Startup sequence",
-      "description": "Play the rOS startup animation once per session. Default on.",
+      "description": "Plays when Chrome starts, when rOS opens a new window and after the screen is unlocked. Default on.",
       "type": "boolean"
     },
     "takeover": {
       "title": "Take over Chrome",
-      "description": "rOS opens whenever Chrome starts. Default on.",
+      "description": "rOS opens when Chrome starts, and new tabs open rOS instead of Chrome’s page. Default on.",
       "type": "boolean"
     },
     "lockBrowserPages": {
       "title": "Lock browser pages",
-      "description": "Closes chrome:// settings pages, view-source, file:// and data: pages; sends History, Downloads and Extensions to rOS. Default on.",
+      "description": "Closes chrome:// settings, view-source, file:// and data: pages. Default on.",
       "type": "boolean"
     },
     "blockDownloads": {
       "title": "Block risky downloads",
-      "description": "Cancels downloads that open as web pages (.html, .svg, .mhtml...). Default on.",
+      "description": "Cancels the file types listed below. Default on.",
       "type": "boolean"
     },
     "adminCode": {
@@ -156,7 +171,7 @@
     },
     "lockdown": {
       "title": "Lockdown environment",
-      "description": "Keeps students in one locked rOS window, folds new windows back in, reopens rOS if every window is closed and shows the rOS bar on every page. Needs takeover. Default on.",
+      "description": "One rOS window: new windows fold back in, and rOS reopens if it’s closed. Default on.",
       "type": "boolean"
     },
     "trustedExtensions": {
@@ -169,12 +184,12 @@
     },
     "kioskFullscreen": {
       "title": "Full-screen kiosk",
-      "description": "Keeps student windows full screen with no address bar or tab strip; the rOS bar replaces them. Default on.",
+      "description": "No address bar or tab strip. Students get around with the rOS bar instead. Default on.",
       "type": "boolean"
     },
     "defaultSites": {
       "title": "rOS default school sites",
-      "description": "About 60 common school sites are allowed. Default on.",
+      "description": "About 130 common school sites, school systems and government sources. Default on.",
       "type": "boolean"
     },
     "blockAllDownloads": {
@@ -199,27 +214,27 @@
     },
     "blockStreaming": {
       "title": "Block video streaming",
-      "description": "Default off: these sites open. On: they are blocked.",
+      "description": "Netflix, Hulu, Disney+, Max, Prime Video, Twitch, Vimeo and others. Off: they open. Default off.",
       "type": "boolean"
     },
     "safeSearch": {
       "title": "Force SafeSearch",
-      "description": "Google searches always use SafeSearch. Default on.",
+      "description": "Google searches always filter explicit results. Default on.",
       "type": "boolean"
     },
     "youtubeRestricted": {
       "title": "YouTube Restricted Mode",
-      "description": "Forces YouTube Strict Restricted Mode. Default on.",
+      "description": "Forces YouTube’s strict Restricted Mode. Default on.",
       "type": "boolean"
     },
     "allowRequests": {
       "title": "Students can request sites",
-      "description": "Shows \"Request access\" on the blocked page (needs the Sheet backend). Default on.",
+      "description": "Shows “Request access” on the blocked page. Default on.",
       "type": "boolean"
     },
     "studentShortcuts": {
       "title": "Students can add shortcuts",
-      "description": "Default on.",
+      "description": "Their own quick links to approved sites. Default on.",
       "type": "boolean"
     },
     "showHistory": {
@@ -229,12 +244,12 @@
     },
     "blockRightClick": {
       "title": "Block right-click menu on websites",
-      "description": "Default off.",
+      "description": "Turns off the right-click menu on web pages. Default off.",
       "type": "boolean"
     },
     "blockChromeShortcuts": {
       "title": "Block Chrome keyboard shortcuts",
-      "description": "Stops shortcuts for developer tools, view source, history, downloads, bookmarks, the Chrome menu and similar. Default on.",
+      "description": "Developer tools (F12, Ctrl+Shift+I), view source, save page, history, downloads, bookmarks, the address bar and the Chrome menu. Sites still get their own shortcuts, so Ctrl+H in Google Docs still opens find and replace. Default on.",
       "type": "boolean"
     },
     "blockedFileTypes": {
@@ -268,7 +283,7 @@
     },
     "blockShopping": {
       "title": "Block shopping",
-      "description": "Default off: these sites open. On: they are blocked.",
+      "description": "Amazon, eBay, Walmart, Target, Etsy, Temu, Shein and others. Off: they open. Default off.",
       "type": "boolean"
     },
     "blockVpn": {
@@ -278,152 +293,152 @@
     },
     "blockGoogleSites": {
       "title": "Block Google Sites",
-      "description": "sites.google.com pages (often used for unblocked games). Default off.",
+      "description": "sites.google.com pages, often used to host unblocked games. Default off.",
       "type": "boolean"
     },
     "blockTranslateProxy": {
       "title": "Block Google Translate as a proxy",
-      "description": "Stops whole websites being opened through translate.goog. Normal translating still works. Default on.",
+      "description": "Stops whole websites being opened through Translate. Normal translating still works. Default on.",
       "type": "boolean"
     },
     "blockOtherSearch": {
       "title": "Block other search engines",
-      "description": "Bing, DuckDuckGo, Yahoo Search, Brave Search, Yandex and others, so search stays on filtered Google. Default on.",
+      "description": "Bing, DuckDuckGo, Yahoo, Brave, Yandex and others, so searching stays on filtered Google. Default on.",
       "type": "boolean"
     },
     "strictOtherSearch": {
       "title": "Strict safe search on other engines",
-      "description": "If other engines are allowed: Bing strict, DuckDuckGo safe search on, Yahoo strict. Default on.",
+      "description": "If other engines are allowed: Bing strict, DuckDuckGo safe search, Yahoo strict. Default on.",
       "type": "boolean"
     },
     "blockYouTube": {
       "title": "Block YouTube",
-      "description": "Default off: these sites open. On: they are blocked.",
+      "description": "All of YouTube, YouTube Music and YouTube Kids, including videos embedded in other sites. Off: YouTube opens. Default off.",
       "type": "boolean"
     },
     "youtubeHideComments": {
       "title": "Hide YouTube comments",
-      "description": "Default on.",
+      "description": "No comment sections under videos. Default on.",
       "type": "boolean"
     },
     "youtubeHideShorts": {
       "title": "Hide YouTube Shorts",
-      "description": "Shorts shelves and tabs are hidden; Shorts links open as normal videos. Default on.",
+      "description": "Shorts shelves are hidden and Shorts links open as normal videos. Default on.",
       "type": "boolean"
     },
     "youtubeFocus": {
       "title": "YouTube focus mode",
-      "description": "Hides recommendations on the home page, next to videos and at the end. Default off.",
+      "description": "No recommendations on the home page, beside videos or at the end. Default off.",
       "type": "boolean"
     },
     "musicNoExplicit": {
       "title": "Hide explicit songs",
-      "description": "Spotify, YouTube Music, Apple Music and Amazon Music web players: explicit tracks are hidden and skipped if one starts playing. Default on.",
+      "description": "Spotify, YouTube Music, Apple Music and Amazon Music: explicit tracks are hidden and skipped. Default on.",
       "type": "boolean"
     },
     "musicHideLyrics": {
       "title": "Hide lyrics",
-      "description": "Lyrics panels in music players and lyrics sites (Genius, AZLyrics and others). Default off.",
+      "description": "Lyrics panels in music players, plus lyrics sites like Genius and AZLyrics. Default off.",
       "type": "boolean"
     },
     "blockHiddenEmbeds": {
       "title": "Block unapproved sites embedded in Google Sites and Apps Script pages",
-      "description": "Default on. YouTube embeds still work unless blockYouTube is on.",
+      "description": "Google Sites and Apps Script pages can’t show unapproved sites inside them. YouTube still works unless it’s blocked. Default on.",
       "type": "boolean"
     },
     "scanStudentPages": {
       "title": "Detect unblocked-games and proxy pages on Google Sites, Apps Script and published Docs",
-      "description": "Default on.",
+      "description": "Checks published Google Sites, Apps Script and Docs pages for unblocked-games and proxy hubs. Default on.",
       "type": "boolean"
     },
     "packCoding": {
       "title": "Site pack: Coding",
-      "description": "Default on.",
+      "description": "CodeHS, Codecademy, W3Schools, MDN, Python, MakeCode, micro:bit, Arduino and others. Default on.",
       "type": "boolean"
     },
     "packGameMaking": {
       "title": "Site pack: Game making (PICO-8, Godot and its downloads, GDevelop and others)",
-      "description": "Default on.",
+      "description": "PICO-8, Godot (with its downloads), GDevelop, Construct, GameMaker, Unity, free game art. Default on.",
       "type": "boolean"
     },
     "packCreative": {
       "title": "Site pack: Creative tools",
-      "description": "Default on.",
+      "description": "Adobe Express, WeVideo, Soundtrap, Photopea, Blender, Figma, Tinkercad, Lucid and others. Default on.",
       "type": "boolean"
     },
     "packLanguages": {
       "title": "Site pack: Languages",
-      "description": "Default on.",
+      "description": "Duolingo, Conjuguemos, SpanishDict, WordReference and others. Default on.",
       "type": "boolean"
     },
     "packResearch": {
       "title": "Site pack: Research and reading",
-      "description": "Default on.",
+      "description": "Project Gutenberg, LitCharts, EasyBib, Zotero, ProQuest, World Book and others. Default on.",
       "type": "boolean"
     },
     "packCollege": {
       "title": "Site pack: College and careers",
-      "description": "Default on.",
+      "description": "ACT, Common App, FAFSA, TestNav, Ivy Tech, Purdue, IU and others. Default on.",
       "type": "boolean"
     },
     "packRobotics": {
       "title": "Site pack: Robotics",
-      "description": "Default on.",
+      "description": "FIRST, WPILib, Chief Delphi, The Blue Alliance, VEX and others. Default on.",
       "type": "boolean"
     },
     "packNews": {
       "title": "Site pack: News",
-      "description": "Major national and international news, wire services, science news, and Indiana local news (nytimes.com, nyt.com, wsj.com, apnews.com, npr.org, bbc.com, foxnews.com, cnn.com and more). Default on.",
+      "description": "The New York Times, Wall Street Journal, Washington Post, AP, Reuters, NPR, BBC, Fox News, CNN, The Economist, science news, and Indiana and Fort Wayne local news. On by default. Default on.",
       "type": "boolean"
     },
     "csGroup": {
       "title": "CS Group for everyone this policy applies to",
-      "description": "Default off. Use it on a CS lab OU. Students in a group named CS, CS Group, Computer Science, AP CSA/CSP, Cyber or Cybersecurity get it automatically.",
+      "description": "Computer science and cybersecurity: CYBER.ORG, CodeHS, GitHub, Replit, CodePen, LeetCode, picoCTF, TryHackMe and about 170 more. Student projects on GitHub Pages, Replit and similar are checked for games and proxies. Also turns on for anyone in a group named CS, CS Group, Computer Science or Cybersecurity. Default off.",
       "type": "boolean"
     },
     "adaptiveProtection": {
       "title": "Adaptive protection",
-      "description": "Default on. Repeated attempts to get around rOS tighten protection for a while.",
+      "description": "Repeated attempts to get around rOS tighten protection for a while (more page checks, then downloads paused). Fades back to normal on its own. Default on.",
       "type": "boolean"
     },
     "blockLookalikes": {
       "title": "Block fake and mistyped copies of approved sites",
-      "description": "Default on.",
+      "description": "Stops addresses made to look like approved sites (g00gle.com, khanacadmey.org) and suggests the real one. Default on.",
       "type": "boolean"
     },
     "blockBypassSearches": {
       "title": "Stop Google and YouTube searches for ways around the filter",
-      "description": "Default on.",
+      "description": "Google and YouTube searches like “unblocked games” or “bypass GoGuardian”. Normal research isn’t affected. Default on.",
       "type": "boolean"
     },
     "packMathScience": {
       "title": "Site pack: Math and science",
-      "description": "Default on.",
+      "description": "Symbolab, Art of Problem Solving, Brilliant, PubChem, PDB, Zooniverse, oPhysics, Concord and others. Default on.",
       "type": "boolean"
     },
     "packSocialStudies": {
       "title": "Site pack: Social studies",
-      "description": "Default on.",
+      "description": "DocsTeach, Facing History, Stanford History Education, Seterra, Ballotpedia, FRED, NGPF and others. Default on.",
       "type": "boolean"
     },
     "packHealthPE": {
       "title": "Site pack: Health and PE",
-      "description": "Default on.",
+      "description": "KidsHealth, TeensHealth, MyPlate, MedlinePlus, American Heart Association, Red Cross and others. Default on.",
       "type": "boolean"
     },
     "blockMusic": {
       "title": "Block music streaming",
-      "description": "Default off: Spotify, Apple Music, YouTube Music, Pandora, SoundCloud and others open.",
+      "description": "Spotify, Apple Music, YouTube Music, Amazon Music, Pandora, SoundCloud and others. Off: they open. Default off.",
       "type": "boolean"
     },
     "closeGoogleLoopholes": {
       "title": "Close Google loopholes",
-      "description": "Default on. Google Lens, the AMP viewer, Google games and playable Doodles, Arts & Culture games, Play games and movies.",
+      "description": "Google Lens, Google’s AMP viewer (other sites shown from google.com), Google’s built-in games (Snake, Pac-Man, playable Doodles), Arts & Culture games and Play games and movies. Default on.",
       "type": "boolean"
     },
     "hideSearchRecommendations": {
       "title": "Hide Google recommendations",
-      "description": "Default on. People also ask, related and trending searches, short videos.",
+      "description": "People also ask, related and trending searches, short videos and forum carousels. Results and typed suggestions stay. Default on.",
       "type": "boolean"
     },
     "schoolLogoUrl": {
@@ -517,37 +532,37 @@
     },
     "quickSettings": {
       "title": "Quick settings",
-      "description": "Students can open rOS quick settings from the battery/Wi-Fi status in the header and on the rOS bar: network status, rOS battery saver, keep screen on, night light, mute tabs. Default on.",
+      "description": "Network status, rOS battery saver, keep screen on, night light and mute tabs, from the status button in the header and on the rOS bar. Default on.",
       "type": "boolean"
     },
     "allowScreenshots": {
       "title": "Screenshots from quick settings",
-      "description": "Students can save a screenshot of the page from rOS quick settings (saved to Downloads \u203a rOS Screenshots). Turn off for testing. Default on.",
+      "description": "Students can save a screenshot of the page from quick settings, into Downloads › rOS Screenshots. Turn off for tests. Default on.",
       "type": "boolean"
     },
     "autoUpdateRestart": {
       "title": "Install updates when idle",
-      "description": "When a new rOS version has downloaded, rOS restarts itself while the device is idle or locked so the update takes effect. Off: updates wait for the next Chrome restart. Default on.",
+      "description": "rOS restarts itself to finish an update while the device is idle or locked. Off: updates wait until Chrome restarts. Default on.",
       "type": "boolean"
     },
     "youtubeEmbedRedirect": {
       "title": "YouTube embed links open as YouTube",
-      "description": "youtube.com/embed, youtube-nocookie.com/embed and youtube.googleapis.com/v links opened as a page go to the normal YouTube watch page (blocked when YouTube is blocked). Default on.",
+      "description": "youtube.com/embed and youtube-nocookie.com links opened as a page go to the normal YouTube page, so Restricted Mode and these YouTube settings still apply. Default on.",
       "type": "boolean"
     },
     "youtubeInLearningApps": {
       "title": "YouTube videos in learning tools",
-      "description": "With YouTube blocked, embedded videos still play in Classroom, Khan Academy, Edpuzzle, Nearpod and similar tools. Embeds in Docs, Slides, Sites and other pages are blocked. Default on.",
+      "description": "With YouTube blocked, videos inside Classroom, Khan Academy, Edpuzzle, Nearpod and similar tools still play. Videos in Docs, Slides, Sites and other pages stay blocked. Default on.",
       "type": "boolean"
     },
     "blockYouTubeFrontends": {
       "title": "Block YouTube front ends",
-      "description": "Blocks Invidious, Piped and other sites that play YouTube outside YouTube. Default on.",
+      "description": "Invidious, Piped and other sites that play YouTube videos outside YouTube, to get around blocks and Restricted Mode. Default on.",
       "type": "boolean"
     },
     "rosResults": {
       "title": "rOS results page",
-      "description": "Shows Google's web results in rOS's own layout (Google still does the searching). Falls back to Google's page if it can't be read. Default on.",
+      "description": "Google web results shown in rOS’s own layout, with the scope tabs, pages and protections in view. Students can switch back to Google’s layout for a tab. Default on.",
       "type": "boolean"
     }
   }

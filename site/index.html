@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rOS · Referendum OS for school Chromebooks</title>
+<meta name="description" content="rOS turns managed Chromebooks into a locked-down school browser: approved sites only, no Google AI answers, proxies and loopholes closed. Free, with nothing leaving the device.">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<style>
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .top { display: flex; align-items: center; gap: 12px; height: 68px; }
+  .top b { font-size: 15px; } .top small { color: var(--muted); font-size: 12px; display: block; margin-top: -2px; }
+  .top nav { margin-left: auto; display: flex; align-items: center; gap: 18px; font-size: 13.5px; }
+  .top nav a { color: var(--ink-2); }
+  .hero { position: relative; padding: 72px 0 64px; }
+  .hero::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); z-index: -1; background:
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 44px 44px, linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 44px 44px;
+    mask-image: radial-gradient(ellipse 60% 70% at 50% 30%, #000 20%, transparent 75%); }
+  .kicker { color: var(--baby); font: 600 12.5px var(--mono); letter-spacing: .04em; }
+  .hero h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.08; margin: 14px 0 18px; max-width: 760px; }
+  .hero p { color: var(--ink-2); font-size: 17px; max-width: 640px; }
+  .hero .row-actions { margin-top: 28px; }
+  section.s { padding: 48px 0; border-top: 1px solid var(--line); }
+  section.s > h2 { font-size: 24px; margin-bottom: 6px; }
+  section.s > p.lead { color: var(--muted); margin-bottom: 24px; max-width: 680px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .feat h3 { font-size: 15px; margin-bottom: 6px; } .feat p { color: var(--muted); font-size: 13.5px; }
+  .feat .ic { width: 34px; height: 34px; border-radius: 9px; background: var(--baby-soft); color: var(--baby); display: grid; place-items: center; margin-bottom: 12px; }
+  .feat .ic svg { width: 18px; height: 18px; }
+  .steps { counter-reset: st; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .steps .card { counter-increment: st; }
+  .steps .card::before { content: counter(st); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--baby); color: var(--on-ink); font: 700 13px var(--mono); margin-bottom: 12px; }
+  .steps h3 { font-size: 14.5px; margin-bottom: 4px; } .steps p { color: var(--muted); font-size: 13px; }
+  .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .plan h3 { font-size: 16px; } .plan .price { font-size: 28px; font-weight: 700; margin: 10px 0 2px; } .plan .per { color: var(--muted); font-size: 12.5px; }
+  .plan ul { margin: 16px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 13.5px; } .plan li { margin: 4px 0; }
+  .plan.pick { border-color: rgba(159, 212, 255, .45); }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .cmp th, .cmp td { text-align: left; padding: 10px 12px; border-top: 1px solid var(--line); }
+  .cmp th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+  .cmp td:first-child { color: var(--ink-2); }
+  .yes { color: var(--good); font-weight: 600; } .no { color: var(--muted); }
+  footer { padding: 40px 0 60px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
+  @media (max-width: 860px) { .grid3, .plans, .grid2 { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr 1fr; } .top nav a.hide { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img class="logo" src="logo.svg" alt="">
+    <div><b>rOS</b><small>Referendum OS</small></div>
+    <nav>
+      <a class="hide" href="#why">Why rOS</a>
+      <a class="hide" href="#setup">Setup</a>
+      <a class="hide" href="#plans">Plans</a>
+      <a href="https://github.com/TheFarawayDev/referendum-os">GitHub</a>
+      <a class="btn sm primary" href="console/">Open the Console</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="kicker">FOR SCHOOL CHROMEBOOKS · CHROME ON WINDOWS</div>
+    <h1>A locked-down school browser that IT sets up in an afternoon.</h1>
+    <p>rOS takes over Chrome on managed devices. Students reach approved sites only, Google Search has no AI answers, and proxies, hidden pages and Google loopholes are closed. It works next to the web filter you already run, and no student data leaves the device.</p>
+    <div class="row-actions">
+      <a class="btn lg primary" href="console/">Set up rOS</a>
+      <a class="btn lg" href="https://github.com/TheFarawayDev/referendum-os/blob/main/docs/FOR-IT.md">Read the IT guide</a>
+    </div>
+  </section>
+
+  <section class="s" id="why">
+    <h2>Why IT departments pick rOS</h2>
+    <p class="lead">It fills the gaps network and DNS filters leave on the device, without a proxy, a certificate or a new vendor holding student data.</p>
+    <div class="grid3">
+      <div class="card feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5 19 6v5.5c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6z"/></svg></div><h3>Student data stays on the device</h3><p>Filtering runs inside Chrome. History and logs are encrypted on the Chromebook and never sent to a vendor, so privacy reviews are short.</p></div>
+      <div class="card feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h16M12 4v16"/></svg></div><h3>Closes what filters miss</h3><p>Google AI Overviews and AI Mode, proxies on Google Sites, about:blank cloaking, YouTube embed tricks, "unblocked games" searches and Chrome's own escape routes.</p></div>
+      <div class="card feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9h16"/></svg></div><h3>Managed the way you manage Chrome</h3><p>Every setting is a Google Admin policy key. Try settings on one device, export them, and roll out by OU.</p></div>
+      <div class="card feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></div><h3>Signed, automatic updates</h3><p>Releases are signed and install when a Chromebook is idle, so classes aren't interrupted.</p></div>
+      <div class="card feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/></svg></div><h3>A browser students can use</h3><p>A clean home screen, tabs, bookmarks, history, reading view, read aloud and quick settings, all inside rOS.</p></div>
+      <div class="card feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="8.5"/></svg></div><h3>Open code</h3><p>Every line is public on GitHub, so your team can check exactly what it does before it touches a device.</p></div>
+    </div>
+  </section>
+
+  <section class="s">
+    <h2>Where rOS fits</h2>
+    <p class="lead">rOS adds device-level lockdown. Keep a network filter for CIPA, and use rOS with it.</p>
+    <div class="card" style="padding:6px 8px">
+      <table class="cmp">
+        <tr><th></th><th>rOS</th><th>Typical filter extension</th><th>Network or DNS filter</th></tr>
+        <tr><td>Google AI Overviews and AI Mode off</td><td class="yes">Yes, two switches</td><td class="no">Varies</td><td class="no">Only by blocking Google</td></tr>
+        <tr><td>Proxies hidden in Google Sites and Apps Script</td><td class="yes">Found by page content</td><td class="no">Often by list</td><td class="no">No (same Google address)</td></tr>
+        <tr><td>Chrome locked into one kiosk window</td><td class="yes">Yes</td><td class="no">No</td><td class="no">No</td></tr>
+        <tr><td>Student browsing data with a vendor</td><td class="yes">None</td><td class="no">Usually</td><td class="no">Usually</td></tr>
+        <tr><td>Central reporting dashboard</td><td class="no">No, logs stay on each device</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="s" id="setup">
+    <h2>Set up in four steps</h2>
+    <p class="lead">The Console walks you through each one and writes the policy for you.</p>
+    <div class="steps">
+      <div class="card"><h3>Add rOS in Google Admin</h3><p>Force-install it by ID from the custom update URL. The Console has both, ready to copy.</p></div>
+      <div class="card"><h3>Pick your settings</h3><p>Plain-language switches, your approved and blocked sites, your logo and your admin code.</p></div>
+      <div class="card"><h3>Link a Google Sheet</h3><p>Optional. Groups, per-student sites and site requests, managed from the Console.</p></div>
+      <div class="card"><h3>Paste the policy</h3><p>Copy the JSON the Console builds into Policy for extensions. Done.</p></div>
+    </div>
+    <div class="row-actions" style="margin-top:20px"><a class="btn primary" href="console/">Open the Console</a></div>
+  </section>
+
+  <section class="s" id="plans">
+    <h2>Plans</h2>
+    <p class="lead">All protection is free for every school. Paid plans add teacher codes, support and the paperwork districts need. Prices are per enrolled student per year, for the 2027–28 school year.</p>
+    <div class="plans">
+      <div class="card plan"><h3>Community</h3><div class="price">Free</div><div class="per">Every school, forever</div>
+        <ul><li>Every rOS protection and student feature</li><li>The Console and Google Sheet linking</li><li>Signed automatic updates</li><li>Help on GitHub</li></ul></div>
+      <div class="card plan pick"><h3>School</h3><div class="price">$2.50</div><div class="per">per student per year · $500 minimum</div>
+        <ul><li>Everything in Community</li><li>Teacher codes: pause rOS for one class period</li><li>Email support within 2 school days</li><li>Setup call, data privacy agreement, W-9 and invoices</li></ul></div>
+      <div class="card plan"><h3>District</h3><div class="price">$2.00</div><div class="per">per student per year · 2,500+ students</div>
+        <ul><li>Everything in School</li><li>Support within 1 school day, with a named contact</li><li>Help with rollout by building</li><li>3-year price lock, 10% off when paid up front</li></ul></div>
+    </div>
+    <p class="hint" style="margin-top:14px">A plan is a license key in your Google Admin policy, checked on each device. If a plan lapses, devices keep every protection; only plan features turn off. Free 60-day pilots for up to 300 students. <a href="https://github.com/TheFarawayDev/referendum-os/issues/new?title=Plan%20or%20pilot%20request&body=School%20or%20district%3A%0AStudents%3A%0APlan%3A%20Pilot%20%2F%20School%20%2F%20District%0A">Ask for a pilot or a quote</a>.</p>
+  </section>
+
+  <footer>rOS by TheFarawayDev · <a href="https://github.com/TheFarawayDev/referendum-os">Source on GitHub</a> · <a href="https://github.com/TheFarawayDev/referendum-os/blob/main/docs/FOR-IT.md">IT guide</a> · <a href="https://github.com/TheFarawayDev/referendum-os/blob/main/CHANGELOG.md">What's new</a></footer>
+</div>
+</body>
+</html>

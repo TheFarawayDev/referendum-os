@@ -1,5 +1,37 @@
 # rOS changelog
 
+## New in 2.11.0
+
+- **rOS Console and website.** A site for schools at [thefarawaydev.github.io/referendum-os](https://thefarawaydev.github.io/referendum-os/), with the rOS Console at `/console/`. It runs in the admin's browser and only talks to the school's own Google Sheet.
+  - **Get started:** four steps, with the extension ID and update URL ready to copy.
+  - **Settings:** every switch in rOS's own words, grouped, searchable, with a filter for changed ones.
+  - **Sites and branding:**
+    - school name, admin code with a strength check, and block or record-only mode
+    - always-allowed and always-blocked sites
+    - tiles pinned on Home
+  - **Policy for Google Admin:** the finished JSON, copy or download. It includes only what differs from the defaults, so later defaults still reach you. It can also import a device's export.
+  - **Google Sheet:** link once from the Sheet's new **rOS** menu. Then edit groups, assignments, per-student sites, blocked sites, pins and the roster, and approve or deny site requests for one student or for everyone.
+- **Plans.** A School, District or Pilot plan is a signed license key in policy (`licenseKey`). Each Chromebook checks it, with nothing looked up online. The IT and deployment card shows the plan. A lapsed plan never lowers protection.
+- **Teacher codes (paid plans).** A 6-digit code from the Console pauses rOS on one Chromebook for a class period (`teacherPauseMinutes`, 50 by default).
+  - Codes change every 30 minutes.
+  - Five wrong tries lock teacher codes for 10 minutes.
+  - Each pause is logged.
+  - Teachers get a link that shows only the current code.
+- **Sheet backend v2.**
+  - **New rOS menu** in the Sheet: open the Console, set up the tabs, or make a new console key.
+  - **Console key:** a secure API, so the Console can edit the tabs.
+  - **Read key:** student names and photos now go only to devices with the school's read key.
+  - **Updating an older Sheet:** paste the new script, deploy a new version, then copy the new policy from the Console, so devices get the read key.
+- **More browser features on the rOS bar.**
+  - **Reading view:** the page's article in large, calm type, with bigger and smaller text.
+  - **Read aloud:** reads the selection, the reading view or the article, a sentence at a time. A pill on the bar can pause or stop it, and reading view highlights each paragraph as it's read.
+  - **Recently closed tabs:** the last five in the tab list. **Reopen closed tab** is in the ⋯ menu.
+  - **Search your tabs:** a search box once you have six or more.
+  - **History, Downloads and Help:** these rOS pages are now in the ⋯ menu.
+- **Simpler ⋯ menu.** The things you do most to a page (Bookmark, Copy link, Copy title, Shortcut, Print) are big tiles at the top. Below them come reading tools, then tabs, then rOS pages.
+- **Getting started on Home.** New students see four short tips until they press Got it.
+- **Clearer settings everywhere.** Google Admin's policy descriptions now use the same plain words as rOS's Controls page.
+
 ## New in 2.10.1
 
 - **Corrected what rOS says about Google's AI setting for schools.** 2.10.0 said Google had no way for schools to turn off AI Overviews. That was out of date. On December 16, 2026, as part of its FTC settlement, Google said K-12 admins will be able to choose a version of Search without AI Overviews, AI Mode or Lens, in the coming months, from the Admin console.

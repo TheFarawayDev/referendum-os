@@ -1,6 +1,7 @@
 // rOS background service worker. By TheFarawayDev.
 import './secure.js';
 import './theme.js';
+import { checkLicense, checkTeacherCode } from './license.js';
 import { parseListAccounts, parseAccountLabel, RULE_IDS, ATTEMPT_POINTS, UNENROLL_RE, VPN_DOMAINS, PROXY_DOMAINS, adaptiveScore, adaptiveLevel, adaptiveHoursLeft, findLookalike, explainUrl, resolve, buildRules, isAllowed, tabRedirect, isRiskyDownload, isHandsOff, SWITCHES, ADMIN, schoolSwitches, weakAdminCode, deploymentChecks, exportPolicy } from './policy.js';
 
 const ALARM_REFRESH = 'ros-refresh';
@@ -171,6 +172,10 @@ async function runRefresh(online) {
     const runtime = await getRuntime();
     if (runtime.profile.email && email && runtime.profile.email.toLowerCase() !== email.toLowerCase()) runtime.profile = {};
     const state = resolve(cfg, email, remote, runtime);
+    // The school's plan (a signed key in policy, checked on the device) and what it turns on.
+    state.license = await checkLicense(cfg.licenseKey, { email });
+    state.teacherCodes = !!(state.license.features.teacherCodes && typeof cfg.teacherCodeSecret === 'string' && cfg.teacherCodeSecret.length >= 16);
+    state.teacherPauseMinutes = Math.max(10, Math.min(120, parseInt(cfg.teacherPauseMinutes, 10) || 50));
     const rules = buildRules(state, chrome.runtime.getURL('blocked.html'));
     const existing = await chrome.declarativeNetRequest.getDynamicRules();
     try {
@@ -205,7 +210,7 @@ async function runRefresh(online) {
 let memState = null;
 // rOS pages check this. If Chrome kept an older background worker running after an
 // update, the page asks Chrome to reload rOS so both run the same version.
-const VERSION = '2.10.1'; // keep in step with manifest.json and ROS_VERSION in home.js
+const VERSION = '2.11.0'; // keep in step with manifest.json and ROS_VERSION in home.js
 
 // Content scripts can't use the encrypted store, so they get a copy of just the rules
 // in session storage: kept in memory only (never written to disk) and cleared when
@@ -1083,6 +1088,28 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         releaseFullscreen();
         return { state: st };
       }
+      case 'teacherPause': {
+        // A teacher's class code (from the rOS Console) pauses rOS on this Chromebook for a class period.
+        const state = await currentState();
+        if (!state.teacherCodes) return { ok: false, error: 'off' };
+        const { teacherFails = [] } = await rosSecure.get('teacherFails');
+        const recent = teacherFails.filter((t) => t > Date.now() - 10 * 60000);
+        if (recent.length >= 5) return { ok: false, error: 'locked', until: recent[0] + 10 * 60000 };
+        const cfg = await getManaged();
+        if (!(await checkTeacherCode(cfg.teacherCodeSecret, String(msg.code || '')))) {
+          recent.push(Date.now());
+          await rosSecure.set({ teacherFails: recent });
+          await logAdmin('teacher-fail', 'Wrong teacher code');
+          return { ok: false, error: 'wrong', left: 5 - recent.length };
+        }
+        await rosSecure.set({ teacherFails: [] });
+        const minutes = state.teacherPauseMinutes || 50;
+        await chrome.storage.session.set({ pausedUntil: Date.now() + minutes * 60000 });
+        await logAdmin('pause', `Teacher code, ${minutes} minutes`);
+        const st = await refresh();
+        releaseFullscreen();
+        return { ok: true, minutes, state: st };
+      }
       case 'resume': {
         const { pausedUntil: wasPaused = 0 } = await chrome.storage.session.get('pausedUntil');
         await chrome.storage.session.set({ pausedUntil: 0 });
@@ -1197,9 +1224,24 @@ async function dockMessage(msg, sender) {
         tabs: tabs.map((t) => ({ id: t.id, title: t.title || '', url: t.url || '', active: t.id === tab.id, audible: !!t.audible, muted: !!(t.mutedInfo && t.mutedInfo.muted) }))
       };
     }
-    case 'dockHome':
-      await chrome.tabs.update(tab.id, { url: HOME + (msg.hash === 'bluetooth' ? '#bluetooth' : '#home') });
+    case 'dockHome': {
+      const page = ['bluetooth', 'history', 'downloads', 'bookmarks', 'shortcuts', 'tabs'].includes(msg.hash) ? msg.hash : 'home';
+      await chrome.tabs.update(tab.id, { url: HOME + '#' + page });
       return { ok: true };
+    }
+    case 'dockClosed':
+      return { closed: (await closedTabs()).slice(0, 8) };
+    case 'dockReopen': {
+      // Reopen a recently closed tab: the newest, or the one picked from the list.
+      const list = await closedTabs();
+      const i = Number.isInteger(msg.index) ? msg.index : 0;
+      const item = list[i];
+      if (!item) return { ok: false };
+      list.splice(i, 1);
+      await chrome.storage.session.set({ closedTabs: list });
+      await chrome.tabs.create({ url: item.url, windowId: tab.windowId, active: true });
+      return { ok: true };
+    }
     case 'dockNewTab':
       await openNewTab(tab.windowId);
       return { ok: true };
@@ -1790,7 +1832,8 @@ async function itStatus() {
   const managedKeys = Object.keys(cfg);
   const checks = deploymentChecks({
     version: VERSION, installType: type, managedKeys, adminCodeSource: code.source, remoteError, hasBackend: state.hasBackend,
-    ruleCount: rules.length, update: upd, incognitoAllowed, overrides: adminOverrides, paused: state.paused
+    ruleCount: rules.length, update: upd, incognitoAllowed, overrides: adminOverrides, paused: state.paused,
+    license: state.license, teacherCodes: state.teacherCodes
   });
   const chrome_ = (navigator.userAgent.match(/Chrome\/([\d.]+)/) || [])[1] || '?';
   const when = (t) => t ? new Date(t).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : 'never';
@@ -1804,6 +1847,7 @@ async function itStatus() {
     `Mode: ${state.mode}${state.paused ? ', PAUSED' : ''} · adaptive level ${state.adaptive ? state.adaptive.level : 0}`,
     `Rules installed: ${rules.length} · lists updated ${when(updatedAt)}${remoteError ? ' · error: ' + remoteError : ''}`,
     `Sheet backend: ${state.hasBackend ? 'yes' : 'no'}`,
+    `Plan: ${state.license ? `${state.license.name} (${state.license.status})${state.license.org ? ' · ' + state.license.org : ''}${state.license.ends ? ' · until ' + state.license.ends : ''}` : 'Community'}${state.teacherCodes ? ' · teacher codes on' : ''}`,
     `Updates: latest ${upd.latest || '?'}, checked ${when(upd.checkedAt)}${upd.pending ? ', pending ' + upd.pending : ''}${upd.error ? ', error: ' + upd.error : ''}`,
     `Switches changed on this device: ${Object.entries(adminOverrides).map(([k, v]) => `${k}=${v ? 'on' : 'off'}`).join(', ') || 'none'}`,
     `Incognito access: ${incognitoAllowed ? 'yes' : 'no'}`,
@@ -1813,7 +1857,7 @@ async function itStatus() {
     '',
     'No student names, emails or browsing history are included in this report.'
   ].join('\n');
-  return { checks, report, version: VERSION, extensionId: chrome.runtime.id, installType: type };
+  return { checks, report, version: VERSION, extensionId: chrome.runtime.id, installType: type, license: state.license, teacherCodes: state.teacherCodes };
 }
 async function installType() { try { return (await chrome.management.getSelf()).installType; } catch { return 'unknown'; } }
 async function checkForUpdates() {
@@ -1877,3 +1921,26 @@ chrome.alarms.onAlarm.addListener((a) => {
 chrome.storage.onChanged.addListener((_changes, area) => {
   if (area === 'managed') refresh();
 });
+
+
+/* ---------- Recently closed tabs ----------
+ * Chrome's own list needs the "sessions" permission, which would ask every installed copy for
+ * new access. rOS keeps its own short list instead: the last 15 web pages closed this session.
+ */
+const tabMeta = new Map();
+const remember = (t) => { if (t && t.id != null && /^https?:/.test(t.url || '')) tabMeta.set(t.id, { url: t.url, title: t.title || '' }); };
+chrome.tabs.query({}).then((ts) => ts.forEach(remember)).catch(() => {});
+chrome.tabs.onCreated.addListener(remember);
+chrome.tabs.onUpdated.addListener((id, change, t) => { if (change.url || change.title || change.status === 'complete') remember(t); });
+chrome.tabs.onRemoved.addListener(async (id) => {
+  const m = tabMeta.get(id);
+  tabMeta.delete(id);
+  if (!m) return;
+  const list = (await closedTabs()).filter((x) => x.url !== m.url);
+  list.unshift({ url: m.url.slice(0, 2000), title: m.title.slice(0, 200), at: Date.now() });
+  await chrome.storage.session.set({ closedTabs: list.slice(0, 15) });
+});
+async function closedTabs() {
+  const { closedTabs: list = [] } = await chrome.storage.session.get('closedTabs');
+  return Array.isArray(list) ? list : [];
+}

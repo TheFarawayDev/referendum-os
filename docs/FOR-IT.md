@@ -4,7 +4,7 @@ Referendum OS (rOS) is a Chrome extension that turns a managed Chromebook (or Ch
 
 ## Why IT teams pick rOS
 
-**It costs nothing per student.** rOS is free. There's no license count to track, no renewal, and no quote to get approved before you can try it.
+**Every protection is free.** The Community plan has all of rOS's filtering and lockdown, with no license count, renewal or quote to approve before you try it. Paid [School and District plans](https://thefarawaydev.github.io/referendum-os/#plans) add teacher codes, support and the paperwork districts need. If a plan lapses, devices keep every protection.
 
 **Student data stays on the device.** rOS does all its filtering inside Chrome. Browsing history, block logs and admin activity are encrypted on the Chromebook and never sent to a vendor. Besides the pages students open, rOS only contacts:
 - GitHub, for its own updates
@@ -63,6 +63,10 @@ Policies written for rOS 2.9 or earlier that set `hideAiOverviews: false` also a
 
 ## Roll it out in an afternoon
 
+The quickest way is the **[rOS Console](https://thefarawaydev.github.io/referendum-os/console/)**. It walks you through these steps, writes the Google Admin policy for you, and manages your Google Sheet's lists and site requests. It runs in your browser and only talks to your own Sheet.
+
+To set up from one Chromebook instead:
+
 1. **Try it on one device.** In Google Admin, go to **Devices › Chrome › Apps & extensions › Users & browsers** and pick a test OU. Add rOS by ID, `gcngeicfjglpecednokkmlbijnekbhdi`, **From a custom URL** with this update URL:
    `https://github.com/TheFarawayDev/referendum-os/releases/latest/download/updates.xml`
    Set it to **Force install + pin**.
@@ -92,6 +96,37 @@ Policies written for rOS 2.9 or earlier that set `hideAiOverviews: false` also a
 6. **Test with your own apps.** Try LockDown Browser, your LMS, your testing platforms and any classroom extensions. Use the **Why this page opens** item in the rOS bar's ⋯ menu to see which rule allowed or blocked a page.
 7. **Move it to student OUs**, one building or grade at a time.
 
+## The rOS Console
+
+[thefarawaydev.github.io/referendum-os/console](https://thefarawaydev.github.io/referendum-os/console/)
+
+- **Settings:** every switch in plain language, grouped the way rOS's own Controls page groups them.
+- **Sites and branding:** school name, admin code, record-only or block mode, always-allowed and always-blocked sites, and tiles pinned on rOS Home.
+- **Policy for Google Admin:** the finished JSON, with a check for a missing or easy admin code. It only includes what differs from rOS's defaults, so later defaults still reach you. You can import a device's export to start from it.
+- **Google Sheet:** after a one-time link, edit groups, per-student sites, blocked sites, pins and the roster, and approve or deny site requests for one student or everyone.
+- **Plan and teacher codes:** check a license key and turn on teacher codes.
+
+Settings are kept in the admin's browser. The admin code is never saved there.
+
+### Linking a Google Sheet
+
+1. Make a Google Sheet. Open **Extensions › Apps Script**, paste the rOS script (the Console has a copy button) and save.
+2. **Deploy › New deployment › Web app**, with **Execute as: Me** and **Who has access: Anyone**.
+3. Reload the Sheet and choose **rOS › Open rOS Console**. The Console opens already linked, and adds the Sheet's address to your policy as `remoteConfigUrl`.
+
+The Sheet uses two keys, both made for you:
+- **Read key:** part of the address devices use. Without it, the Sheet doesn't send student names and photos.
+- **Console key:** only the Sheet's editors can see it. Editing needs it. **rOS › Make a new console key** replaces it.
+
+## Plans and teacher codes
+
+- **Plan key:** a plan is a license key you paste into the policy as `licenseKey`. Each Chromebook checks its signature and your Google domain. Nothing is looked up online and no devices are counted.
+- **Teacher codes (paid plans):** a teacher pauses rOS on one Chromebook for a class period, 50 minutes by default.
+  - **Turning it on:** in the Console, choose **Turn on teacher codes**, then paste the new policy.
+  - **Getting the code:** teachers see it in the Console, or on a teacher link that shows only the code. The code changes every 30 minutes.
+  - **Using it:** on the student's Chromebook, open rOS › **Admin**, type the code under **Teacher?**, and rOS pauses.
+  - **Limits:** five wrong codes lock teacher codes for 10 minutes. Every pause is in the device's admin activity log.
+
 ## Support
 
 - **Help-desk tickets:** In Admin, **Copy device report** copies the device's details:
@@ -102,7 +137,7 @@ Policies written for rOS 2.9 or earlier that set `hideAiOverviews: false` also a
   It never includes student names, emails or browsing history, so it's safe to paste into a ticket.
 - **"Why is this site blocked?":** Students can request a site from the block page. Requests go to your Google Sheet or a Google Form.
 - **One device acting differently:** The device report lists switches changed on that device only. **Restore all** in Admin puts it back to school policy.
-- **Pausing for a lesson or test:** Admin can pause rOS on a device for 15 minutes, an hour or until Chrome restarts. The school's network filter keeps working during a pause.
+- **Pausing for a lesson or test:** Admin can pause rOS on a device for 15 minutes, an hour or until Chrome restarts. On paid plans, teachers can pause it for a class period with a teacher code. The school's network filter keeps working during a pause.
 
 ## What rOS doesn't do
 
@@ -110,7 +145,7 @@ Knowing this up front saves surprises.
 
 - **It isn't a network filter.** CIPA asks for a technology protection measure on school internet. Keep the network or DNS filter you have. rOS adds device-level control on top of it.
 - **There's no central reporting dashboard.** Block logs stay on each device, by design. If you need district-wide reports, a teacher screen view or alerts about student wellbeing, keep a product that offers those. rOS works next to it.
-- **There's no paid support.** rOS is maintained by its author on GitHub. Test each release in a test OU first; releases are published in the open, with notes, before devices pick them up.
+- **Support is small.** Community schools get help on GitHub; School and District plans add email support. rOS is maintained by its author, so test each release in a test OU first. Releases are published in the open, with notes, before devices pick them up.
 - **Wi-Fi and Bluetooth can't be switched on or off by an extension.** rOS shows their status and points students to ChromeOS's quick settings (Alt+Shift+S).
 
 ## Settings reference

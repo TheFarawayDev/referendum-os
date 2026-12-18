@@ -366,7 +366,7 @@
 
   // Must match VERSION in background.js. If they differ, Chrome is still running an older
   // rOS background after an update, and rOS reloads itself once to finish the update.
-  const ROS_VERSION = '2.10.1';
+  const ROS_VERSION = '2.11.0';
   // If they differ, Chrome is still running the old background worker after the files
   // were replaced. rOS doesn't reload itself, because a reload at the wrong moment can
   // leave the extension off. It shows a banner instead, and an admin can finish the update.
@@ -2108,7 +2108,19 @@
     $('adminOpen').hidden = !a.unlocked;
     if (!a.unlocked && a.lockedUntil) $('adminMsg').textContent = `Too many tries. Try again at ${timeOf(a.lockedUntil)}.`;
     if (a.unlocked) renderConsole();
+    $('teacherForm').hidden = !!a.unlocked || !state.teacherCodes;
+    $('tfMin').textContent = state.teacherPauseMinutes || 50;
   }
+  $('teacherCode').addEventListener('input', () => { $('teacherCode').value = $('teacherCode').value.replace(/\D/g, '').slice(0, 6); });
+  $('teacherForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const r = await chrome.runtime.sendMessage({ type: 'teacherPause', code: $('teacherCode').value }).catch(() => null);
+    $('teacherCode').value = '';
+    if (r && r.ok) { toast(`rOS paused for ${r.minutes} minutes`); $('teacherMsg').textContent = ''; await load(); go('home'); return; }
+    $('teacherMsg').textContent = !r || r.error === 'off' ? 'Teacher codes aren’t turned on for this school.'
+      : r.error === 'locked' ? `Too many tries. Try again at ${timeOf(r.until)}.`
+      : `That code didn’t work. Codes change every 30 minutes.${r.left ? ` ${r.left} tr${r.left === 1 ? 'y' : 'ies'} left.` : ''}`;
+  });
 
   /* ---------- Admin console ---------- */
   const LOG_TEXT = {
@@ -2512,6 +2524,14 @@
   }
   $('adminRestore').addEventListener('click', restore);
 
+  /* Getting started: shown until the student presses Got it. */
+  chrome.storage.local.get('tipsDone').then(({ tipsDone }) => { $('tipsCard').hidden = !!tipsDone; }).catch(() => {});
+  $('tipsDone').addEventListener('click', () => {
+    $('tipsCard').classList.add('leaving');
+    chrome.storage.local.set({ tipsDone: Date.now() });
+    setTimeout(() => { $('tipsCard').hidden = true; }, 200);
+  });
+
   /* IT and deployment: checks, a device report for help-desk tickets, and policy export. */
   let itReport = '';
   async function renderIt() {
@@ -2835,7 +2855,7 @@
       if (e.key === 'Enter') return modalPad.press('go');
       if (e.key === 'Escape') return closeUnlock();
     }
-    if (currentView === 'admin' && !(data && data.admin && data.admin.unlocked)) {
+    if (currentView === 'admin' && !typing && !(data && data.admin && data.admin.unlocked)) {
       if (/^\d$/.test(e.key)) return pressKey(e.key);
       if (e.key === 'Backspace') return pressKey('back');
       if (e.key === 'Enter') return pressKey('go');

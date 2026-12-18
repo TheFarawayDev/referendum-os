@@ -375,7 +375,7 @@ console.log('v1.7 tests passed');
   assert.equal(checks[0].level, 'bad');
   assert.ok(checks.some((c) => c.title === 'Default admin code') && checks.some((c) => c.title === 'Not force-installed'));
   const good = P.deploymentChecks({ version: '2.10.0', installType: 'admin', managedKeys: ['mode'], adminCodeSource: 'policy', ruleCount: 30, update: { latest: '2.10.0' }, incognitoAllowed: true, hasBackend: true });
-  assert.ok(good.every((c) => c.level === 'ok' || /^Google Search without AI/.test(c.title)), JSON.stringify(good));
+  assert.ok(good.every((c) => c.level === 'ok' || /^(Google Search without AI|Community plan)/.test(c.title)), JSON.stringify(good));
   assert.ok(good.some((c) => /^Google Search without AI/.test(c.title)), 'reminds admins about Google\'s school Search setting');
   assert.equal(P.deploymentChecks({ version: '2.10.0', installType: 'admin', update: { latest: '2.11.0' } }).find((c) => /waiting/.test(c.title)).level, 'warn');
   assert.equal(P.deploymentChecks({ remoteError: 'Chrome skipped 1 site rule (90): x' })[0].level, 'bad');
@@ -399,4 +399,38 @@ console.log('v1.7 tests passed');
   for (const k of Object.keys(P.SWITCHES)) assert.equal(again.switches[k], st.switches[k], k);
   assert.deepEqual(again.fileTypes, st.fileTypes);
   console.log('v2.10 tests passed');
+}
+
+// v2.11: plans, teacher codes
+{
+  const L = await import('./extension/license.js');
+  const P = await import('./extension/policy.js');
+  assert.equal((await L.checkLicense('')).status, 'none');
+  assert.equal((await L.checkLicense('nope')).status, 'invalid');
+  // A key signed with some other key is refused.
+  const { webcrypto } = await import('node:crypto');
+  const other = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const b64 = (b) => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const body = b64(JSON.stringify({ v: 1, org: 'Fake', domains: ['x.org'], plan: 'district', students: 9, ends: '2099-01-01' }));
+  const sig = await webcrypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, other.privateKey, new TextEncoder().encode(body));
+  const forged = await L.checkLicense(`rOS1.${body}.${b64(sig)}`, { email: 'a@x.org' });
+  assert.equal(forged.status, 'invalid');
+  assert.equal(forged.features.teacherCodes, false);
+  // Teacher codes: 6 digits, this window and the last one only.
+  const secret = 'k3J9xQ2mP8vL4sT7wZ1n';
+  const t = Date.parse('2027-01-12T14:10:00Z');
+  const code = await L.teacherCode(secret, t);
+  assert.match(code, /^\d{6}$/);
+  assert.ok(await L.checkTeacherCode(secret, code, t + 20 * 60000));
+  assert.ok(!(await L.checkTeacherCode(secret, code, t + 61 * 60000)), 'an old code stops working');
+  assert.ok(!(await L.checkTeacherCode('short', code, t)), 'a short secret is never accepted');
+  assert.ok(!(await L.checkTeacherCode(secret, '12345', t)));
+  // The IT card shows the plan.
+  assert.ok(P.deploymentChecks({ license: { status: 'active', name: 'School', ends: '2027-06-30', students: 400, features: { teacherCodes: true } } }).some((c) => c.title === 'School plan' && c.level === 'ok'));
+  assert.equal(P.deploymentChecks({ license: { status: 'expired', problem: 'x' } }).find((c) => c.title === 'Plan expired').level, 'warn');
+  // The schema knows the plan keys.
+  const fs = await import('node:fs');
+  const schema = JSON.parse(fs.readFileSync(new URL('./extension/managed_schema.json', import.meta.url), 'utf8')).properties;
+  for (const k of ['licenseKey', 'teacherCodeSecret', 'teacherPauseMinutes']) assert.ok(schema[k], k);
+  console.log('v2.11 tests passed');
 }
