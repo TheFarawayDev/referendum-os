@@ -1,5 +1,5 @@
-// rOS themes: primary (accent) and secondary colours, background and corner style, shared by
-// rOS home, the blocked page and the rOS bar. Text colours are worked out from whatever is
+// cwOS themes: primary (accent) and secondary colours, background and corner style, shared by
+// cwOS home, the blocked page and the cwOS bar. Text colours are worked out from whatever is
 // picked, so any combination stays readable. By TheFarawayDev.
 (() => {
   const ACCENTS = {
@@ -64,7 +64,7 @@
   }
 
   /**
-   * The rOS cube: faces in the secondary colour (the primary if there's no secondary), the
+   * The cwOS cube: faces in the secondary colour (the primary if there's no secondary), the
    * hexagon's base taken from the background. Faces are nudged until they stand out from the
    * base, so the cube reads on any background.
    */
@@ -126,7 +126,7 @@
     st.setProperty('--gray-card', toHex(sec));
     st.setProperty('--sec-rgb', sec.join(', '));
     st.setProperty('--on-sec', inkOn(sec));
-    // The cube, for this background, and for always-dark places (startup, rOS bar).
+    // The cube, for this background, and for always-dark places (startup, cwOS bar).
     const face = isHex(theme.secondary) ? theme.secondary : p.accent;
     const logoBase = s.light ? toHex(mix(hexRgb(s.side), [0, 0, 0], 0.06)) : toHex(mix(hexRgb(s.side), [0, 0, 0], 0.32));
     const lg = logoColors(face, logoBase, p.accent);
@@ -144,8 +144,8 @@
     root.dataset.surface = theme.surface || 'graphite';
     root.dataset.tone = s.light ? 'light' : 'dark';
   }
-  /** The theme as plain colours, for places that can't use these CSS variables (the rOS bar
-   *  inside websites, the rOS results page). Same surfaces, inks and accent as rOS Home. */
+  /** The theme as plain colours, for places that can't use these CSS variables (the cwOS bar
+   *  inside websites, the cwOS results page). Same surfaces, inks and accent as cwOS Home. */
   function tokens(theme = {}) {
     const s = theme.surface === 'custom' && isHex(theme.surfaceHex)
       ? surfaceFrom(theme.surfaceHex)

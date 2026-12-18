@@ -1,14 +1,14 @@
-// rOS: blocks Chrome's own keyboard shortcuts that open browser tools or get around rOS
+// cwOS: blocks Chrome's own keyboard shortcuts that open browser tools or get around cwOS
 // (developer tools, view source, history, downloads, bookmarks, the Chrome menu and so on).
 // By TheFarawayDev.
 //
 // Only Chrome's default action is stopped. The page still gets the key first, so Google Docs
 // keeps Ctrl+H (find and replace), Ctrl+J (justify) and the rest: if the page handles the
-// key itself, rOS leaves it alone.
+// key itself, cwOS leaves it alone.
 //
 // Chrome reserves a few shortcuts that no extension can stop (new window, new tab,
-// incognito, close tab, switch tab). rOS deals with what those open instead: new tabs open
-// rOS, extra windows fold back into the rOS window, and incognito is turned off by policy.
+// incognito, close tab, switch tab). cwOS deals with what those open instead: new tabs open
+// cwOS, extra windows fold back into the cwOS window, and incognito is turned off by policy.
 (() => {
   if (window.__rosKeys) return;
   window.__rosKeys = true;
@@ -54,7 +54,7 @@
     const hit = match(e);
     if (!hit) return;
     e.preventDefault();
-    // rOS has its own History and Downloads pages: take the student there instead.
+    // cwOS has its own History and Downloads pages: take the student there instead.
     if (own && (hit[4] === 'history' || hit[4] === 'downloads')) {
       const view = hit[4] === 'history' ? 'history' : 'downloads';
       if (location.pathname.endsWith('/home.html')) location.hash = '#' + view;

@@ -1,7 +1,7 @@
-// rOS account name: reads the student's name and photo from the account button on
-// Google pages (Search, Docs, Drive, Classroom, Gmail), so rOS can greet them by the
+// cwOS account name: reads the student's name and photo from the account button on
+// Google pages (Search, Docs, Drive, Classroom, Gmail), so cwOS can greet them by the
 // name on their Google account instead of guessing it from their email address.
-// rOS only keeps it if the email on the button is the Chromebook's signed-in email.
+// cwOS only keeps it if the email on the button is the Chromebook's signed-in email.
 // By TheFarawayDev.
 (() => {
   if (window.top !== window) return;

@@ -1,7 +1,7 @@
-// rOS quick settings: the panel behind the status button (header and rOS bar).
-// Shared by rOS home and the bar. Wi-Fi and Bluetooth can't be switched by an extension, so
-// rOS shows the connection and opens ChromeOS's own pages for those (when the school
-// allows it). Battery saver, keep screen on, night light and mute all are rOS's own.
+// cwOS quick settings: the panel behind the status button (header and cwOS bar).
+// Shared by cwOS home and the bar. Wi-Fi and Bluetooth can't be switched by an extension, so
+// cwOS shows the connection and opens ChromeOS's own pages for those (when the school
+// allows it). Battery saver, keep screen on, night light and mute all are cwOS's own.
 // By TheFarawayDev.
 (() => {
   if (self.rosQS) return;
@@ -380,7 +380,7 @@
     clearInterval(liveTimer); tick(); liveTimer = setInterval(tick, 2000);
   }
 
-  // Bluetooth: on or off, and Bluetooth LE devices rOS can talk to (Web Bluetooth).
+  // Bluetooth: on or off, and Bluetooth LE devices cwOS can talk to (Web Bluetooth).
   async function btModal({ box, send, head, opts }) {
     const st = await send({ type: 'qsGet' }) || {};
     const avail = await btState();
@@ -392,7 +392,7 @@
       list.replaceChildren();
       let devs = [];
       try { if (inRos && navigator.bluetooth && navigator.bluetooth.getDevices) devs = await navigator.bluetooth.getDevices(); } catch {}
-      if (!devs.length) list.append(text('div', 'qsm-empty', inRos ? 'No devices added yet.' : 'Add and manage devices from rOS Home.'));
+      if (!devs.length) list.append(text('div', 'qsm-empty', inRos ? 'No devices added yet.' : 'Add and manage devices from cwOS Home.'));
       for (const d of devs) {
         const r = el('div', 'qsm-dev');
         const tt = el('span', 'qsm-t'); tt.append(text('b', '', d.name || 'Unnamed device'), text('small', '', d.gatt && d.gatt.connected ? 'Connected' : 'Not connected'));
@@ -425,11 +425,11 @@
       if (!navigator.bluetooth || avail === false) add.disabled = true;
       box.append(add);
     } else if (opts.openHome) {
-      box.append(btn('Manage devices in rOS', 'primary wide', () => opts.openHome('bluetooth'), ICON.bt));
+      box.append(btn('Manage devices in cwOS', 'primary wide', () => opts.openHome('bluetooth'), ICON.bt));
     }
     box.append(el('p', 'qsm-note', (avail === false ? 'Bluetooth is off. ' : '') + (st.os === 'cros'
-      ? `To turn Bluetooth on or off, or to pair headphones, speakers, mice and keyboards, open ChromeOS quick settings with ${KEY.cros} and choose Bluetooth. Devices added here are Bluetooth LE devices (sensors, robots, micro:bits) that rOS pages can talk to.`
-      : 'To turn Bluetooth on or off, or to pair headphones and speakers, use your computer’s Bluetooth menu. Devices added here are Bluetooth LE devices rOS pages can talk to.')));
+      ? `To turn Bluetooth on or off, or to pair headphones, speakers, mice and keyboards, open ChromeOS quick settings with ${KEY.cros} and choose Bluetooth. Devices added here are Bluetooth LE devices (sensors, robots, micro:bits) that cwOS pages can talk to.`
+      : 'To turn Bluetooth on or off, or to pair headphones and speakers, use your computer’s Bluetooth menu. Devices added here are Bluetooth LE devices cwOS pages can talk to.')));
     if (navigator.bluetooth && navigator.bluetooth.addEventListener) {
       const onAvail = (e) => { if (!box.isConnected) return navigator.bluetooth.removeEventListener('availabilitychanged', onAvail); t.lastChild.textContent = e.value ? 'On' : 'Off'; ic.classList.toggle('off', !e.value); };
       navigator.bluetooth.addEventListener('availabilitychanged', onAvail);
@@ -471,7 +471,7 @@
       item(st.saver && st.saverVideo !== false, 'YouTube plays at 480p', info && info.youtube ? `${info.youtube} YouTube tab${info.youtube === 1 ? '' : 's'} open` : 'Saves the most battery while watching', sw(st.saverVideo !== false, (v) => set('saverVideo', v), 'YouTube at 480p'));
       item(st.saver && st.saverPauseBg !== false, 'Silent videos in the background pause', 'Videos with sound keep playing', sw(st.saverPauseBg !== false, (v) => set('saverPauseBg', v), 'Pause background videos'));
       item(st.saver, 'Stay awake turns off', st.keepAwake ? 'The screen can sleep again' : 'The screen sleeps as normal');
-      item(st.saver, 'rOS checks less often', 'Music, updates and the bar wake up less');
+      item(st.saver, 'cwOS checks less often', 'Music, updates and the bar wake up less');
       what.append(rows); box.append(what);
       box.append(el('p', 'qsm-note', st.os === 'cros' ? `ChromeOS also has its own battery saver (screen brightness and more) in ChromeOS quick settings: ${KEY.cros}.` : 'Your computer’s own power settings stay as they are.'));
     };

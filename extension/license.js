@@ -1,4 +1,4 @@
-// rOS plans and teacher codes. By TheFarawayDev.
+// cwOS plans and teacher codes. By TheFarawayDev.
 //
 // A plan is a license key that IT pastes into Google Admin policy ("licenseKey"). It's signed
 // by FTI and checked on the device with the public key below, so nothing is looked up online
@@ -47,7 +47,7 @@ export async function checkLicense(key, { email = '', now = Date.now() } = {}) {
   key = String(key || '').trim();
   if (!key) return community('none');
   const m = key.match(/^rOS1\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);
-  if (!m) return community('invalid', { problem: 'This isn’t an rOS license key.' });
+  if (!m) return community('invalid', { problem: 'This isn’t an cwOS license key.' });
   let payload;
   try {
     const ok = await subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, await publicKey(), b64urlToBytes(m[2]), enc.encode(m[1]));
@@ -57,7 +57,7 @@ export async function checkLicense(key, { email = '', now = Date.now() } = {}) {
     return community('invalid', { problem: 'The key couldn’t be read.' });
   }
   const plan = PLANS[payload.plan] && payload.plan !== 'community' ? payload.plan : null;
-  if (!plan || payload.v !== 1 || !/^\d{4}-\d\d-\d\d$/.test(payload.ends || '')) return community('invalid', { problem: 'The key is for a plan this version of rOS doesn’t know.' });
+  if (!plan || payload.v !== 1 || !/^\d{4}-\d\d-\d\d$/.test(payload.ends || '')) return community('invalid', { problem: 'The key is for a plan this version of cwOS doesn’t know.' });
   const info = {
     org: String(payload.org || '').slice(0, 120), id: String(payload.id || ''), students: Number(payload.students) || 0,
     starts: payload.starts || '', ends: payload.ends, domains: Array.isArray(payload.domains) ? payload.domains.map((d) => String(d).toLowerCase()) : []
@@ -73,9 +73,9 @@ export async function checkLicense(key, { email = '', now = Date.now() } = {}) {
 }
 
 /* ---------- Teacher codes ----------
- * A teacher pauses rOS on one Chromebook for a class period with a 6-digit code that changes
+ * A teacher pauses cwOS on one Chromebook for a class period with a 6-digit code that changes
  * every 30 minutes. The code comes from a secret in the school's policy (teacherCodeSecret),
- * so the device checks it without going online. The rOS Console shows teachers the current code.
+ * so the device checks it without going online. The Classward Console shows teachers the current code.
  */
 export const TEACHER_WINDOW_MS = 30 * 60000;
 export async function teacherCode(secret, now = Date.now()) {

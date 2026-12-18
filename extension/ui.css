@@ -1,4 +1,4 @@
-/* rOS · Referendum OS interface. Gray + baby blue. By TheFarawayDev. */
+/* cwOS · Classward interface. Gray + baby blue. By TheFarawayDev. */
 :root {
   --bg: #1d1f22;
   --side: #191b1e;
@@ -701,7 +701,7 @@ html, body, .side, .rail, .main, .pop-list, .list, .switches { scrollbar-width: 
 [fill="#d7ecff"] { fill: var(--baby-card); }
 [fill="#5f9fd6"] { fill: var(--baby-deep); }
 [stroke="#9fd4ff"] { stroke: var(--baby); }
-/* The rOS cube follows the secondary color and the background (see theme.js logoColors). */
+/* The cwOS cube follows the secondary color and the background (see theme.js logoColors). */
 polygon[fill="#16181b"] { fill: var(--logo-base, #16181b); }
 polygon[stroke="#16181b"] { stroke: var(--logo-base, #16181b); }
 polygon[fill="#9fd4ff"] { fill: var(--logo-face, var(--baby)); }
@@ -729,7 +729,7 @@ html, body, .side, .card, .top { transition: background-color .3s ease; }
 .name-form { display: flex; gap: 8px; align-items: center; }
 .name-form .field { width: 160px; }
 
-/* v2.4: rOS Search suggestions */
+/* v2.4: cwOS Search suggestions */
 .hero-search.open { border-radius: var(--r-m) var(--r-m) 0 0; border-color: rgba(var(--baby-rgb), .35); }
 .sugg { position: absolute; left: -1px; right: -1px; top: 100%; z-index: 20; max-height: 430px; overflow-y: auto; padding: 6px;
   background: var(--card); border: 1px solid rgba(var(--baby-rgb), .35); border-top-color: var(--line); border-radius: 0 0 var(--r-m) var(--r-m);
@@ -750,7 +750,7 @@ html, body, .side, .card, .top { transition: background-color .3s ease; }
 
 /* ================= v2.6 startup ================= */
 /* One scene: the logo settles in, the checks card slides out from behind it, the same card
-   turns into the welcome, then tucks back in and rOS fades up. Always dark on purpose. */
+   turns into the welcome, then tucks back in and cwOS fades up. Always dark on purpose. */
 .bt { background: #0b0c0e; color: #e9eef3; font-family: var(--sans); overflow: hidden; transition: opacity .6s ease; }
 .bt .boot-canvas { opacity: 0; transition: opacity 2s ease; }
 .bt.on .boot-canvas { opacity: .38; }
@@ -821,7 +821,7 @@ html, body, .side, .card, .top { transition: background-color .3s ease; }
 .bt.on .bt-foot { opacity: 1; }
 .bt-foot kbd { font: 10.5px var(--mono); border: 1px solid rgba(255,255,255,.12); border-radius: 4px; padding: 1px 5px; color: #8b929c; margin-right: 4px; }
 
-/* Out: rOS fades up underneath. */
+/* Out: cwOS fades up underneath. */
 .bt.exit { opacity: 0; pointer-events: none; }
 .bt.calm *, .bt.calm { transition-duration: .2s !important; animation: none !important; transform: none !important; }
 
@@ -1081,7 +1081,7 @@ body.has-school-logo .side .brand small { display: none; }
 .keypad { max-width: 320px; }
 /* An empty message spans the whole grid it's in. */
 .empty { grid-column: 1 / -1; }
-/* The lockup preview keeps "Referendum OS" on one line. */
+/* The lockup preview keeps "Classward" on one line. */
 .lockup .lk-word small, .lockup .lk-word b { white-space: nowrap; }
 /* A button beside a text box is the same height as the box. */
 :is(.sn-row, .name-form, .req-link, .ft-inline, .chk-form, .sc-form) > .btn { height: 40px; }
@@ -1089,7 +1089,7 @@ body.has-school-logo .side .brand small { display: none; }
 .sw-jump .chip { background: var(--card-2); }
 .sw-tools .seg { height: 40px; align-items: stretch; }
 
-/* Blocked page header: the backdrop is as tall as the rOS logo block beside it. */
+/* Blocked page header: the backdrop is as tall as the cwOS logo block beside it. */
 .gate .school-logo { --ph: 40px; max-width: 190px; }
 .gate .top .lock-div { height: 30px; align-self: center; }
 /* Older fixed heights must not shrink the backdrop: height always comes from --ph. */
@@ -1114,7 +1114,7 @@ body.has-school-logo .side .brand small { display: none; }
 .bt-foot { color: var(--faint); }
 .bt-foot kbd { border-color: var(--line-2); color: var(--muted); }
 
-/* The logo row spans the card's width: rOS on the left, the school's logo filling the rest. */
+/* The logo row spans the card's width: cwOS on the left, the school's logo filling the rest. */
 .bt-lock { width: 100%; max-width: none; padding: 0 0 22px; justify-content: center; }
 body.has-school-logo .bt-lock { justify-content: flex-start; }
 body.has-school-logo .bt-lock .school-logo { flex: 1 1 auto; width: 0; min-width: 0; max-width: none; }

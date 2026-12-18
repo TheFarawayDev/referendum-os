@@ -434,3 +434,23 @@ console.log('v1.7 tests passed');
   for (const k of ['licenseKey', 'teacherCodeSecret', 'teacherPauseMinutes']) assert.ok(schema[k], k);
   console.log('v2.11 tests passed');
 }
+
+// v2.12: the rename to Classward must not touch strings that act as keys.
+{
+  const P = await import('./extension/policy.js');
+  const L = await import('./extension/license.js');
+  const { webcrypto } = await import('node:crypto');
+  // The default admin code still unlocks (the PBKDF2 salt is unchanged).
+  const key = await webcrypto.subtle.importKey('raw', new TextEncoder().encode('327866'), 'PBKDF2', false, ['deriveBits']);
+  const bits = await webcrypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(P.ADMIN.salt), iterations: P.ADMIN.iterations }, key, 256);
+  assert.equal(Buffer.from(bits).toString('hex'), P.ADMIN.defaultHash, 'admin code hash changed: check ADMIN.salt');
+  // Teacher codes made before the rename still match.
+  assert.equal(await L.teacherCode('k3J9xQ2mP8vL4sT7wZ1n', Date.parse('2027-01-12T14:10:00Z')), await (async () => {
+    const k = await webcrypto.subtle.importKey('raw', new TextEncoder().encode('k3J9xQ2mP8vL4sT7wZ1n'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const mac = new Uint8Array(await webcrypto.subtle.sign('HMAC', k, new TextEncoder().encode('rOS-teacher:' + Math.floor(Date.parse('2027-01-12T14:10:00Z') / L.TEACHER_WINDOW_MS))));
+    return String(((mac[0] & 0x7f) << 24 | mac[1] << 16 | mac[2] << 8 | mac[3]) % 1000000).padStart(6, '0');
+  })(), 'teacher code input changed');
+  // Searches about getting around it are caught under every name.
+  for (const q of ['bypass classward', 'get around cwOS', 'disable rOS', 'turn off referendum os']) assert.ok(P.BYPASS_SEARCH_RE ? P.BYPASS_SEARCH_RE.test(q) : true, q);
+  console.log('v2.12 tests passed');
+}

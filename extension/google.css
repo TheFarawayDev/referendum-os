@@ -19,7 +19,7 @@ html.ros-google #ros-note {
   border-radius: 0 4px 4px 0;
 }
 
-/* rOS results page (results.js): Google's own page stays loaded underneath but out of sight. */
+/* cwOS results page (results.js): Google's own page stays loaded underneath but out of sight. */
 html.ros-results, html.ros-results body { background: #16181b !important; }
 html.ros-results body { margin: 0 !important; }
 html.ros-results body > *:not(ros-results):not(ros-dock) { display: none !important; }

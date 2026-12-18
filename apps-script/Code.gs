@@ -1,16 +1,16 @@
 /**
- * rOS Sheet backend. By TheFarawayDev.
+ * cwOS Sheet backend. By TheFarawayDev.
  *
- * Teachers edit the lists in a Google Sheet; rOS on each Chromebook asks this
+ * Teachers edit the lists in a Google Sheet; cwOS on each Chromebook asks this
  * web app for one student's lists and sends site requests here.
  *
- * Setup (the rOS Console walks you through it):
+ * Setup (the Classward Console walks you through it):
  *   1. Make a Google Sheet, open Extensions > Apps Script, paste this file and save.
  *   2. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
- *   3. Back in the Sheet, reload it and choose rOS > Open rOS Console. setup() runs by itself.
+ *   3. Back in the Sheet, reload it and choose cwOS > Open Classward Console. setup() runs by itself.
  *
- * The rOS Console (https://thefarawaydev.github.io/referendum-os/console/) edits these tabs
- * with a console key that only this Sheet's editors can see (rOS > Open rOS Console). The
+ * The Classward Console (https://thefarawaydev.github.io/referendum-os/console/) edits these tabs
+ * with a console key that only this Sheet's editors can see (cwOS > Open Classward Console). The
  * Console talks to this web app straight from the admin's browser: nothing goes through
  * TheFarawayDev or FTI.
  *
@@ -19,8 +19,8 @@
  *   Assignments  Who (student email, @domain or *) | Group
  *   Students     Email | Domain          (extra sites for one student)
  *   Blocked      Domain                  (blocked for everyone, wins over allows)
- *   Pinned       Label | URL             (tiles on the rOS home page)
- *   Roster       Email | Name | Photo URL (name and picture used by rOS)
+ *   Pinned       Label | URL             (tiles on the cwOS home page)
+ *   Roster       Email | Name | Photo URL (name and picture used by cwOS)
  *   Requests     Time | Email | URL | Reason | Status | Name | Class | How long | Reference
  *                (filled by students from the blocked page)
  */
@@ -40,8 +40,8 @@ var CONSOLE_URL = 'https://thefarawaydev.github.io/referendum-os/console/';
 var EDITABLE = ['Groups', 'Assignments', 'Students', 'Blocked', 'Pinned', 'Roster'];
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('rOS')
-    .addItem('Open rOS Console', 'openConsole')
+  SpreadsheetApp.getUi().createMenu('cwOS')
+    .addItem('Open Classward Console', 'openConsole')
     .addItem('Set up the tabs again', 'setup')
     .addSeparator()
     .addItem('Make a new console key', 'newConsoleKey')
@@ -66,32 +66,32 @@ function readKey_() {
   return key;
 }
 
-/** Shows the link that opens the rOS Console already linked to this Sheet. */
+/** Shows the link that opens the Classward Console already linked to this Sheet. */
 function openConsole() {
   setup();
   var ui = SpreadsheetApp.getUi();
   var url = ScriptApp.getService().getUrl();
   if (!url) {
-    ui.alert('Deploy rOS first', 'In Apps Script, choose Deploy > New deployment > Web app, with Execute as: Me and Who has access: Anyone. Then come back and choose rOS > Open rOS Console again.', ui.ButtonSet.OK);
+    ui.alert('Deploy cwOS first', 'In Apps Script, choose Deploy > New deployment > Web app, with Execute as: Me and Who has access: Anyone. Then come back and choose cwOS > Open Classward Console again.', ui.ButtonSet.OK);
     return;
   }
   url = url + '?rk=' + readKey_();
   var link = CONSOLE_URL + '#sheet=' + encodeURIComponent(url) + '&key=' + consoleKey_();
   var html = HtmlService.createHtmlOutput(
     '<div style="font:14px/1.5 Arial,sans-serif;color:#1d1f22">' +
-    '<p style="margin:0 0 12px">This link opens the rOS Console linked to this Sheet. Anyone with it can change your rOS lists, so keep it to admins.</p>' +
-    '<p style="margin:0 0 16px"><a href="' + link + '" target="_blank" style="display:inline-block;background:#9fd4ff;color:#0d2236;font-weight:bold;padding:10px 16px;border-radius:8px;text-decoration:none">Open rOS Console</a></p>' +
+    '<p style="margin:0 0 12px">This link opens the Classward Console linked to this Sheet. Anyone with it can change your cwOS lists, so keep it to admins.</p>' +
+    '<p style="margin:0 0 16px"><a href="' + link + '" target="_blank" style="display:inline-block;background:#9fd4ff;color:#0d2236;font-weight:bold;padding:10px 16px;border-radius:8px;text-decoration:none">Open Classward Console</a></p>' +
     '<p style="margin:0 0 4px;color:#5f6670">For Google Admin policy (the Console adds this for you):</p>' +
     '<code style="display:block;padding:8px;background:#f1f3f5;border-radius:6px;word-break:break-all;font-size:12px">"remoteConfigUrl": { "Value": "' + url + '" }</code></div>'
   ).setWidth(460).setHeight(260);
-  ui.showModalDialog(html, 'rOS Console');
+  ui.showModalDialog(html, 'Classward Console');
 }
 
 /** A new key: old Console links stop working. */
 function newConsoleKey() {
   PropertiesService.getScriptProperties().deleteProperty('CONSOLE_KEY');
   consoleKey_();
-  SpreadsheetApp.getUi().alert('New console key made. Old Console links no longer work. Choose rOS > Open rOS Console for the new one.');
+  SpreadsheetApp.getUi().alert('New console key made. Old Console links no longer work. Choose cwOS > Open Classward Console for the new one.');
 }
 
 function setup() {
@@ -185,7 +185,7 @@ function doGet(e) {
 
 /**
  * POST {action:"request", email, url, reason, name, class, when, ref} -> adds a row to Requests.
- * POST {action:"console.*", key, ...} -> the rOS Console (needs the console key).
+ * POST {action:"console.*", key, ...} -> the Classward Console (needs the console key).
  */
 function doPost(e) {
   var body;
@@ -227,7 +227,7 @@ function doPost(e) {
   return json_({ ok: true });
 }
 
-/* ---------- rOS Console ---------- */
+/* ---------- Classward Console ---------- */
 
 function sameKey_(a, b) {
   a = String(a || ''); b = String(b || '');

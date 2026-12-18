@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>rOS</title>
+  <title>cwOS</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" href="ui.css">
 </head>
@@ -14,13 +14,13 @@
     <div class="bt-scene">
       <div class="bt-lock" id="btLock">
         <div class="bt-logo"><svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,3.5 56.7,17.75 56.7,46.25 32,60.5 7.3,46.25 7.3,17.75" fill="#16181b" stroke="#16181b" stroke-width="3" stroke-linejoin="round"/><polygon points="32,6.6 54,19.3 54,44.7 32,57.4 10,44.7 10,19.3" fill="none" stroke="#9fd4ff" stroke-opacity=".35" stroke-width="1.2"/><polygon points="32,14 47.6,23 32,32 16.4,23" fill="#d7ecff"/><polygon points="32,19.5 38.1,23 32,26.5 25.9,23" fill="#9fd4ff"/><polygon points="16.4,23 32,32 32,50 16.4,41" fill="#9fd4ff"/><polygon points="32,32 47.6,23 47.6,41 32,50" fill="#5f9fd6"/><polygon points="40.6,36.8 47.6,32.8 47.6,41 40.6,45" fill="#16181b"/></svg></div>
-        <div class="bt-name"><b>Referendum OS</b><small id="btOrg"></small></div>
+        <div class="bt-name"><b>Classward</b><small id="btOrg"></small></div>
         <i class="lock-div" hidden></i><img class="school-logo" alt="" hidden>
       </div>
       <div class="bt-slot">
         <div class="bt-card" id="btCard">
           <div class="bt-checks" id="btChecks">
-            <div class="bt-card-head"><b id="btHead">Getting rOS ready</b><span class="bt-count" id="btCount"></span></div>
+            <div class="bt-card-head"><b id="btHead">Getting cwOS ready</b><span class="bt-count" id="btCount"></span></div>
             <ol class="bt-list" id="btLog"></ol>
             <div class="bt-bar"><i id="btBar"></i></div>
           </div>
@@ -33,7 +33,7 @@
         </div>
       </div>
     </div>
-    <div class="bt-foot"><span id="btVer">Referendum OS</span><span><kbd>Esc</kbd>to skip</span></div>
+    <div class="bt-foot"><span id="btVer">Classward</span><span><kbd>Esc</kbd>to skip</span></div>
   </div>
 
   <div class="app" id="app">
@@ -48,7 +48,7 @@
   <polygon points="32,32 47.6,23 47.6,41 32,50" fill="#5f9fd6"/>
   <polygon points="40.6,36.8 47.6,32.8 47.6,41 40.6,45" fill="#16181b"/>
 </svg>
-</div><div class="brand-t"><b>rOS</b><small>Referendum OS</small></div><i class="lock-div" hidden></i><img class="school-logo" alt="" hidden></div>
+</div><div class="brand-t"><b>cwOS</b><small>Classward</small></div><i class="lock-div" hidden></i><img class="school-logo" alt="" hidden></div>
 
       <button class="nav" data-go="home" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>
@@ -119,7 +119,7 @@
         </div>
       </header>
       <div class="banner" id="pausedBanner" hidden>
-        <span id="pausedText">rOS is paused.</span>
+        <span id="pausedText">cwOS is paused.</span>
         <button class="btn sm" id="resumeBtn" type="button">Resume protection</button>
       </div>
 
@@ -129,7 +129,7 @@
           <canvas class="hero-canvas" id="heroCanvas"></canvas>
           <div class="hero-top">
             <div>
-              <div class="hero-kicker" id="heroKicker">rOS · Your school</div>
+              <div class="hero-kicker" id="heroKicker">cwOS · Your school</div>
               <h1 id="greet">Welcome</h1>
               <p id="greetSub"></p>
             </div>
@@ -156,9 +156,9 @@
 
         <!-- First days only: four things worth knowing, until the student closes it. -->
         <section class="card tips rise" style="--i:1" id="tipsCard" hidden>
-          <div class="card-head"><div><h2 class="h">New to rOS? Four things to know</h2></div><button class="btn sm" id="tipsDone" type="button">Got it</button></div>
+          <div class="card-head"><div><h2 class="h">New to cwOS? Four things to know</h2></div><button class="btn sm" id="tipsDone" type="button">Got it</button></div>
           <ol class="tips-list">
-            <li><b>Search or type an address</b><span>Use the box above, or click the address on the rOS bar at the bottom of any page.</span></li>
+            <li><b>Search or type an address</b><span>Use the box above, or click the address on the cwOS bar at the bottom of any page.</span></li>
             <li><b>The ⋯ button on the bar</b><span>Bookmark, copy the link, find on the page, reading view, read aloud and your history.</span></li>
             <li><b>The Wi-Fi and battery button</b><span>Quick settings: battery saver, night light, keep the screen on, mute and screenshots.</span></li>
             <li><b>Need a blocked site for class?</b><span>Ask for it from the blocked page. Your school decides.</span></li>
@@ -173,7 +173,7 @@
         <div class="w-grid rise" style="--i:2" id="wGrid"></div>
         <div class="card w-empty" id="wEmpty" hidden><p>Your home is empty. Add some widgets.</p><button class="btn primary" id="wEmptyAdd" type="button">Add widgets</button></div>
 
-        <!-- rOS's own sections; the widget grid moves them in when they're on Home. -->
+        <!-- cwOS's own sections; the widget grid moves them in when they're on Home. -->
         <div id="wStash" hidden>
           <section data-w="apps" class="w-apps">
             <div class="sec-title"><h2 class="h">Your apps</h2><button class="link" data-go="shortcuts" type="button">Edit</button></div>
@@ -240,7 +240,7 @@
             <span>History</span><kbd>Alt + Y</kbd>
             <span>Downloads</span><kbd>Alt + J</kbd>
             <span>Open shortcut 1 to 9</span><kbd>Alt + 1…9</kbd>
-            <span>rOS home from any page</span><kbd>Alt + Shift + H</kbd>
+            <span>cwOS home from any page</span><kbd>Alt + Shift + H</kbd>
             <span>Open tabs from any page</span><kbd>Alt + Shift + U</kbd>
             <span>Go back from any page</span><kbd>Alt + Shift + ←</kbd>
           </div>
@@ -264,7 +264,7 @@
 
       <!-- TABS -->
       <div class="content" data-view="tabs" hidden>
-        <div class="page-head"><div><h1>Tabs</h1><p>Your open tabs. In lockdown, this and the rOS bar replace Chrome's tab strip.</p></div><button class="btn primary" id="newTab" type="button">New tab<kbd class="btn-k">Ctrl T</kbd></button></div>
+        <div class="page-head"><div><h1>Tabs</h1><p>Your open tabs. In lockdown, this and the cwOS bar replace Chrome's tab strip.</p></div><button class="btn primary" id="newTab" type="button">New tab<kbd class="btn-k">Ctrl T</kbd></button></div>
         <section class="card"><div class="list" id="tabList"></div></section>
       </div>
 
@@ -277,17 +277,17 @@
 
       <!-- SETTINGS -->
       <div class="content" data-view="settings" hidden>
-        <div class="page-head"><div><h1>Settings</h1><p>Make rOS yours. Anything that affects safety is set by your school.</p></div></div>
+        <div class="page-head"><div><h1>Settings</h1><p>Make cwOS yours. Anything that affects safety is set by your school.</p></div></div>
         <div class="set-grid">
         <section class="card">
           <div class="sw-group">You</div>
-          <div class="sw-row"><div class="sw-txt"><b>Your name</b><span id="nameSub">The name rOS greets you with. Your account name stays the same.</span></div>
+          <div class="sw-row"><div class="sw-txt"><b>Your name</b><span id="nameSub">The name cwOS greets you with. Your account name stays the same.</span></div>
             <form class="name-form" id="nameForm" autocomplete="off"><input class="field" id="nameInput" maxlength="40" placeholder="First name"><button class="btn sm primary" type="submit">Save</button><button class="btn sm" id="nameReset" type="button" hidden>Reset</button></form></div>
           <div class="sw-group">Colors</div>
           <div class="note school-note" id="schoolColorsNote" hidden></div>
           <div class="sw-row" id="schoolColorsRow" hidden><div class="sw-txt"><b>Use school colors</b><span id="schoolColorsSub">Your school’s colors. Turn off to pick your own.</span></div><button class="switch" type="button" role="switch" data-bool="useSchoolColors" aria-label="Use school colors"></button></div>
           <div class="own-colors" id="ownColors">
-          <div class="sw-row col"><div class="sw-txt"><b>Primary color</b><span>Buttons, highlights, the logo and the rOS bar. Text on it switches between dark and light by itself.</span></div>
+          <div class="sw-row col"><div class="sw-txt"><b>Primary color</b><span>Buttons, highlights, the logo and the cwOS bar. Text on it switches between dark and light by itself.</span></div>
             <div class="swatches" id="swatches"></div></div>
           <div class="sw-row col"><div class="sw-txt"><b>Secondary color</b><span>Supporting tiles and badges.</span></div>
             <div class="swatches" id="secSwatches"></div></div>
@@ -295,7 +295,7 @@
           <div class="contrast-note" id="contrastNote" role="status"></div>
           </div>
           <div class="sw-row"><div class="sw-txt"><b>Corners</b><span>Rounded or squared-off cards and buttons.</span></div><div class="seg" data-pref="corners"><button data-v="round">Rounded</button><button data-v="square">Square</button></div></div>
-          <div class="sw-row"><div class="sw-txt"><b>Text size</b><span>Size of text and buttons in rOS.</span></div><div class="seg" data-pref="uiScale"><button data-v="0.9">Small</button><button data-v="1">Default</button><button data-v="1.12">Large</button></div></div>
+          <div class="sw-row"><div class="sw-txt"><b>Text size</b><span>Size of text and buttons in cwOS.</span></div><div class="seg" data-pref="uiScale"><button data-v="0.9">Small</button><button data-v="1">Default</button><button data-v="1.12">Large</button></div></div>
         </section>
         <section class="card">
           <div class="sw-group">Home screen</div>
@@ -306,9 +306,9 @@
           <div class="sw-row"><div class="sw-txt"><b>Widgets</b><span>Add, remove and move what’s on Home. There are dozens to pick from.</span></div><button class="btn sm" id="editWidgets" type="button">Edit widgets</button></div>
         </section>
         <section class="card">
-          <div class="sw-group">rOS bar</div>
+          <div class="sw-group">cwOS bar</div>
           <div class="sw-row"><div class="sw-txt"><b>Show on websites</b><span>Always on in full-screen kiosk, where it replaces the address bar and tabs.</span></div><div class="seg" data-pref="dockMode"><button data-v="auto">Auto</button><button data-v="always">Always</button></div></div>
-          <div class="sw-row"><div class="sw-txt"><b>Auto-hide</b><span>Slides away while you read. Move to the edge of the screen, or tap the handle, to bring it back.</span></div><button class="switch" type="button" role="switch" data-bool="dockAutoHide" aria-label="Auto-hide the rOS bar"></button></div>
+          <div class="sw-row"><div class="sw-txt"><b>Auto-hide</b><span>Slides away while you read. Move to the edge of the screen, or tap the handle, to bring it back.</span></div><button class="switch" type="button" role="switch" data-bool="dockAutoHide" aria-label="Auto-hide the cwOS bar"></button></div>
           <div class="sw-row"><div class="sw-txt"><b>Hide after</b><span>How long the bar waits before sliding away.</span></div><div class="seg" data-pref="dockHideDelay"><button data-v="1.5">1.5 s</button><button data-v="3">3 s</button><button data-v="6">6 s</button></div></div>
           <div class="sw-row"><div class="sw-txt"><b>Style</b><span>Floating sits above the page with space around it. Mounted runs the full width along the edge, like a browser toolbar. Island sits in the middle of the edge and curves into it, like a laptop’s camera notch. Mounted and Island make room for themselves when auto-hide is off.</span></div><div class="seg" data-pref="dockStyle"><button data-v="floating">Floating</button><button data-v="mounted">Mounted</button><button data-v="island">Island</button></div></div>
           <div class="sw-row"><div class="sw-txt"><b>Position</b><span>Where the bar sits on websites.</span></div><div class="seg" data-pref="dockPosition"><button data-v="bottom">Bottom</button><button data-v="top">Top</button></div></div>
@@ -317,20 +317,20 @@
         </section>
         <section class="card">
           <div class="sw-group">Browsing</div>
-          <div class="sw-row"><div class="sw-txt"><b>Page zoom</b><span>Starting zoom for websites. You can still zoom each page from the rOS bar.</span></div><div class="seg" data-pref="pageZoom"><button data-v="0.9">90%</button><button data-v="1">100%</button><button data-v="1.1">110%</button><button data-v="1.25">125%</button><button data-v="1.5">150%</button></div></div>
-          <div class="sw-row"><div class="sw-txt"><b>Search suggestions</b><span>Sites, tabs, history and bookmarks as you type in rOS Search.</span></div><button class="switch" type="button" role="switch" data-bool="searchSuggest" aria-label="Search suggestions"></button></div>
+          <div class="sw-row"><div class="sw-txt"><b>Page zoom</b><span>Starting zoom for websites. You can still zoom each page from the cwOS bar.</span></div><div class="seg" data-pref="pageZoom"><button data-v="0.9">90%</button><button data-v="1">100%</button><button data-v="1.1">110%</button><button data-v="1.25">125%</button><button data-v="1.5">150%</button></div></div>
+          <div class="sw-row"><div class="sw-txt"><b>Search suggestions</b><span>Sites, tabs, history and bookmarks as you type in cwOS Search.</span></div><button class="switch" type="button" role="switch" data-bool="searchSuggest" aria-label="Search suggestions"></button></div>
           <div class="sw-group">Startup</div>
           <div class="sw-row"><div class="sw-txt"><b>Startup sequence</b><span>Full plays the whole sequence, Quick skips straight to the checks, Once a day plays it fully the first time each day.</span></div><div class="seg" data-pref="bootMode"><button data-v="full">Full</button><button data-v="quick">Quick</button><button data-v="daily">Once a day</button></div></div>
           <div class="sw-row"><div class="sw-txt"><b>Watch it now</b><span>Plays the startup sequence.</span></div><button class="btn sm" id="replayBoot" type="button">Play now</button></div>
-          <div class="sw-row"><div class="sw-txt"><b>Reduce motion</b><span>Calmer startup and softer movement everywhere in rOS.</span></div><button class="switch" type="button" role="switch" id="prefReduce" aria-checked="false" aria-label="Reduce motion"></button></div>
+          <div class="sw-row"><div class="sw-txt"><b>Reduce motion</b><span>Calmer startup and softer movement everywhere in cwOS.</span></div><button class="switch" type="button" role="switch" id="prefReduce" aria-checked="false" aria-label="Reduce motion"></button></div>
           <div class="sw-row"><div class="sw-txt"><b>Reset my settings</b><span>Puts everything on this page back to how it started.</span></div><button class="btn sm" id="prefsReset" type="button">Reset</button></div>
         </section>
         <section class="card" id="updCard">
           <div class="sw-group">Updates</div>
-          <div class="sw-row"><div class="sw-txt"><b id="updTitle">rOS</b><span id="updSub">Checking…</span></div><span class="upd-dot" id="updDot"></span></div>
-          <div class="sw-row"><div class="sw-txt"><b>Check now</b><span>rOS also checks by itself every few hours. Updates install while the device is idle or the next time Chrome starts.</span></div><button class="btn sm" id="updCheck" type="button">Check for updates</button></div>
-          <div class="sw-row" id="updApplyRow" hidden><div class="sw-txt"><b>Update ready</b><span id="updApplySub">Restarts rOS. Open pages stay open.</span></div><button class="btn sm primary" id="updApply" type="button">Restart rOS now</button></div>
-          <div class="sw-row" id="updDevRow" hidden><div class="sw-txt"><b>Installed by hand</b><span>Chrome can’t update copies loaded with “Load unpacked”. Download the new version, or install rOS through Google Admin to get updates by itself.</span></div><a class="btn sm" id="updDownload" target="_blank" rel="noopener">Download</a></div>
+          <div class="sw-row"><div class="sw-txt"><b id="updTitle">cwOS</b><span id="updSub">Checking…</span></div><span class="upd-dot" id="updDot"></span></div>
+          <div class="sw-row"><div class="sw-txt"><b>Check now</b><span>cwOS also checks by itself every few hours. Updates install while the device is idle or the next time Chrome starts.</span></div><button class="btn sm" id="updCheck" type="button">Check for updates</button></div>
+          <div class="sw-row" id="updApplyRow" hidden><div class="sw-txt"><b>Update ready</b><span id="updApplySub">Restarts cwOS. Open pages stay open.</span></div><button class="btn sm primary" id="updApply" type="button">Restart cwOS now</button></div>
+          <div class="sw-row" id="updDevRow" hidden><div class="sw-txt"><b>Installed by hand</b><span>Chrome can’t update copies loaded with “Load unpacked”. Download the new version, or install cwOS through Google Admin to get updates by itself.</span></div><a class="btn sm" id="updDownload" target="_blank" rel="noopener">Download</a></div>
           <div class="sw-row"><div class="sw-txt"><b>What’s new</b><span>Release notes on GitHub.</span></div><a class="btn sm" id="updNotes" href="https://github.com/TheFarawayDev/referendum-os/releases" target="_blank" rel="noopener">Open</a></div>
         </section>
         </div>
@@ -347,7 +347,7 @@
           <div class="stat baby"><div class="k">Installed</div><div class="v" id="exTotal">0</div></div>
           <div class="stat"><div class="k">Turned on</div><div class="v" id="exOn">0</div></div>
           <div class="stat"><div class="k">Installed by school</div><div class="v" id="exSchool">0</div></div>
-          <div class="stat gray"><div class="k">Works with rOS</div><div class="v" id="exTrusted">0</div></div>
+          <div class="stat gray"><div class="k">Works with cwOS</div><div class="v" id="exTrusted">0</div></div>
         </div>
         <div class="toolbar">
           <input class="field" id="exFilter" type="search" placeholder="Search extensions">
@@ -358,7 +358,7 @@
 
       <!-- CONTROLS -->
       <div class="content" data-view="controls" hidden>
-        <div class="page-head"><div><h1>Controls</h1><p data-device>What rOS protects on this Chromebook.</p></div></div>
+        <div class="page-head"><div><h1>Controls</h1><p data-device>What cwOS protects on this Chromebook.</p></div></div>
         <div class="admin-bar" id="adminBar">
           <div class="ab-ico" id="abIco"></div>
           <div class="ab-txt"><b id="abTitle">Locked by your school</b><span id="abSub">Unlock with the admin code to change these switches on this Chromebook.</span></div>
@@ -369,7 +369,7 @@
           <form class="sn-row" id="snForm2" autocomplete="off"><input class="field" id="snInput2" maxlength="80" placeholder="Your school" aria-label="School name"><button class="btn sm" type="submit">Save name</button></form>
           <button class="btn sm" type="button" id="scBrand">Logo and colors</button>
         </section>
-        <div class="update-bar" id="updateBar" hidden><div><b>rOS is half updated</b><span>Chrome is still running the previous version in the background, so new settings can’t be saved yet.</span></div><button class="btn primary" id="updateGo" type="button">Finish update</button></div>
+        <div class="update-bar" id="updateBar" hidden><div><b>cwOS is half updated</b><span>Chrome is still running the previous version in the background, so new settings can’t be saved yet.</span></div><button class="btn primary" id="updateGo" type="button">Finish update</button></div>
  <section class="card adapt-card" id="adaptCard" hidden>
           <div class="adapt-top">
             <div><div class="card-sub">Adaptive protection</div><div class="adapt-head"><span class="adapt-level" id="adaptLevel">Normal</span></div></div>
@@ -417,13 +417,13 @@
           <div class="card" id="adminLocked">
             <div class="shield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5 19 6v5.5c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6z"/><rect x="9" y="10.5" width="6" height="5" rx="1"/><path d="M10.5 10.5V9a1.5 1.5 0 0 1 3 0v1.5"/></svg></div>
             <h2>Admin access</h2>
-            <p>Enter the admin code to pause rOS or change its controls.</p>
+            <p>Enter the admin code to pause cwOS or change its controls.</p>
             <div class="pins" id="pins"></div>
             <div class="keypad" id="keypad"></div>
             <div class="admin-msg" id="adminMsg" role="status"></div>
             <form class="teacher-form" id="teacherForm" autocomplete="off" hidden>
               <div class="tf-or"><span>Teacher?</span></div>
-              <p>Enter the class code from the rOS Console to pause rOS on this Chromebook for <b id="tfMin">50</b> minutes.</p>
+              <p>Enter the class code from the Classward Console to pause cwOS on this Chromebook for <b id="tfMin">50</b> minutes.</p>
               <div class="tf-row"><input class="field" id="teacherCode" inputmode="numeric" maxlength="6" placeholder="6-digit code" aria-label="Teacher code"><button class="btn primary" type="submit">Pause</button></div>
               <div class="admin-msg" id="teacherMsg" role="status"></div>
             </form>
@@ -449,7 +449,7 @@
 
           <div class="con-grid">
             <section class="card">
-              <div class="card-head"><div><h2 class="h" data-device>Pause rOS on this Chromebook</h2><p class="card-sub" id="pauseSub">Students browse with only the school filter while rOS is paused.</p></div></div>
+              <div class="card-head"><div><h2 class="h" data-device>Pause cwOS on this Chromebook</h2><p class="card-sub" id="pauseSub">Students browse with only the school filter while cwOS is paused.</p></div></div>
               <div class="pause-row" id="pauseRow">
                 <button class="btn" data-pause="15" type="button">15 minutes</button>
                 <button class="btn" data-pause="60" type="button">1 hour</button>
@@ -473,7 +473,7 @@
 
             <section class="card span2" id="itCard">
               <div class="card-head">
-                <div><h2 class="h">IT and deployment</h2><p class="card-sub">What to fix before rolling rOS out, worst first. Checked on this device.</p></div>
+                <div><h2 class="h">IT and deployment</h2><p class="card-sub">What to fix before rolling cwOS out, worst first. Checked on this device.</p></div>
                 <div class="it-actions">
                   <button class="btn sm" id="itCopy" type="button">Copy device report</button>
                   <button class="btn sm primary" id="itExport" type="button">Export as Google Admin policy</button>
@@ -482,21 +482,21 @@
               <div class="it-sum" id="itSum"></div>
               <div class="it-list" id="itList"></div>
               <div class="it-export" id="itExportBox" hidden>
-                <p class="fine">Paste this into Google Admin: <b>Devices › Chrome › Apps &amp; extensions › Users &amp; browsers</b>, choose rOS, then <b>Policy for extensions</b>. It has every switch, list and file type as set on this device. Add your own <code>adminCode</code>; it’s never exported.</p>
+                <p class="fine">Paste this into Google Admin: <b>Devices › Chrome › Apps &amp; extensions › Users &amp; browsers</b>, choose cwOS, then <b>Policy for extensions</b>. It has every switch, list and file type as set on this device. Add your own <code>adminCode</code>; it’s never exported.</p>
                 <textarea class="field mono" id="itJson" readonly spellcheck="false"></textarea>
                 <div class="it-actions"><button class="btn sm" id="itJsonCopy" type="button">Copy JSON</button><button class="btn sm" id="itJsonSave" type="button">Download .json</button></div>
               </div>
               <details class="it-rec">
-                <summary>Google Admin settings to pair with rOS</summary>
+                <summary>Google Admin settings to pair with cwOS</summary>
                 <div class="kbd-list it-rec-list">
                   <span>Incognito mode</span><b>Disallow incognito mode</b>
                   <span>Developer tools</span><b>Never allow use of built-in developer tools</b>
                   <span>Guest mode</span><b>Disable guest mode</b>
                   <span>Task manager</span><b>Block users from ending processes</b>
-                  <span>Apps and extensions</span><b>Block all, then allow rOS and your classroom tools</b>
+                  <span>Apps and extensions</span><b>Block all, then allow cwOS and your classroom tools</b>
                   <span>Browser history</span><b>Never allow deleting browser history</b>
                   <span>Google Search experience</span><b>Web (rolling out from early 2027)</b>
-                  <span>rOS itself</span><b>Force install + pin, from the custom update URL</b>
+                  <span>cwOS itself</span><b>Force install + pin, from the custom update URL</b>
                 </div>
               </details>
             </section>
@@ -510,7 +510,7 @@
             </section>
 
             <section class="card span2" id="brandCard">
-              <div class="card-head"><div><h2 class="h">School branding</h2><p class="card-sub">Your school’s logo beside the rOS logo, and your colors across rOS. Text colors are picked automatically so everything stays readable.</p></div></div>
+              <div class="card-head"><div><h2 class="h">School branding</h2><p class="card-sub">Your school’s logo beside the cwOS logo, and your colors across cwOS. Text colors are picked automatically so everything stays readable.</p></div></div>
               <div class="brand-grid">
                 <div class="brand-logo-col">
                   <form class="sn-form" id="snForm" autocomplete="off"><label for="snInput">School name</label><div class="sn-row"><input class="field" id="snInput" maxlength="80" placeholder="Your school"><button class="btn sm" type="submit">Save</button></div><p class="fine sn-note"></p></form>
@@ -537,7 +537,7 @@
 
             <section class="card span2" id="reqCard">
               <div class="card-head"><div><h2 class="h">Site requests</h2><p class="card-sub">What students see when they ask for a blocked site.</p></div></div>
-              <div class="seg" id="reqMode"><button data-v="sheet" type="button">rOS form → Google Sheet</button><button data-v="form" type="button">Google Form</button><button data-v="off" type="button">Off</button></div>
+              <div class="seg" id="reqMode"><button data-v="sheet" type="button">cwOS form → Google Sheet</button><button data-v="form" type="button">Google Form</button><button data-v="off" type="button">Off</button></div>
               <div class="req-pane" id="reqSheet">
                 <p class="fine" id="reqSheetStatus"></p>
                 <div class="sw-row slim"><div class="sw-txt"><b>Ask which class it’s for</b><span>Class or teacher, so the right person sees it.</span></div><button class="switch" type="button" role="switch" id="reqAskClass" aria-label="Ask which class it’s for"></button></div>
@@ -548,7 +548,7 @@
                   <input class="field" id="reqFormUrl" placeholder="Google Form link, or its pre-filled link" maxlength="500">
                   <button class="btn" type="submit">Read form</button>
                 </form>
-                <p class="fine">rOS opens the form with the student’s details already filled in. Match each question to what rOS should put there. If rOS can’t read the form, use <b>Get pre-filled link</b> in Google Forms, type <i>url</i>, <i>email</i>, <i>name</i>, <i>reason</i> or <i>class</i> into the matching questions, and paste that link.</p>
+                <p class="fine">cwOS opens the form with the student’s details already filled in. Match each question to what cwOS should put there. If cwOS can’t read the form, use <b>Get pre-filled link</b> in Google Forms, type <i>url</i>, <i>email</i>, <i>name</i>, <i>reason</i> or <i>class</i> into the matching questions, and paste that link.</p>
                 <div class="req-map" id="reqMap"></div>
                 <div class="code-actions" id="reqFormActions" hidden><button class="btn primary" id="reqSave" type="button">Save form</button><button class="btn" id="reqTest" type="button">Open a test</button></div>
               </div>
@@ -575,7 +575,7 @@
               <ul class="con-notes">
                 <li>Admin locks when Chrome restarts, whatever is left.</li>
                 <li>Five wrong codes lock the keypad for 5 minutes.</li>
-                <li>Admin unlocked in one rOS tab is unlocked in all of them.</li>
+                <li>Admin unlocked in one cwOS tab is unlocked in all of them.</li>
               </ul>
             </section>
 
@@ -587,7 +587,7 @@
         </div>
       </div>
 
-      <footer class="foot"><span id="updated"></span><span>rOS 2.11.0 · TheFarawayDev</span></footer>
+      <footer class="foot"><span id="updated"></span><span>cwOS 2.12.0 · TheFarawayDev</span></footer>
     </div>
 
     <!-- Right rail -->

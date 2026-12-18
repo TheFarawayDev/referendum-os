@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Referendum OS (rOS)",
-  "short_name": "rOS",
-  "version": "2.11.0",
-  "description": "Referendum OS: a managed layer for school Chromebooks. Per-group and per-student allowlists, AI Overviews hidden, proxy and cloaking blocks, Lockdown Browser friendly. By TheFarawayDev.",
+  "name": "Classward (cwOS)",
+  "short_name": "cwOS",
+  "version": "2.12.0",
+  "description": "Classward: a managed layer for school Chromebooks. Per-group and per-student allowlists, AI Overviews hidden, proxy and cloaking blocks, Lockdown Browser friendly. By TheFarawayDev.",
   "author": "TheFarawayDev",
   "minimum_chrome_version": "116",
   "permissions": [
@@ -150,7 +150,7 @@
     }
   ],
   "action": {
-    "default_title": "rOS",
+    "default_title": "cwOS",
     "default_popup": "popup.html"
   },
   "icons": {
@@ -165,7 +165,7 @@
         "default": "Alt+Shift+H",
         "chromeos": "Alt+Shift+H"
       },
-      "description": "Go to rOS home"
+      "description": "Go to cwOS home"
     },
     "ros-tabs": {
       "suggested_key": {
@@ -179,7 +179,7 @@
         "default": "Alt+Shift+Left",
         "chromeos": "Alt+Shift+Left"
       },
-      "description": "Go back (works on pages without the rOS bar)"
+      "description": "Go back (works on pages without the cwOS bar)"
     }
   },
   "oauth2": {

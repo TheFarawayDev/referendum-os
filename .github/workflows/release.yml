@@ -74,4 +74,4 @@ jobs:
           V: ${{ steps.v.outputs.version }}
         run: |
           gh release create "v${V}" build/referendum-os.crx build/referendum-os.zip build/updates.xml \
-            --title "rOS ${V}" --notes-file build/notes.md --latest
+            --title "cwOS ${V}" --notes-file build/notes.md --latest

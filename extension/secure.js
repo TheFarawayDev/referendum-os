@@ -1,12 +1,12 @@
-// rOS secure storage. By TheFarawayDev.
+// cwOS secure storage. By TheFarawayDev.
 //
-// Everything rOS saves on the device (activity logs, shortcuts, settings, the student's
+// Everything cwOS saves on the device (activity logs, shortcuts, settings, the student's
 // profile, cached class lists, admin changes) is encrypted with AES-GCM 256 before it is
 // written. The key is created on this device, kept in the extension's own IndexedDB as a
 // non-extractable CryptoKey (it can be used but never read or copied out), and is never
 // sent anywhere. Copying the storage to another device gives unreadable data.
 //
-// Works in the background service worker and in rOS pages: it sets self.rosSecure.
+// Works in the background service worker and in cwOS pages: it sets self.rosSecure.
 (() => {
   const DB = 'ros-secure';
   const STORE = 'keys';
@@ -38,7 +38,7 @@
         if (!key) {
           key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
           await idb('readwrite', (s) => s.put(key, KEY_ID));
-          // Another rOS page may have made one at the same moment: always use the stored one.
+          // Another cwOS page may have made one at the same moment: always use the stored one.
           key = (await idb('readonly', (s) => s.get(KEY_ID))) || key;
         }
         return key;

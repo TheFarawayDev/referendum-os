@@ -1,6 +1,6 @@
-// rOS Console. By TheFarawayDev.
+// Classward Console. By TheFarawayDev.
 //
-// Builds the Google Admin policy for rOS, and edits a school's own Google Sheet (lists, groups and
+// Builds the Google Admin policy for cwOS, and edits a school's own Google Sheet (lists, groups and
 // site requests) through the Sheet's Apps Script. Everything is saved in this browser only; the
 // only server it talks to is the school's own Sheet.
 import { checkLicense, teacherCode, TEACHER_WINDOW_MS } from './license.js';
@@ -95,7 +95,7 @@ function drawSteps() {
   $('navProg').textContent = n === 4 ? '✓' : `${n}/4`;
 }
 
-/* ---------- Settings: every switch, in rOS's own words ---------- */
+/* ---------- Settings: every switch, in cwOS's own words ---------- */
 let swFilter = '', swShow = 'all';
 const swVal = (s) => (typeof cfg.switches[s.key] === 'boolean' ? cfg.switches[s.key] : s.def);
 function renderSwitches() {
@@ -120,7 +120,7 @@ function renderSwitches() {
     });
     row.append(txt, t); list.append(row); shown++;
   }
-  if (!shown) list.append(el('div', 'empty', swShow === 'changed' ? 'Nothing changed. Every switch is on rOS’s default.' : 'No settings match.'));
+  if (!shown) list.append(el('div', 'empty', swShow === 'changed' ? 'Nothing changed. Every switch is on cwOS’s default.' : 'No settings match.'));
 }
 $('swFind').addEventListener('input', () => { swFilter = $('swFind').value.trim().toLowerCase(); renderSwitches(); });
 $('swShow').addEventListener('click', (e) => {
@@ -129,7 +129,7 @@ $('swShow').addEventListener('click', (e) => {
 });
 $('swReset').addEventListener('click', () => {
   if (!Object.keys(cfg.switches).length) return toast('Already on the defaults');
-  if (!confirm('Put every switch back to rOS’s defaults?')) return;
+  if (!confirm('Put every switch back to cwOS’s defaults?')) return;
   cfg.switches = {}; save(); renderSwitches(); toast('Back to defaults');
 });
 
@@ -152,7 +152,7 @@ $('adminCode').addEventListener('input', () => {
   $('adminCode').value = $('adminCode').value.replace(/\D/g, '').slice(0, 12);
   adminCode = $('adminCode').value;
   const weak = weakCode(adminCode);
-  $('codeHint').textContent = !adminCode ? 'Unlocks rOS on a Chromebook. Not saved in this browser: type it again each time you copy the policy.' : weak || 'Good. It goes into the policy, and isn’t saved in this browser.';
+  $('codeHint').textContent = !adminCode ? 'Unlocks cwOS on a Chromebook. Not saved in this browser: type it again each time you copy the policy.' : weak || 'Good. It goes into the policy, and isn’t saved in this browser.';
   $('codeHint').style.color = weak ? 'var(--warn)' : '';
   renderPolicy();
 });
@@ -177,7 +177,7 @@ function renderPins() {
     x.addEventListener('click', () => { cfg.pinned.splice(i, 1); save(); renderPins(); });
     row.append(l, u, x); box.append(row);
   });
-  if (!(cfg.pinned || []).length) box.append(el('p', 'hint', 'No pins yet. rOS shows popular approved sites instead.'));
+  if (!(cfg.pinned || []).length) box.append(el('p', 'hint', 'No pins yet. cwOS shows popular approved sites instead.'));
 }
 $('pinAdd').addEventListener('click', () => { (cfg.pinned = cfg.pinned || []).push({ label: '', url: 'https://' }); renderPins(); });
 
@@ -254,7 +254,7 @@ function renderPolicy() {
 }
 $('polCopy').addEventListener('click', () => { copy($('polJson').value, 'Policy copied. Paste it into Policy for extensions.'); markDone('policy'); });
 $('polSave').addEventListener('click', () => {
-  const a = Object.assign(el('a'), { href: URL.createObjectURL(new Blob([$('polJson').value + '\n'], { type: 'application/json' })), download: 'rOS-policy.json' });
+  const a = Object.assign(el('a'), { href: URL.createObjectURL(new Blob([$('polJson').value + '\n'], { type: 'application/json' })), download: 'cwOS-policy.json' });
   document.body.append(a); a.click(); a.remove(); markDone('policy');
 });
 
@@ -280,15 +280,15 @@ $('importFile').addEventListener('change', async () => {
     }
     cfg = next; save(); renderSwitches(); renderSites(); renderPlan(); markDone('settings');
     toast(`Imported ${Object.keys(raw).length} settings`); go('settings');
-  } catch { toast('That file isn’t rOS policy JSON.'); }
+  } catch { toast('That file isn’t cwOS policy JSON.'); }
 });
 
 /* ---------- Link a Google Sheet ---------- */
 let sheet = null;          // { tabs, requests, name }
 async function api(action, extra = {}) {
   const res = await fetch(link.sheet, { method: 'POST', body: JSON.stringify({ action, key: link.key, ...extra }) });
-  const j = await res.json().catch(() => ({ ok: false, error: 'not rOS' }));
-  if (!j.ok) throw new Error(j.error === 'key' ? 'The console key was refused. Open the Console again from the Sheet: rOS › Open rOS Console.' : j.error === 'unknown action' ? 'This Sheet has an older rOS script. Paste the new one from Link a Sheet and deploy a new version.' : j.error || 'The Sheet didn’t answer.');
+  const j = await res.json().catch(() => ({ ok: false, error: 'not cwOS' }));
+  if (!j.ok) throw new Error(j.error === 'key' ? 'The console key was refused. Open the Console again from the Sheet: cwOS › Open Classward Console.' : j.error === 'unknown action' ? 'This Sheet has an older cwOS script. Paste the new one from Link a Sheet and deploy a new version.' : j.error || 'The Sheet didn’t answer.');
   return j;
 }
 async function linkSheet(url, key, quiet) {
@@ -325,14 +325,14 @@ $('linkGo').addEventListener('click', () => {
     if (!h.get('sheet') || !h.get('key')) throw 0;
     linkSheet(h.get('sheet'), h.get('key'));
     $('linkPaste').value = '';
-  } catch { toast('Paste the whole link from rOS › Open rOS Console.'); }
+  } catch { toast('Paste the whole link from cwOS › Open Classward Console.'); }
 });
 $('unlink').addEventListener('click', () => {
   if (!confirm('Unlink this Sheet? Its address leaves the policy, so Chromebooks stop reading its lists once you paste the new policy.')) return;
   link = null; sheet = null; store.set('link', null); drawLink(); renderPolicy(); toast('Unlinked');
 });
 $('linkRefresh').addEventListener('click', () => loadSheet());
-$('copyScript').addEventListener('click', async () => copy(await (await fetch('Code.gs')).text(), 'rOS script copied. Paste it into Apps Script.'));
+$('copyScript').addEventListener('click', async () => copy(await (await fetch('Code.gs')).text(), 'cwOS script copied. Paste it into Apps Script.'));
 
 /* ---------- Groups and lists ---------- */
 const TABS = {
@@ -340,8 +340,8 @@ const TABS = {
   Assignments: { cols: ['Who', 'Group'], help: 'Who gets each group: a student’s email, @school.org for a whole domain, or * for everyone.' },
   Students: { cols: ['Email', 'Domain'], help: 'Extra sites for one student.' },
   Blocked: { cols: ['Domain'], help: 'Blocked for everyone, even if a group allows it.' },
-  Pinned: { cols: ['Label', 'URL'], help: 'Tiles on rOS Home. Links must start with https://.' },
-  Roster: { cols: ['Email', 'Name', 'Photo URL'], help: 'Optional. The name rOS greets each student by, if it isn’t their Google name.' }
+  Pinned: { cols: ['Label', 'URL'], help: 'Tiles on cwOS Home. Links must start with https://.' },
+  Roster: { cols: ['Email', 'Name', 'Photo URL'], help: 'Optional. The name cwOS greets each student by, if it isn’t their Google name.' }
 };
 let tab = 'Groups', rows = [], dirty = false, rowFilter = '';
 const dirtyTab = () => dirty;

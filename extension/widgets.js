@@ -1,5 +1,5 @@
-// rOS Home widgets: add, remove and arrange widgets under the search bar.
-// The search bar stays put. Everything else is a widget: rOS's own sections (your apps,
+// cwOS Home widgets: add, remove and arrange widgets under the search bar.
+// The search bar stays put. Everything else is a widget: cwOS's own sections (your apps,
 // counters, recent pages, downloads, more sites) and 60 more. Widget data (notes, to-dos,
 // schedules...) is kept encrypted on the device. By TheFarawayDev.
 (() => {
@@ -136,21 +136,21 @@
   const daysUntil = (d) => Math.ceil((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5);
 
   /* ---------- the widgets ---------- */
-  // size: s = 1 column, m = 2 columns, l = full width. builtin: an existing rOS section moved in.
+  // size: s = 1 column, m = 2 columns, l = full width. builtin: an existing cwOS section moved in.
   const W = [];
   const def = (id, name, cat, size, desc, render, extra = {}) => W.push({ id, name, cat, size, desc, render, ...extra });
 
-  // rOS's own sections
-  def('apps', 'Your apps', 'rOS', 'l', 'Pinned apps and your shortcuts.', null, { builtin: true });
-  def('stat-sites', 'Approved sites count', 'rOS', 's', 'How many sites you can open.', null, { builtin: true });
-  def('stat-blocked', 'Blocked today', 'rOS', 's', 'Sites blocked today.', null, { builtin: true });
-  def('stat-visited', 'Pages visited today', 'rOS', 's', 'How many pages you opened today.', null, { builtin: true });
-  def('stat-protection', 'Protection', 'rOS', 's', 'How many protections are on.', null, { builtin: true });
-  def('recent', 'Jump back in', 'rOS', 'm', 'Pages you opened recently.', null, { builtin: true });
-  def('downloads', 'Recent downloads', 'rOS', 'm', 'Files you downloaded.', null, { builtin: true });
-  def('moresites', 'More approved sites', 'rOS', 'l', 'A few more sites you can open.', null, { builtin: true });
+  // cwOS's own sections
+  def('apps', 'Your apps', 'cwOS', 'l', 'Pinned apps and your shortcuts.', null, { builtin: true });
+  def('stat-sites', 'Approved sites count', 'cwOS', 's', 'How many sites you can open.', null, { builtin: true });
+  def('stat-blocked', 'Blocked today', 'cwOS', 's', 'Sites blocked today.', null, { builtin: true });
+  def('stat-visited', 'Pages visited today', 'cwOS', 's', 'How many pages you opened today.', null, { builtin: true });
+  def('stat-protection', 'Protection', 'cwOS', 's', 'How many protections are on.', null, { builtin: true });
+  def('recent', 'Jump back in', 'cwOS', 'm', 'Pages you opened recently.', null, { builtin: true });
+  def('downloads', 'Recent downloads', 'cwOS', 'm', 'Files you downloaded.', null, { builtin: true });
+  def('moresites', 'More approved sites', 'cwOS', 'l', 'A few more sites you can open.', null, { builtin: true });
 
-  def('sitecheck', 'Check a site', 'rOS', 'm', 'See if a site opens, and why.', (b, ctx) => {
+  def('sitecheck', 'Check a site', 'cwOS', 'm', 'See if a site opens, and why.', (b, ctx) => {
     const out = h('p', { class: 'w-note' });
     const inp = input({ placeholder: 'e.g. desmos.com', maxlength: 300 });
     const run = async () => {
@@ -161,7 +161,7 @@
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
     b.append(row(inp, btn('Check', run)), out);
   });
-  def('tabs', 'Open tabs', 'rOS', 'm', 'Switch to a tab.', (b, ctx) => {
+  def('tabs', 'Open tabs', 'cwOS', 'm', 'Switch to a tab.', (b, ctx) => {
     const list = h('div', { class: 'w-list' });
     const draw = async () => {
       const tabs = await chrome.tabs.query({ currentWindow: true }).catch(() => []);
@@ -172,15 +172,15 @@
     b.append(list);
     return { update: draw };
   });
-  def('bookmarks', 'Bookmarks', 'rOS', 'm', 'Your newest bookmarks.', (b, ctx) => {
+  def('bookmarks', 'Bookmarks', 'cwOS', 'm', 'Your newest bookmarks.', (b, ctx) => {
     const list = h('div', { class: 'w-list' });
     chrome.bookmarks.getRecent(6).then((bm) => {
       list.replaceChildren(...(bm.length ? bm.map((x) => h('a', { class: 'w-item', href: x.url }, h('img', { src: ctx.favicon(x.url), alt: '' }), h('span', { text: x.title || x.url })))
-        : [h('p', { class: 'w-note', text: 'No bookmarks yet. Use the star on the rOS bar.' })]));
+        : [h('p', { class: 'w-note', text: 'No bookmarks yet. Use the star on the cwOS bar.' })]));
     }).catch(() => {});
     b.append(list);
   });
-  def('mostvisited', 'Most visited today', 'rOS', 'm', 'The sites you used most today.', (b, ctx) => {
+  def('mostvisited', 'Most visited today', 'cwOS', 'm', 'The sites you used most today.', (b, ctx) => {
     const list = h('div', { class: 'w-list' });
     const draw = async () => {
       const items = await chrome.history.search({ text: '', startTime: new Date().setHours(0, 0, 0, 0), maxResults: 300 }).catch(() => []);
@@ -194,12 +194,12 @@
     b.append(list);
     return { update: draw };
   });
-  def('groups', 'Your groups', 'rOS', 's', 'The class groups you’re in.', (b, ctx) => {
+  def('groups', 'Your groups', 'cwOS', 's', 'The class groups you’re in.', (b, ctx) => {
     const draw = () => { const g = ctx.state().groups; b.replaceChildren(g.length ? h('div', { class: 'w-chips' }, g.map((x) => h('span', { class: 'tag baby', text: x }))) : h('p', { class: 'w-note', text: 'Not in any groups.' })); };
     draw();
     return { update: draw };
   });
-  def('activity', 'Recent blocks', 'rOS', 'm', 'What rOS blocked lately.', (b, ctx) => {
+  def('activity', 'Recent blocks', 'cwOS', 'm', 'What cwOS blocked lately.', (b, ctx) => {
     const draw = () => {
       const log = (ctx.data().blockLog || []).slice(0, 5);
       b.replaceChildren(log.length ? h('div', { class: 'w-list' }, log.map((x) => h('div', { class: 'w-item' }, h('span', { text: x.host }), h('small', { text: ctx.ago(x.at) })))) : h('p', { class: 'w-note', text: 'Nothing blocked lately.' }));
@@ -207,12 +207,12 @@
     draw();
     return { update: draw };
   });
-  def('adaptive', 'Protection level', 'rOS', 's', 'Normal, Heightened or Strict.', (b, ctx) => {
-    const draw = () => { const ad = ctx.state().adaptive || { level: 0 }; b.replaceChildren(h('div', { class: 'w-big', text: ['Normal', 'Heightened', 'Strict'][ad.level || 0] }), h('p', { class: 'w-note', text: ad.level ? 'Goes back to normal on its own.' : 'No recent attempts to get around rOS.' })); };
+  def('adaptive', 'Protection level', 'cwOS', 's', 'Normal, Heightened or Strict.', (b, ctx) => {
+    const draw = () => { const ad = ctx.state().adaptive || { level: 0 }; b.replaceChildren(h('div', { class: 'w-big', text: ['Normal', 'Heightened', 'Strict'][ad.level || 0] }), h('p', { class: 'w-note', text: ad.level ? 'Goes back to normal on its own.' : 'No recent attempts to get around cwOS.' })); };
     draw();
     return { update: draw };
   });
-  def('battery', 'Battery', 'rOS', 's', 'Charge level, time left and battery saver.', (b, ctx) => {
+  def('battery', 'Battery', 'cwOS', 's', 'Charge level, time left and battery saver.', (b, ctx) => {
     const cell = h('div', { class: 'w-batt' }), big = h('div', { class: 'w-big' }), note = h('p', { class: 'w-note' });
     const saver = btn('Battery saver', async () => { const st = await ctx.send({ type: 'qsGet' }); await ctx.send({ type: 'qsSet', key: 'saver', value: !(st && st.saver) }); sync(); });
     const sync = async () => { const st = await ctx.send({ type: 'qsGet' }); saver.classList.toggle('primary', !!(st && st.saver)); saver.textContent = st && st.saver ? 'Battery saver on' : 'Battery saver'; };
@@ -232,7 +232,7 @@
       ['levelchange', 'chargingchange', 'dischargingtimechange', 'chargingtimechange'].forEach((ev) => bt.addEventListener(ev, draw));
     });
   });
-  def('quick', 'Quick settings', 'rOS', 'm', 'Battery saver, night light, keep screen on, mute, screenshots and network.', (b, ctx) => {
+  def('quick', 'Quick settings', 'cwOS', 'm', 'Battery saver, night light, keep screen on, mute, screenshots and network.', (b, ctx) => {
     if (!self.rosQS) { b.append(h('p', { class: 'w-note', text: 'Not available.' })); return; }
     b.classList.add('w-qs');
     const opts = { beforeShot: () => {}, notify: (t) => ctx.toast(t) };
@@ -242,7 +242,7 @@
     draw();
     return { destroy: () => chrome.storage.onChanged.removeListener(onChange) };
   });
-  def('network', 'Connection', 'rOS', 's', 'Online status and speed.', (b) => {
+  def('network', 'Connection', 'cwOS', 's', 'Online status and speed.', (b) => {
     const big = h('div', { class: 'w-big' }), note = h('p', { class: 'w-note' });
     const test = async () => {
       if (!navigator.onLine) { big.textContent = 'Offline'; note.textContent = 'Saved lists still apply.'; return; }
@@ -472,7 +472,7 @@
     draw();
   });
   def('word', 'Word of the day', 'School', 's', 'A new vocabulary word each day.', (b) => { const [w, m] = WORDS[dayIndex() % WORDS.length]; b.append(h('div', { class: 'w-big', text: w }), h('p', { class: 'w-note', text: m })); });
-  def('streak', 'Study streak', 'School', 's', 'Days in a row you’ve opened rOS.', (b, ctx, d) => {
+  def('streak', 'Study streak', 'School', 's', 'Days in a row you’ve opened cwOS.', (b, ctx, d) => {
     d.days = d.days || [];
     if (!d.days.includes(today())) { d.days.push(today()); d.days = d.days.slice(-400); ctx.save(); }
     let s = 0; const c = new Date();
@@ -745,7 +745,7 @@
   });
 
   const DEFAULT_LAYOUT = ['apps', 'stat-sites', 'stat-blocked', 'stat-visited', 'stat-protection', 'recent', 'downloads', 'moresites'];
-  const CATS = ['rOS', 'Time', 'School', 'Math & science', 'Computer science', 'Fun', 'Wellbeing'];
+  const CATS = ['cwOS', 'Time', 'School', 'Math & science', 'Computer science', 'Fun', 'Wellbeing'];
   const BY_ID = Object.fromEntries(W.map((w) => [w.id, w]));
 
   /* ---------- layout, edit mode and the Customize Home panel ---------- */
@@ -756,7 +756,7 @@
   const GRIP = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
   // One glyph and tint per category, used in the panel.
   const CAT_ICON = {
-    'rOS': '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/>',
+    'cwOS': '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/>',
     'Time': '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     'School': '<path d="M3 9 12 5l9 4-9 4z"/><path d="M7 11v4.5c3 2 7 2 10 0V11"/>',
     'Math & science': '<path d="M5 7h6M8 4v6M13.5 7H19M5 16.5l5 0M14 14l5 5M19 14l-5 5"/>',
@@ -765,7 +765,7 @@
     'Wellbeing': '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
     'All': '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'
   };
-  const CAT_HUE = { 'rOS': 205, 'Time': 38, 'School': 145, 'Math & science': 265, 'Computer science': 180, 'Fun': 330, 'Wellbeing': 100, 'All': 215 };
+  const CAT_HUE = { 'cwOS': 205, 'Time': 38, 'School': 145, 'Math & science': 265, 'Computer science': 180, 'Fun': 330, 'Wellbeing': 100, 'All': 215 };
   const ico = (cat) => h('span', { class: 'wd-ico', style: `--hue:${CAT_HUE[cat] ?? 215}`, html: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${CAT_ICON[cat] || CAT_ICON.All}</svg>` });
 
   // Sizes can be changed per widget; wide built-ins (your apps, more sites) stay medium or wide.

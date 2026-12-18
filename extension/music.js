@@ -1,6 +1,6 @@
-// rOS music settings for Spotify, YouTube Music, Apple Music and Amazon Music web players:
+// cwOS music settings for Spotify, YouTube Music, Apple Music and Amazon Music web players:
 // hide explicit songs (and skip one if it starts playing) and hide lyrics.
-// These players mark explicit tracks with an "Explicit" badge, which is what rOS looks for.
+// These players mark explicit tracks with an "Explicit" badge, which is what cwOS looks for.
 // By TheFarawayDev.
 (() => {
   const BADGE = '[aria-label="Explicit" i], [title="Explicit" i], [data-testid="explicit-badge"], .explicit-badge, [aria-label^="Explicit " i][role="img"]';

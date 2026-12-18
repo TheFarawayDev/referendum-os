@@ -1,6 +1,6 @@
 name: Website and Console
 
-# Publishes the rOS website and the rOS Console to GitHub Pages:
+# Publishes the cwOS website and the Classward Console to GitHub Pages:
 #   https://thefarawaydev.github.io/referendum-os/          (website)
 #   https://thefarawaydev.github.io/referendum-os/console/  (Console)
 on:

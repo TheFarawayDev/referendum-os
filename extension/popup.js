@@ -1,5 +1,5 @@
-// rOS mini window: opens from rOS's button in Chrome's toolbar. Shows whether rOS is on,
-// whether the current page is allowed, checks any site, and jumps into rOS. Admins can
+// cwOS mini window: opens from cwOS's button in Chrome's toolbar. Shows whether cwOS is on,
+// whether the current page is allowed, checks any site, and jumps into cwOS. Admins can
 // unlock, pause, resume and lock from here. By TheFarawayDev.
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -9,7 +9,7 @@
   let data = null;
   let activeTab = null;
 
-  // Open (or switch to) the rOS tab in this window, at the given page.
+  // Open (or switch to) the cwOS tab in this window, at the given page.
   async function openView(view) {
     const url = `${HOME}?noboot=1#${view}`;
     try {
@@ -32,14 +32,14 @@
     try { [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true }); } catch {}
     const url = activeTab && (activeTab.url || activeTab.pendingUrl) || '';
     let target = url, host = '';
-    // On rOS's blocked page, talk about the site that was blocked.
+    // On cwOS's blocked page, talk about the site that was blocked.
     const m = url.match(/blocked\.html#!([a-z]+)!(.*)$/);
     if (m) { try { target = decodeURIComponent(m[2]); } catch { target = m[2]; } }
     try { host = new URL(target).hostname.replace(/^www\./, ''); } catch {}
     if (url.startsWith(HOME) || (!m && url.startsWith(chrome.runtime.getURL('')))) {
-      $('ppHost').textContent = 'rOS';
+      $('ppHost').textContent = 'cwOS';
       $('ppVerdict').className = 'tag baby'; $('ppVerdict').textContent = 'Home';
-      $('ppWhy').textContent = 'You’re on rOS home.';
+      $('ppWhy').textContent = 'You’re on cwOS home.';
       return;
     }
     if (!/^https?:/.test(target)) {
@@ -70,7 +70,7 @@
 
   function renderStatus() {
     const st = data.state;
-    $('ppOrg').textContent = st.orgName || 'Referendum OS';
+    $('ppOrg').textContent = st.orgName || 'Classward';
     const pill = $('ppPill');
     pill.className = 'pill' + (st.paused ? ' paused' : st.mode === 'enforce' ? '' : ' audit');
     $('ppPillText').textContent = st.paused ? 'Paused' : st.mode === 'enforce' ? 'Protected' : 'Audit mode';
@@ -113,10 +113,10 @@
   $('ppCodeIn').addEventListener('input', () => { $('ppCodeIn').value = $('ppCodeIn').value.replace(/\D/g, ''); });
   document.querySelectorAll('[data-pause]').forEach((b) => b.addEventListener('click', async () => {
     await send({ type: 'pause', minutes: Number(b.dataset.pause) });
-    $('ppMsg').className = 'status-msg ok'; $('ppMsg').textContent = `rOS paused for ${b.dataset.pause === '60' ? 'an hour' : '15 minutes'}.`;
+    $('ppMsg').className = 'status-msg ok'; $('ppMsg').textContent = `cwOS paused for ${b.dataset.pause === '60' ? 'an hour' : '15 minutes'}.`;
     load();
   }));
-  $('ppResume').addEventListener('click', async () => { await send({ type: 'resume' }); $('ppMsg').className = 'status-msg ok'; $('ppMsg').textContent = 'rOS is back on.'; load(); });
+  $('ppResume').addEventListener('click', async () => { await send({ type: 'resume' }); $('ppMsg').className = 'status-msg ok'; $('ppMsg').textContent = 'cwOS is back on.'; load(); });
   $('ppLock').addEventListener('click', async () => { await send({ type: 'adminLock' }); $('ppMsg').className = 'status-msg'; $('ppMsg').textContent = 'Admin locked.'; load(); });
 
   function renderBrand() {
@@ -136,6 +136,6 @@
     renderStatus();
     renderAdmin();
   }
-  $('ppVer').textContent = `rOS ${chrome.runtime.getManifest().version.replace(/\.0$/, '')}`;
+  $('ppVer').textContent = `cwOS ${chrome.runtime.getManifest().version.replace(/\.0$/, '')}`;
   load().then(renderSite);
 })();

@@ -1,4 +1,4 @@
-// rOS policy logic. Pure functions only, so it can be tested outside Chrome.
+// cwOS policy logic. Pure functions only, so it can be tested outside Chrome.
 // By TheFarawayDev.
 
 // Infrastructure every Chromebook needs: Google sign-in and Workspace,
@@ -10,13 +10,13 @@ export const CORE_ALLOW = [
 ];
 
 // Classroom-management and filter vendors. Their extensions keep working under
-// rOS, so their block pages, sign-ins and teacher tools must load.
+// cwOS, so their block pages, sign-ins and teacher tools must load.
 export const VENDOR_DOMAINS = [
   'lightspeedsystems.com', 'lightspeedsystems.app', 'goguardian.com', 'securly.com',
   'hapara.com', 'linewize.net', 'gaggle.net', 'iboss.com'
 ];
 
-// Pages rOS must never touch or overlay: LockDown Browser and vendor tools.
+// Pages cwOS must never touch or overlay: LockDown Browser and vendor tools.
 export const HANDS_OFF_DOMAINS = ['respondus.com', 'respondus2.com', ...VENDOR_DOMAINS];
 
 // Common school sites, allowed by default. Turn off with useDefaultSites: false.
@@ -100,12 +100,12 @@ export const CS_GROUP_SITES = [
   'uscyberpatriot.org', 'nationalcyberleague.org', 'cyberskyline.com', 'ctftime.org', 'cryptohack.org', 'owasp.org',
   'portswigger.net', 'nist.gov', 'cisa.gov', 'sans.org', 'cybrary.it', 'wireshark.org', 'virustotal.com',
   'haveibeenpwned.com', 'cryptii.com', 'dcode.fr', 'gchq.github.io', 'immersivelabs.com', 'cyberinnovationcenter.org',
-  // Students' own projects (checked by rOS for games and proxies)
+  // Students' own projects (checked by cwOS for games and proxies)
   'github.io', 'replit.app', 'replit.dev', 'repl.co', 'glitch.me', 'vercel.app', 'netlify.app', 'pages.dev',
   'web.app', 'firebaseapp.com', 'csb.app', 'stackblitz.io'
 ];
 // Free hosts where anyone can publish a page. When they're allowed (CS Group, or a school
-// list), rOS scans them for games and proxies and blocks unapproved sites embedded in them.
+// list), cwOS scans them for games and proxies and blocks unapproved sites embedded in them.
 export const PROJECT_HOSTS = ['github.io', 'replit.app', 'replit.dev', 'repl.co', 'glitch.me', 'vercel.app', 'netlify.app',
   'pages.dev', 'web.app', 'firebaseapp.com', 'csb.app', 'stackblitz.io', 'codepen.io', 'cdpn.io', 'jsfiddle.net', 'onrender.com',
   'herokuapp.com', 'workers.dev', 'surge.sh', 'neocities.org', 'weebly.com', 'wixsite.com', 'carrd.co', 'sites.google.com'];
@@ -396,7 +396,7 @@ export const AI_VIEWS = ['50', '51', '56', '57', '58'];
 export const AI_VIEW_URL_RE = '^https://(www\\.)?google\\.[a-z.]+/search\\?([^#]*&)?udm=5[01678]([&#].*)?$';
 export const RULE_IDS = { BLOCK_ALL: 1, ALLOW: 2, ALWAYS_BLOCK: 3, PROXIES: 4, YT_RESTRICT: 5, TRANSLATE: 6, STRICT_BING: 7, STRICT_DDG: 8, STRICT_YAHOO: 9, DOWNLOADS: 10, PROXY_CODE: 20, EMBEDS: 50, PROXY_URL: 60, PROXY_PATH: 65, LOOPHOLES: 70, AI_MODE: 79, GOOGLE_WEB: 80, GOOGLE_SAFE: 81, GOOGLE_DONE: 82, YT_EMBED_TOP: 90, YT_EMBED_FRAME: 91, YT_FRONTENDS: 92, YT_STREAM: 93, YT_EMBED_LIST: 94 };
 
-// Google pages that work as ways around rOS. google.com has to stay open for Search,
+// Google pages that work as ways around cwOS. google.com has to stay open for Search,
 // Docs and sign-in, so these are closed one by one (switch: closeGoogleLoopholes).
 export const GOOGLE_LOOPHOLES = [
   // Google Lens: image search and "ask about this" answers, homework help
@@ -546,7 +546,7 @@ export function resolveFileTypes(cfg = {}, local = {}) {
   return [...set].filter((t) => /^[a-z0-9]{1,8}$/.test(t)).sort();
 }
 
-/** What the school (Admin policy, or rOS defaults) sets for each switch, before any change made on a device. */
+/** What the school (Admin policy, or cwOS defaults) sets for each switch, before any change made on a device. */
 export function schoolSwitches(cfg = {}) {
   cfg = cfg || {};
   const sw = {};
@@ -699,7 +699,7 @@ export function resolve(cfg = {}, email = '', remote = null, runtime = {}) {
 
   const now = typeof runtime.now === 'number' ? runtime.now : Date.now();
 
-  // Adaptive protection: repeated attempts to get around rOS tighten things for a while.
+  // Adaptive protection: repeated attempts to get around cwOS tighten things for a while.
   const score = sw.adaptiveProtection ? adaptiveScore(runtime.attempts, now) : 0;
   const level = adaptiveLevel(score);
   if (level >= 1) { sw.scanStudentPages = true; sw.blockBypassSearches = true; sw.blockLookalikes = true; sw.blockHiddenEmbeds = true; }
@@ -764,7 +764,7 @@ export function isAllowed(state, url) {
 }
 
 /* ---------- Adaptive protection ---------- */
-// Points for each kind of attempt to get around rOS. Normal blocks (a site that just
+// Points for each kind of attempt to get around cwOS. Normal blocks (a site that just
 // isn't on the list) don't count: students hit those by accident all the time.
 export const ATTEMPT_POINTS = { proxy: 3, cloak: 3, vpn: 2, games: 2, unenroll: 4, search: 1, system: 1, loophole: 1, shortcut: 1 };
 export const ADAPTIVE_HALF_LIFE_H = 12;      // points fade by half every 12 hours
@@ -844,7 +844,7 @@ export function findLookalike(host, allowed) {
 /* ---------- Searches for ways around the filter ---------- */
 // Matched against Google and YouTube searches. Kept specific so normal research
 // ("proxy war", "VPN definition", "how do firewalls work") isn't caught.
-export const BYPASS_SEARCH_RE = /\b(unblock(ed|er|ing)?\s+(games?|sites?|websites?|youtube|tiktok|discord|instagram|roblox|minecraft|everything|proxy|links?)|(games?|sites?|proxy|proxies|links?)\s+unblocked(?!\s+by)|unblocked\s*\d+|\b[\w.]+\s+unblocked(\s+(\d+|games?|online|free|at\s+school|for\s+school|wtf|ez))?\s*$|(bypass|get\s+(around|past)|disable|turn\s+off|uninstall|remove|kill|break|hack|delete|escape|evade|trick)\s+(the\s+|my\s+|a\s+)?(go\s*guardian|lightspeed|securly|hapara|linewize|gaggle|iboss|aristotle|blocksi|contentkeeper|cisco\s+umbrella|rOS|referendum(\s*os)?|school\s+(filter|blocker|block|wi-?fi|chromebook|admin|restrictions?)|chromebook\s+(filter|restrictions?|admin)|web\s*filter|content\s+filter|extension|admin\s+(block|restrictions?)|blocker|filter)|(proxy|proxies|vpn|unblocker)\s+(for|on|at|that\s+works\s+(on|at))\s+(school|chromebooks?|school\s+chromebooks?)|school\s*(proxy|proxies|vpn|unblocker|bypass)|(classroom|class)\s*6x|\b(ubg|ugs)\s*\d*\b|(chromebook|school\s+laptop)\s+(jailbreak|exploit|unenroll(ment)?|hack|devmode|dev\s+mode)|unenroll(ing)?\s+(a\s+|my\s+)?(school\s+)?chromebook|\b(sh1mmer|shimmer\s+exploit|ltbeef|ricemmer|badrecovery|e-?halcyon|kv5|cryptosmite|br1ck|icarus\s+exploit)\b|(titanium\s*network|holy\s*unblocker|interstellar\s+proxy|doge\s+unblocker|ultraviolet\s+proxy|rammerhead|womginx|alloy\s+proxy|incognito\s+proxy|space\s+proxy|nebula\s+proxy|kazwire|metallic\s+proxy))/i;
+export const BYPASS_SEARCH_RE = /\b(unblock(ed|er|ing)?\s+(games?|sites?|websites?|youtube|tiktok|discord|instagram|roblox|minecraft|everything|proxy|links?)|(games?|sites?|proxy|proxies|links?)\s+unblocked(?!\s+by)|unblocked\s*\d+|\b[\w.]+\s+unblocked(\s+(\d+|games?|online|free|at\s+school|for\s+school|wtf|ez))?\s*$|(bypass|get\s+(around|past)|disable|turn\s+off|uninstall|remove|kill|break|hack|delete|escape|evade|trick)\s+(the\s+|my\s+|a\s+)?(go\s*guardian|lightspeed|securly|hapara|linewize|gaggle|iboss|aristotle|blocksi|contentkeeper|cisco\s+umbrella|cwOS|classward|rOS|referendum(\s*os)?|school\s+(filter|blocker|block|wi-?fi|chromebook|admin|restrictions?)|chromebook\s+(filter|restrictions?|admin)|web\s*filter|content\s+filter|extension|admin\s+(block|restrictions?)|blocker|filter)|(proxy|proxies|vpn|unblocker)\s+(for|on|at|that\s+works\s+(on|at))\s+(school|chromebooks?|school\s+chromebooks?)|school\s*(proxy|proxies|vpn|unblocker|bypass)|(classroom|class)\s*6x|\b(ubg|ugs)\s*\d*\b|(chromebook|school\s+laptop)\s+(jailbreak|exploit|unenroll(ment)?|hack|devmode|dev\s+mode)|unenroll(ing)?\s+(a\s+|my\s+)?(school\s+)?chromebook|\b(sh1mmer|shimmer\s+exploit|ltbeef|ricemmer|badrecovery|e-?halcyon|kv5|cryptosmite|br1ck|icarus\s+exploit)\b|(titanium\s*network|holy\s*unblocker|interstellar\s+proxy|doge\s+unblocker|ultraviolet\s+proxy|rammerhead|womginx|alloy\s+proxy|incognito\s+proxy|space\s+proxy|nebula\s+proxy|kazwire|metallic\s+proxy))/i;
 export const UNENROLL_RE = /(unenroll|sh1mmer|ltbeef|ricemmer|badrecovery|e-?halcyon|kv5|cryptosmite|br1ck|icarus\s+exploit|jailbreak|devmode|dev\s+mode)/i;
 
 /* ---------- Proxy addresses ---------- */
@@ -878,16 +878,16 @@ export function explainUrl(state, input, extBase = 'chrome-extension://x/') {
   let url;
   try { url = new URL(raw); } catch { return { verdict: 'blocked', title: 'That isn\u2019t a web address', detail: 'Type a site like khanacademy.org.' }; }
   const sw = state.switches || {};
-  if (state.paused) return { verdict: 'allowed', title: 'rOS is paused', detail: 'Everything opens until the pause ends.' };
+  if (state.paused) return { verdict: 'allowed', title: 'cwOS is paused', detail: 'Everything opens until the pause ends.' };
   if (!/^https?:$/.test(url.protocol)) {
     const to = tabRedirect(url.href, state, extBase);
     return to && to.includes('blocked.html')
-      ? { verdict: 'blocked', title: 'Browser page', detail: 'Chrome\u2019s own pages, files and code views are locked in rOS.' }
-      : { verdict: 'allowed', title: 'Opens inside rOS', detail: 'rOS shows its own version of this page.' };
+      ? { verdict: 'blocked', title: 'Browser page', detail: 'Chrome\u2019s own pages, files and code views are locked in cwOS.' }
+      : { verdict: 'allowed', title: 'Opens inside cwOS', detail: 'cwOS shows its own version of this page.' };
   }
   const host = url.hostname.toLowerCase().replace(/^www\./, '');
   const audit = state.mode !== 'enforce';
-  const block = (title, detail) => audit ? { verdict: 'audit', title: 'Would be blocked: ' + title, detail: detail + ' rOS is in audit mode, so it only records this.' } : { verdict: 'blocked', title, detail };
+  const block = (title, detail) => audit ? { verdict: 'audit', title: 'Would be blocked: ' + title, detail: detail + ' cwOS is in audit mode, so it only records this.' } : { verdict: 'blocked', title, detail };
   if (sw.blockProxies && inList(host, PROXY_DOMAINS)) return block('Known proxy site', 'Proxies are used to get around school filters.');
   if (state.blocked.some((d) => domainMatches(host, d))) {
     if (sw.blockAiChat && inList(host, DEFAULT_RESTRICTED)) return block('AI chat site', 'AI chat sites are restricted by your school.');
@@ -900,7 +900,7 @@ export function explainUrl(state, input, extBase = 'chrome-extension://x/') {
   if (state.allowed.some((d) => domainMatches(host, d))) {
     if (inList(host, CORE_ALLOW)) return { verdict: 'allowed', title: 'Always allowed', detail: 'Google, LockDown Browser and sign-in pages always open.' };
     if (inList(host, VENDOR_DOMAINS)) return { verdict: 'allowed', title: 'Classroom tool', detail: 'Filter and classroom-management tools always load.' };
-    if (sw.defaultSites && inList(host, DEFAULT_SITES)) return { verdict: 'allowed', title: 'rOS school site', detail: 'On rOS\u2019s list of common school sites.' };
+    if (sw.defaultSites && inList(host, DEFAULT_SITES)) return { verdict: 'allowed', title: 'cwOS school site', detail: 'On cwOS\u2019s list of common school sites.' };
     if (state.csGroup && inList(host, CS_GROUP_SITES) && !inList(host, DEFAULT_SITES)) {
       const scanned = inList(host, PROJECT_HOSTS);
       return { verdict: 'allowed', title: 'CS Group', detail: scanned ? 'Opens for the CS Group. Student projects here are checked for games and proxies.' : 'Opens for students in the CS Group.' };
@@ -918,7 +918,7 @@ export function explainUrl(state, input, extBase = 'chrome-extension://x/') {
     return { verdict: 'blocked', title: look.real ? `Looks like a fake ${look.real}` : 'Unusual characters in the address', detail: look.real ? `The address is made to look like ${look.real}, a site you can open. Fake copies are used to steal sign-ins.` : 'Addresses written with look-alike letters are used to trick people.', suggest: look.real };
   }
   const suggest = look && look.real ? look.real : '';
-  if (!sw.autoBlock || audit) return { verdict: 'audit', title: 'Not on any list', detail: 'rOS is in audit mode, so it opens and is recorded.', suggest };
+  if (!sw.autoBlock || audit) return { verdict: 'audit', title: 'Not on any list', detail: 'cwOS is in audit mode, so it opens and is recorded.', suggest };
   return { verdict: 'blocked', suggest, title: 'Not on any list', detail: state.hasBackend && sw.allowRequests ? 'Unlisted sites are blocked. You can ask for it from the blocked page.' : 'Unlisted sites are blocked. Ask a teacher to add it.' };
 }
 
@@ -981,7 +981,7 @@ export function buildRules(state, blockedPage) {
   /* YouTube embed workarounds.
    * - youtube.com/embed/ID (or youtube-nocookie.com, youtube.googleapis.com/v/ID, watch_popup)
    *   opened as a page skips YouTube's own page, and with it Restricted Mode prompts, the
-   *   school filter's YouTube block and rOS's YouTube settings. With YouTube open, those
+   *   school filter's YouTube block and cwOS's YouTube settings. With YouTube open, those
    *   addresses go to the normal watch page instead; with YouTube blocked, they're blocked.
    * - With YouTube blocked, videos embedded in other pages are blocked too (a Doc, a Slides
    *   deck, a Google Site, an "unblocked" page), except in learning tools (youtubeInLearningApps).
@@ -1134,7 +1134,7 @@ export function buildRules(state, blockedPage) {
 
 // Browser pages a student may still open. Other chrome:// pages are closed.
 const SAFE_BROWSER_PAGES = [/^chrome:\/\/print/i];
-// Chrome's new tab page (and the footer/Customize Chrome it carries) is swapped for rOS.
+// Chrome's new tab page (and the footer/Customize Chrome it carries) is swapped for cwOS.
 const NEW_TAB_PAGES = /^(chrome:\/\/(newtab|new-tab-page)|chrome-search:\/\/(local-ntp|new-tab|remote-ntp))/i;
 
 /**
@@ -1147,12 +1147,12 @@ export function tabRedirect(url, state, extBase) {
   const block = (reason, what) => `${extBase}blocked.html#!${reason}!${what}`;
 
   if (url.startsWith(extBase)) {
-    // Only rOS's own pages may be opened, never its code or data files.
+    // Only cwOS's own pages may be opened, never its code or data files.
     const path = url.slice(extBase.length).split(/[?#]/)[0];
     if (path === 'home.html' || path === 'blocked.html') return null;
-    return block('source', 'rOS');
+    return block('source', 'cwOS');
   }
-  // New tabs open rOS instead of Chrome's page (no footer, no Customize Chrome button).
+  // New tabs open cwOS instead of Chrome's page (no footer, no Customize Chrome button).
   if (NEW_TAB_PAGES.test(url) && state.switches.takeover) return home;
   if (!state.switches.lockBrowserPages) return null;
 
@@ -1185,7 +1185,7 @@ export function isRiskyDownload(item, types = DEFAULT_BLOCKED_TYPES, blockAll = 
 }
 
 /**
- * Should rOS leave this tab's window alone (no merging, no forced full screen, no dock)?
+ * Should cwOS leave this tab's window alone (no merging, no forced full screen, no dock)?
  * True for LockDown Browser, vendor tools (Lightspeed, GoGuardian...) and any other
  * extension's own pages.
  */
@@ -1209,7 +1209,7 @@ const cmpVer = (a, b) => {
 };
 
 /**
- * What an IT admin should fix before rolling rOS out, worst first.
+ * What an IT admin should fix before rolling cwOS out, worst first.
  * info: { version, installType, managedKeys, adminCodeSource, remoteError, hasBackend,
  *         ruleCount, update: { latest, error }, incognitoAllowed, overrides, paused }
  * Each check: { level: 'bad' | 'warn' | 'info' | 'ok', title, detail }
@@ -1218,13 +1218,13 @@ export function deploymentChecks(info = {}) {
   const out = [];
   const add = (level, title, detail = '') => out.push({ level, title, detail });
   const type = info.installType || 'unknown';
-  if (type === 'admin') add('ok', 'Force-installed by Google Admin', 'Students can’t remove or turn off rOS.');
-  else if (type === 'development') add('bad', 'Loaded by hand, not force-installed', 'Anyone on this device could remove it. Force-install rOS from Google Admin with the update URL in the guide.');
-  else add('bad', 'Not force-installed', 'Students could remove or turn off rOS. Force-install it in Google Admin: Apps & extensions › Users & browsers.');
+  if (type === 'admin') add('ok', 'Force-installed by Google Admin', 'Students can’t remove or turn off cwOS.');
+  else if (type === 'development') add('bad', 'Loaded by hand, not force-installed', 'Anyone on this device could remove it. Force-install cwOS from Google Admin with the update URL in the guide.');
+  else add('bad', 'Not force-installed', 'Students could remove or turn off cwOS. Force-install it in Google Admin: Apps & extensions › Users & browsers.');
 
   const keys = Array.isArray(info.managedKeys) ? info.managedKeys : [];
   if (keys.length) add('ok', `${keys.length} setting${keys.length === 1 ? '' : 's'} from Google Admin policy`, 'Every device in the OU gets the same settings.');
-  else add('warn', 'No Google Admin policy', 'rOS is using its defaults and changes made on this device. Export this device’s settings below and paste them into Policy for extensions.');
+  else add('warn', 'No Google Admin policy', 'cwOS is using its defaults and changes made on this device. Export this device’s settings below and paste them into Policy for extensions.');
 
   if (info.adminCodeSource === 'policy') add('ok', 'Admin code set by policy');
   else if (info.adminCodeSource === 'device') add('warn', 'Admin code set on this device only', 'Other devices still use the default code. Put adminCode in the policy.');
@@ -1242,13 +1242,13 @@ export function deploymentChecks(info = {}) {
   const u = info.update || {};
   if (u.latest && cmpVer(u.latest, info.version) > 0) add('warn', `Update to ${u.latest} waiting`, 'Chrome installs it when the device is idle or restarts.');
   else if (u.error && type !== 'development') add('warn', 'Couldn’t check for updates', u.error);
-  else if (!u.latest) add('info', 'Update check hasn’t run yet', 'rOS checks GitHub for a new release every few hours.');
+  else if (!u.latest) add('info', 'Update check hasn’t run yet', 'cwOS checks GitHub for a new release every few hours.');
   else add('ok', `Up to date (${info.version || '?'})`, 'Signed releases install on their own from GitHub.');
 
-  if (info.incognitoAllowed) add('ok', 'rOS also runs in Incognito');
-  else add('info', 'Turn off Incognito in Google Admin', 'Set Incognito mode to “Disallow incognito mode”. rOS closes Incognito windows it can see, but the policy is the sure fix.');
+  if (info.incognitoAllowed) add('ok', 'cwOS also runs in Incognito');
+  else add('info', 'Turn off Incognito in Google Admin', 'Set Incognito mode to “Disallow incognito mode”. cwOS closes Incognito windows it can see, but the policy is the sure fix.');
 
-  add('info', 'Google Search without AI is coming for schools', 'In the coming months Google adds a Search experience setting to the Admin console for K-12 domains. Set student OUs to Web when it arrives. rOS keeps covering signed-out and non-school accounts.');
+  add('info', 'Google Search without AI is coming for schools', 'In the coming months Google adds a Search experience setting to the Admin console for K-12 domains. Set student OUs to Web when it arrives. cwOS keeps covering signed-out and non-school accounts.');
 
   const lic = info.license || { status: 'none' };
   if (lic.status === 'active') add('ok', `${lic.name} plan${lic.org ? ' for ' + lic.org : ''}`, `${lic.students ? lic.students.toLocaleString('en-US') + ' students, ' : ''}until ${lic.ends}.${info.teacherCodes ? ' Teacher codes are on.' : lic.features && lic.features.teacherCodes ? ' Add teacherCodeSecret to policy to turn on teacher codes.' : ''}`);
@@ -1258,7 +1258,7 @@ export function deploymentChecks(info = {}) {
 
   const n = Object.keys(info.overrides || {}).length;
   if (n) add('info', `${n} switch${n === 1 ? '' : 'es'} changed on this device only`, 'Export the policy below so every device matches.');
-  if (info.paused) add('warn', 'rOS is paused on this device', 'Students browse with only the school’s network filter until it resumes.');
+  if (info.paused) add('warn', 'cwOS is paused on this device', 'Students browse with only the school’s network filter until it resumes.');
 
   const rank = { bad: 0, warn: 1, info: 2, ok: 3 };
   return out.sort((a, b) => rank[a.level] - rank[b.level]);

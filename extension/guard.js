@@ -1,4 +1,4 @@
-// rOS page guard: stops about:blank / blob: cloaking and in-browser proxies.
+// cwOS page guard: stops about:blank / blob: cloaking and in-browser proxies.
 // Built to stay light: it only looks at nodes as they are added, never rescans the page.
 // By TheFarawayDev.
 (() => {
@@ -151,7 +151,7 @@
     }
   });
 
-  // Sound controls for the rOS bar: what's playing, whether it's playing, and play/pause.
+  // Sound controls for the cwOS bar: what's playing, whether it's playing, and play/pause.
   // Audio and video on the page are used directly when there are any (YouTube, most sites).
   // Sites that keep their audio outside the page (Spotify and others) are driven through
   // their own play button, whose label also tells us whether it's playing.

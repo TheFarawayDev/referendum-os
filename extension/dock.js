@@ -1,14 +1,14 @@
-// rOS dock: the bar on every page while rOS locks down Chrome. It stands in for the
+// cwOS dock: the bar on every page while cwOS locks down Chrome. It stands in for the
 // tab strip and address bar, which are hidden in the locked full-screen window.
 // By TheFarawayDev.
 (() => {
   if (window.top !== window) return;
-  // rOS may put the bar in itself (a tab that was open before rOS started): only once.
+  // cwOS may put the bar in itself (a tab that was open before cwOS started): only once.
   if (window.__rosDockLoaded) return;
   window.__rosDockLoaded = true;
-  // "Is the bar here?" from rOS, so full screen isn't dropped on single-page sites.
+  // "Is the bar here?" from cwOS, so full screen isn't dropped on single-page sites.
   chrome.runtime.onMessage.addListener((m, _s, reply) => { if (m && m.type === 'rosDockPing') reply({ ok: true }); });
-  // Web pages, plus rOS's own pages (the blocked page). rOS home has its own navigation.
+  // Web pages, plus cwOS's own pages (the blocked page). cwOS home has its own navigation.
   const OWN = location.href.startsWith(chrome.runtime.getURL(''));
   if (!/^https?:$/.test(location.protocol) && !OWN) return;
   if (OWN && !/\/blocked\.html$/.test(location.pathname)) return;
@@ -78,7 +78,7 @@
   .peek:hover i { width: 60px; background: var(--acc); }
   .peek.bottom { bottom: 4px; } .peek.top { top: 4px; }
   .peek.on { opacity: 1; pointer-events: auto; }
-  /* Split logo on the home button: rOS cube | divider | school logo. */
+  /* Split logo on the home button: cwOS cube | divider | school logo. */
   .b.logo .lk-div, .b.logo .lk-school { display: none; }
   .b.logo.split { width: auto; padding: 0 8px 0 6px; gap: 7px; display: flex; align-items: center; }
   :host(.light) .bat { --bon: #fff; }
@@ -91,7 +91,7 @@
   .b:active { transform: scale(.92); }
   .addr .fav { width: 16px; height: 16px; border-radius: 4px; flex: none; }
   [fill="#9fd4ff"] { fill: var(--acc); } [fill="#d7ecff"] { fill: var(--acc2); } [stroke="#9fd4ff"] { stroke: var(--acc); }
-  /* The rOS cube in the school's secondary color. */
+  /* The cwOS cube in the school's secondary color. */
   polygon[fill="#9fd4ff"] { fill: var(--lg-face, var(--acc)); } polygon[fill="#d7ecff"] { fill: var(--lg-top, var(--acc2)); }
   polygon[fill="#5f9fd6"] { fill: var(--lg-side, #5f9fd6); } polygon[stroke="#9fd4ff"] { stroke: var(--lg-ring, var(--acc)); stroke-opacity: 1; }
   polygon[fill="#16181b"] { fill: var(--lg-base, #16181b); } polygon[stroke="#16181b"] { stroke: var(--lg-base, #16181b); }
@@ -310,7 +310,7 @@
   @media print { .dock, .pop, .mini { display: none !important; } }
 </style>
 <div class="dock bottom" id="dock" hidden>
-  <button class="b logo" id="home" title="rOS home">${LOGO}<i class="lk-div"></i><img class="lk-school" id="schoolLogo" alt=""></button>
+  <button class="b logo" id="home" title="cwOS home">${LOGO}<i class="lk-div"></i><img class="lk-school" id="schoolLogo" alt=""></button>
   <div class="sep"></div>
   <button class="b" id="back" title="Back">${ICON.back}</button>
   <button class="b" id="fwd" title="Forward">${ICON.fwd}</button>
@@ -342,8 +342,8 @@
 <div class="pop bottom menu qsp" id="qs" role="dialog" aria-label="Quick settings" hidden></div>
 <div class="pop bottom addrsugg" id="addrSugg" role="listbox" hidden></div>
 <div class="tip bottom" id="tip" hidden></div>
-<button class="mini bottom" id="mini" title="Show rOS bar" hidden>${LOGO}</button>
-<button class="peek bottom" id="peek" title="Show the rOS bar" aria-label="Show the rOS bar"><i></i></button>`;
+<button class="mini bottom" id="mini" title="Show cwOS bar" hidden>${LOGO}</button>
+<button class="peek bottom" id="peek" title="Show the cwOS bar" aria-label="Show the cwOS bar"><i></i></button>`;
 
   const $ = (id) => root.getElementById(id);
   const send = (msg) => chrome.runtime.sendMessage(msg).catch(() => null);
@@ -377,7 +377,7 @@
     place(info.position, info.style);
     $('dock').hidden = collapsed;
     $('mini').hidden = !collapsed;
-    $('hostName').textContent = OWN ? 'rOS' : location.hostname.replace(/^www\./, '');
+    $('hostName').textContent = OWN ? 'cwOS' : location.hostname.replace(/^www\./, '');
     if (info.theme) applyTheme(info.theme);
     const fav = $('fav');
     if (!OWN && !fav.dataset.set) {
@@ -528,7 +528,7 @@
     } else { ico = document.createElement('span'); ico.className = 'fi'; }
     let hostName = '';
     try { hostName = new URL(t.url).hostname.replace(/^www\./, ''); } catch {}
-    if (t.url.startsWith('chrome-extension://')) hostName = 'rOS';
+    if (t.url.startsWith('chrome-extension://')) hostName = 'cwOS';
     const tt = document.createElement('div'); tt.className = 'tt';
     const b = document.createElement('b'); b.textContent = t.title || hostName || 'New tab';
     const h = document.createElement('span'); h.className = 'h2'; h.textContent = hostName;
@@ -669,7 +669,7 @@
   $('starBtn').addEventListener('click', toggleBookmark);
   $('copyBtn').addEventListener('click', () => copyText(location.href, 'Link copied'));
 
-  // The one key shown in menus: new tab (Chrome reserves it, and it opens rOS).
+  // The one key shown in menus: new tab (Chrome reserves it, and it opens cwOS).
   const MAC = /Mac/.test(navigator.platform);
   const NEWTAB_KEY = MAC ? '⌘T' : 'Ctrl T', REOPEN_KEY = MAC ? '⇧⌘T' : 'Ctrl Shift T';
   // A big tile in the menu's top row: the things people do most to a page.
@@ -758,7 +758,7 @@
   }
   async function go(it) {
     const text = $('addrIn').value.trim();
-    if (it && it.kind === 'blocked') return tip('Browser and system addresses can’t be opened in rOS');
+    if (it && it.kind === 'blocked') return tip('Browser and system addresses can’t be opened in cwOS');
     const msg = it ? (it.tabId ? { type: 'dockGo', tabId: it.tabId } : { type: 'dockGo', text: it.kind === 'search' ? it.title : it.url }) : { type: 'dockGo', text };
     if (!msg.text && !msg.tabId) return;
     const r = await send(msg);
@@ -797,8 +797,8 @@
   }, true);
   addEventListener('resize', () => { if (editing && !$('addrSugg').hidden) placeSugg(); });
 
-  /* The bar takes rOS's theme: surfaces, text, accent and cube colours, the same as rOS Home.
-     With a school logo, the home button shows the split logo (rOS | school). */
+  /* The bar takes cwOS's theme: surfaces, text, accent and cube colours, the same as cwOS Home.
+     With a school logo, the home button shows the split logo (cwOS | school). */
   function applyTheme(t) {
     const set = (k, v) => v && host.style.setProperty(k, v);
     set('--acc', t.accent); set('--acc2', t.accentLight); set('--acc-ink', t.onAccent); set('--acc-rgb', t.rgb);
@@ -835,7 +835,7 @@
       if (info && info.canShortcut) row.insertBefore(menuTile(ICON.shortcut, 'Shortcut', async () => {
         closeMenu();
         const r = await send({ type: 'dockShortcut' });
-        tip(r && r.ok ? (r.already ? 'Already in your shortcuts' : 'Added to your rOS shortcuts') : (r && r.why) || 'Couldn’t add it');
+        tip(r && r.ok ? (r.already ? 'Already in your shortcuts' : 'Added to your cwOS shortcuts') : (r && r.why) || 'Couldn’t add it');
       }), row.lastChild);
       m.append(row);
       // Find on page, right in the menu.
@@ -853,7 +853,7 @@
     m.append(sep(), menuItem(ICON.plus, 'New tab', () => { closeMenu(); send({ type: 'dockNewTab' }); }, NEWTAB_KEY));
     if (closed.length) m.append(menuItem(ICON.undo, 'Reopen closed tab', () => { closeMenu(); send({ type: 'dockReopen' }); }, REOPEN_KEY));
     if (web) m.append(menuItem(ICON.dup, 'Duplicate tab', () => { closeMenu(); send({ type: 'dockDuplicate' }); }));
-    // 3. rOS pages and help.
+    // 3. cwOS pages and help.
     m.append(sep(),
       menuItem(ICON.clock, 'History', () => send({ type: 'dockHome', hash: 'history' })),
       menuItem(ICON.dl, 'Downloads', () => send({ type: 'dockHome', hash: 'downloads' })),

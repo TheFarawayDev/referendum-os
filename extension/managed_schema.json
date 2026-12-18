@@ -12,7 +12,7 @@
     },
     "orgName": {
       "title": "School name",
-      "description": "Shown on the rOS home and blocked pages. Comes first; if it isn’t set, the name an admin set on the device (Controls › School) is used.",
+      "description": "Shown on the cwOS home and blocked pages. Comes first; if it isn’t set, the name an admin set on the device (Controls › School) is used.",
       "type": "string"
     },
     "alwaysAllow": {
@@ -66,7 +66,7 @@
     },
     "pinned": {
       "title": "Home page tiles",
-      "description": "Sites shown as tiles on the rOS home page (label + url).",
+      "description": "Sites shown as tiles on the cwOS home page (label + url).",
       "type": "array",
       "items": {
         "type": "object",
@@ -82,7 +82,7 @@
     },
     "hideAiOverviews": {
       "title": "Hide Google AI Overviews",
-      "description": "Google searches open on the Web results view, which has no AI Overview, and any AI Overview box is hidden. Also set Google’s own Search experience to Web in the Admin console when it reaches your school. rOS keeps covering signed-out and non-school accounts. Default on.",
+      "description": "Google searches open on the Web results view, which has no AI Overview, and any AI Overview box is hidden. Also set Google’s own Search experience to Web in the Admin console when it reaches your school. cwOS keeps covering signed-out and non-school accounts. Default on.",
       "type": "boolean"
     },
     "blockAiMode": {
@@ -91,17 +91,17 @@
       "type": "boolean"
     },
     "licenseKey": {
-      "title": "rOS plan license key",
-      "description": "The key from FTI for a Pilot, School or District plan. Checked on each device; nothing is looked up online. Without it, rOS runs the free Community plan, with all protection.",
+      "title": "cwOS plan license key",
+      "description": "The key from FTI for a Pilot, School or District plan. Checked on each device; nothing is looked up online. Without it, cwOS runs the free Community plan, with all protection.",
       "type": "string"
     },
     "teacherCodeSecret": {
       "title": "Teacher code secret",
-      "description": "Paid plans. A random text of 16 or more characters, made by the rOS Console. Teachers see a 6-digit code in the Console that pauses rOS on one Chromebook for a class period.",
+      "description": "Paid plans. A random text of 16 or more characters, made by the Classward Console. Teachers see a 6-digit code in the Console that pauses cwOS on one Chromebook for a class period.",
       "type": "string"
     },
     "teacherPauseMinutes": {
-      "title": "Minutes a teacher code pauses rOS",
+      "title": "Minutes a teacher code pauses cwOS",
       "description": "10 to 120. Default 50.",
       "type": "integer"
     },
@@ -136,12 +136,12 @@
     },
     "bootAnimation": {
       "title": "Startup sequence",
-      "description": "Plays when Chrome starts, when rOS opens a new window and after the screen is unlocked. Default on.",
+      "description": "Plays when Chrome starts, when cwOS opens a new window and after the screen is unlocked. Default on.",
       "type": "boolean"
     },
     "takeover": {
       "title": "Take over Chrome",
-      "description": "rOS opens when Chrome starts, and new tabs open rOS instead of Chrome’s page. Default on.",
+      "description": "cwOS opens when Chrome starts, and new tabs open cwOS instead of Chrome’s page. Default on.",
       "type": "boolean"
     },
     "lockBrowserPages": {
@@ -156,27 +156,27 @@
     },
     "adminCode": {
       "title": "Admin code",
-      "description": "4 to 12 digits. Unlocks Admin on the device to pause rOS or change switches. Replaces the built-in code.",
+      "description": "4 to 12 digits. Unlocks Admin on the device to pause cwOS or change switches. Replaces the built-in code.",
       "type": "string"
     },
     "useDefaultSites": {
-      "title": "Use rOS default school sites",
+      "title": "Use cwOS default school sites",
       "description": "Default on. Turn off to allow only Google, LockDown Browser and your own lists.",
       "type": "boolean"
     },
     "useDefaultRestricted": {
-      "title": "Use rOS default restricted list",
+      "title": "Use cwOS default restricted list",
       "description": "Default on. Blocks AI chat sites (ChatGPT, Claude, Gemini, Perplexity and others) for everyone.",
       "type": "boolean"
     },
     "lockdown": {
       "title": "Lockdown environment",
-      "description": "One rOS window: new windows fold back in, and rOS reopens if it’s closed. Default on.",
+      "description": "One cwOS window: new windows fold back in, and cwOS reopens if it’s closed. Default on.",
       "type": "boolean"
     },
     "trustedExtensions": {
       "title": "Trusted extension IDs",
-      "description": "Extensions whose windows rOS never touches (LockDown Browser, Lightspeed, GoGuardian and other extensions' own pages are already left alone).",
+      "description": "Extensions whose windows cwOS never touches (LockDown Browser, Lightspeed, GoGuardian and other extensions' own pages are already left alone).",
       "type": "array",
       "items": {
         "type": "string"
@@ -184,11 +184,11 @@
     },
     "kioskFullscreen": {
       "title": "Full-screen kiosk",
-      "description": "No address bar or tab strip. Students get around with the rOS bar instead. Default on.",
+      "description": "No address bar or tab strip. Students get around with the cwOS bar instead. Default on.",
       "type": "boolean"
     },
     "defaultSites": {
-      "title": "rOS default school sites",
+      "title": "cwOS default school sites",
       "description": "About 130 common school sites, school systems and government sources. Default on.",
       "type": "boolean"
     },
@@ -239,7 +239,7 @@
     },
     "showHistory": {
       "title": "Show History and Downloads",
-      "description": "Students can see their own history and downloads in rOS. Default on.",
+      "description": "Students can see their own history and downloads in cwOS. Default on.",
       "type": "boolean"
     },
     "blockRightClick": {
@@ -398,7 +398,7 @@
     },
     "adaptiveProtection": {
       "title": "Adaptive protection",
-      "description": "Repeated attempts to get around rOS tighten protection for a while (more page checks, then downloads paused). Fades back to normal on its own. Default on.",
+      "description": "Repeated attempts to get around cwOS tighten protection for a while (more page checks, then downloads paused). Fades back to normal on its own. Default on.",
       "type": "boolean"
     },
     "blockLookalikes": {
@@ -443,12 +443,12 @@
     },
     "schoolLogoUrl": {
       "title": "School logo (https link)",
-      "description": "Shown beside the rOS logo with a divider, in the sidebar, the startup and the blocked page. A wide PNG or SVG on a transparent background works best. Overrides a logo uploaded on a device.",
+      "description": "Shown beside the cwOS logo with a divider, in the sidebar, the startup and the blocked page. A wide PNG or SVG on a transparent background works best. Overrides a logo uploaded on a device.",
       "type": "string"
     },
     "brandPrimary": {
       "title": "School primary color",
-      "description": "Hex color like #8b1e3f. Buttons, highlights and the rOS bar. Text colors are worked out automatically.",
+      "description": "Hex color like #8b1e3f. Buttons, highlights and the cwOS bar. Text colors are worked out automatically.",
       "type": "string"
     },
     "brandSecondary": {
@@ -458,7 +458,7 @@
     },
     "brandBackground": {
       "title": "School background color",
-      "description": "Optional hex color. A light color switches rOS to dark text.",
+      "description": "Optional hex color. A light color switches cwOS to dark text.",
       "type": "string"
     },
     "lockColors": {
@@ -468,7 +468,7 @@
     },
     "requestMode": {
       "title": "How students request sites",
-      "description": "sheet: rOS's own form, saved to the Requests tab of the rOS Google Sheet. form: opens a Google Form with the details filled in. off: no requests.",
+      "description": "sheet: cwOS's own form, saved to the Requests tab of the cwOS Google Sheet. form: opens a Google Form with the details filled in. off: no requests.",
       "type": "string",
       "enum": [
         "sheet",
@@ -482,7 +482,7 @@
       "type": "string"
     },
     "requestFormFields": {
-      "title": "Google Form questions rOS fills in",
+      "title": "Google Form questions cwOS fills in",
       "description": "Which question gets which detail, e.g. {\"url\": \"entry.1001\", \"email\": \"entry.1002\", \"reason\": \"entry.1003\"}. Keys: url, site, email, name, reason, class, when.",
       "type": "object",
       "properties": {
@@ -511,17 +511,17 @@
     },
     "requestAskClass": {
       "title": "Request form asks which class",
-      "description": "rOS form only. Default on.",
+      "description": "cwOS form only. Default on.",
       "type": "boolean"
     },
     "requestAskWhen": {
       "title": "Request form asks how long",
-      "description": "rOS form only. Default on.",
+      "description": "cwOS form only. Default on.",
       "type": "boolean"
     },
     "schoolLogoBackdrop": {
       "title": "Backdrop behind the school logo",
-      "description": "white (default): a white rounded plate, so dark logos show on dark screens. dark: for logos with white lettering. auto: rOS picks from the logo's colors. none: no backdrop.",
+      "description": "white (default): a white rounded plate, so dark logos show on dark screens. dark: for logos with white lettering. auto: cwOS picks from the logo's colors. none: no backdrop.",
       "type": "string",
       "enum": [
         "white",
@@ -532,17 +532,17 @@
     },
     "quickSettings": {
       "title": "Quick settings",
-      "description": "Network status, rOS battery saver, keep screen on, night light and mute tabs, from the status button in the header and on the rOS bar. Default on.",
+      "description": "Network status, cwOS battery saver, keep screen on, night light and mute tabs, from the status button in the header and on the cwOS bar. Default on.",
       "type": "boolean"
     },
     "allowScreenshots": {
       "title": "Screenshots from quick settings",
-      "description": "Students can save a screenshot of the page from quick settings, into Downloads › rOS Screenshots. Turn off for tests. Default on.",
+      "description": "Students can save a screenshot of the page from quick settings, into Downloads › cwOS Screenshots. Turn off for tests. Default on.",
       "type": "boolean"
     },
     "autoUpdateRestart": {
       "title": "Install updates when idle",
-      "description": "rOS restarts itself to finish an update while the device is idle or locked. Off: updates wait until Chrome restarts. Default on.",
+      "description": "cwOS restarts itself to finish an update while the device is idle or locked. Off: updates wait until Chrome restarts. Default on.",
       "type": "boolean"
     },
     "youtubeEmbedRedirect": {
@@ -561,8 +561,8 @@
       "type": "boolean"
     },
     "rosResults": {
-      "title": "rOS results page",
-      "description": "Google web results shown in rOS’s own layout, with the scope tabs, pages and protections in view. Students can switch back to Google’s layout for a tab. Default on.",
+      "title": "cwOS results page",
+      "description": "Google web results shown in cwOS’s own layout, with the scope tabs, pages and protections in view. Students can switch back to Google’s layout for a tab. Default on.",
       "type": "boolean"
     }
   }

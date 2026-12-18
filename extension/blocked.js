@@ -1,4 +1,4 @@
-// rOS access-restricted page. By TheFarawayDev.
+// cwOS access-restricted page. By TheFarawayDev.
 (() => {
   const $ = (id) => document.getElementById(id);
   const ICONS = {
@@ -11,8 +11,8 @@
   const REASONS = {
     list: {
       code: 'R-01', icon: 'list', title: 'Not on your approved list',
-      why: 'Your school uses rOS, which only opens sites approved for you or your class.',
-      todo: ['Check the spelling, or find it from rOS Search', 'Look for it under Approved sites on rOS home', 'Ask your teacher to approve it if you need it for class'],
+      why: 'Your school uses cwOS, which only opens sites approved for you or your class.',
+      todo: ['Check the spelling, or find it from cwOS Search', 'Look for it under Approved sites on cwOS home', 'Ask your teacher to approve it if you need it for class'],
       request: true, search: true
     },
     restricted: {
@@ -22,42 +22,42 @@
     },
     proxy: {
       code: 'R-03', icon: 'shield', title: 'Proxy blocked',
-      why: 'This page tries to load other sites through a proxy or unblocker, so rOS closed it.',
+      why: 'This page tries to load other sites through a proxy or unblocker, so cwOS closed it.',
       todo: ['Proxies and unblockers can’t be used on school devices', 'Blocked attempts are recorded on this device']
     },
     cloak: {
       code: 'R-04', icon: 'shield', title: 'Hidden page blocked',
-      why: 'This tab was hiding another site inside a blank or blob: page, so rOS closed it.',
-      todo: ['Open sites directly from rOS instead', 'Blocked attempts are recorded on this device']
+      why: 'This tab was hiding another site inside a blank or blob: page, so cwOS closed it.',
+      todo: ['Open sites directly from cwOS instead', 'Blocked attempts are recorded on this device']
     },
     system: {
       code: 'R-05', icon: 'lock', title: 'Browser page locked',
-      why: 'Chrome’s settings and developer pages are locked on this device. History, Downloads and Extensions open inside rOS.',
-      todo: ['Open History, Downloads or Extensions from the rOS sidebar', 'Ask a teacher or admin if you need a setting changed']
+      why: 'Chrome’s settings and developer pages are locked on this device. History, Downloads and Extensions open inside cwOS.',
+      todo: ['Open History, Downloads or Extensions from the cwOS sidebar', 'Ask a teacher or admin if you need a setting changed']
     },
     local: {
       code: 'R-06', icon: 'file', title: 'Local file blocked',
-      why: 'Web pages saved on this device can’t be opened, because they could get around rOS.',
+      why: 'Web pages saved on this device can’t be opened, because they could get around cwOS.',
       todo: ['Open Google Docs, Slides and Sheets from Drive instead', 'PDFs and images still open normally from Files']
     },
     source: {
-      code: 'R-07', icon: 'lock', title: 'rOS files are protected',
-      why: 'rOS’s own code and settings can’t be opened or viewed.',
-      todo: ['Use the rOS home screen instead']
+      code: 'R-07', icon: 'lock', title: 'cwOS files are protected',
+      why: 'cwOS’s own code and settings can’t be opened or viewed.',
+      todo: ['Use the cwOS home screen instead']
     },
     games: {
       code: 'R-09', icon: 'shield', title: 'Unblocked games page',
-      why: 'This page looks like an unblocked games or proxy site made to get around school filters, so rOS closed it.',
+      why: 'This page looks like an unblocked games or proxy site made to get around school filters, so cwOS closed it.',
       todo: ['Pages like this can’t be used on school devices', 'If this is a real class page, ask your teacher to report it', 'Blocked attempts are recorded on this device']
     },
     embed: {
       code: 'R-10', icon: 'shield', title: 'Embedded site blocked',
       why: 'This page tried to show a site that isn’t approved inside it.',
-      todo: ['Open approved sites directly from rOS', 'Ask your teacher if this is part of an assignment']
+      todo: ['Open approved sites directly from cwOS', 'Ask your teacher if this is part of an assignment']
     },
     search: {
       code: 'R-11', icon: 'shield', title: 'Search not allowed',
-      why: 'This search looks for ways around school filters, so rOS stopped it.',
+      why: 'This search looks for ways around school filters, so cwOS stopped it.',
       todo: ['Search for what you need for class instead', 'If this was for a class topic, try different words', 'Searches like this are recorded on this device']
     },
     lookalike: {
@@ -72,7 +72,7 @@
     },
     download: {
       code: 'R-08', icon: 'file', title: 'Download blocked',
-      why: 'This file would open as a web page, which could get around rOS, so the download was cancelled.',
+      why: 'This file would open as a web page, which could get around cwOS, so the download was cancelled.',
       todo: ['Documents, PDFs and images download normally', 'Ask your teacher to share it in Google Drive instead']
     }
   };
@@ -95,7 +95,7 @@
   // Shown inside another page (a blocked embed): a compact card instead of the full screen.
   if (window.top !== window) document.documentElement.classList.add('framed');
   const refId = `${r.code}-${Date.now().toString(36).slice(-5).toUpperCase()}`;
-  document.title = `${r.title} · rOS`;
+  document.title = `${r.title} · cwOS`;
   $('gate').className = 'gate ' + reason;
   $('icon').innerHTML = ICONS[r.icon];
   $('code').textContent = `ACCESS CONTROL · ${r.code}`;
@@ -156,12 +156,12 @@
     $('orgName').textContent = res.state.orgName;
     $('who').textContent = res.state.email || '';
     if (res.theme && self.rosTheme) rosTheme.apply(res.theme);
-    // School logo beside the rOS logo.
+    // School logo beside the cwOS logo.
     const logo = res.branding && res.branding.logo;
     document.querySelectorAll('.school-logo').forEach((img) => { img.hidden = !logo; if (logo) { img.src = logo; img.alt = res.state.orgName || 'School logo'; } });
     document.querySelectorAll('.lock-div').forEach((d) => { d.hidden = !logo; });
     document.documentElement.dataset.logoPlate = (res.branding && res.branding.plate) || 'white';
-    // Requests: rOS's own form (to the school's Sheet) or the school's Google Form.
+    // Requests: cwOS's own form (to the school's Sheet) or the school's Google Form.
     const rq = res.requests || { mode: res.state.hasBackend ? 'sheet' : 'off' };
     reqMode = rq.mode;
     $('requestBox').hidden = !(r.request && rq.mode !== 'off' && res.state.switches.allowRequests !== false);
@@ -179,8 +179,8 @@
     if (ad && ad.level > 0) {
       $('adaptiveNote').hidden = false;
       $('adaptiveNote').textContent = ad.level === 2
-        ? 'Strict protection is on because of repeated attempts to get around rOS. Downloads are paused. It goes back to normal on its own.'
-        : 'Protection is turned up for a while because of attempts to get around rOS. It goes back to normal on its own.';
+        ? 'Strict protection is on because of repeated attempts to get around cwOS. Downloads are paused. It goes back to normal on its own.'
+        : 'Protection is turned up for a while because of attempts to get around cwOS. It goes back to normal on its own.';
     }
   });
 

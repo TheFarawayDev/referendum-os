@@ -1,4 +1,4 @@
-// rOS home: startup, dashboard, browsing views, controls and admin. By TheFarawayDev.
+// cwOS home: startup, dashboard, browsing views, controls and admin. By TheFarawayDev.
 (() => {
   // The address this page opened with (the view router rewrites it straight away).
   const OPEN_HASH = location.hash;
@@ -359,16 +359,16 @@
   };
   const REASON_TEXT = {
     list: 'Not on list', restricted: 'Restricted', proxy: 'Proxy blocked', cloak: 'Hidden page blocked', games: 'Games page blocked', embed: 'Embed blocked',
-    system: 'Browser page closed', local: 'Local file blocked', source: 'rOS files protected', download: 'Download blocked',
+    system: 'Browser page closed', local: 'Local file blocked', source: 'cwOS files protected', download: 'Download blocked',
     admin: 'Wrong admin code', search: 'Search stopped', lookalike: 'Fake site blocked', loophole: 'Google shortcut blocked', adaptive: 'Protection changed', shortcut: 'Shortcut blocked'
   };
   const ATTEMPT_TEXT = { proxy: 'Proxy', cloak: 'Hidden page', vpn: 'VPN site', games: 'Games page', unenroll: 'Chromebook exploit search', search: 'Bypass search', system: 'Browser page', loophole: 'Google loophole', shortcut: 'Developer tools shortcut' };
 
   // Must match VERSION in background.js. If they differ, Chrome is still running an older
-  // rOS background after an update, and rOS reloads itself once to finish the update.
-  const ROS_VERSION = '2.11.0';
+  // cwOS background after an update, and cwOS reloads itself once to finish the update.
+  const ROS_VERSION = '2.12.0';
   // If they differ, Chrome is still running the old background worker after the files
-  // were replaced. rOS doesn't reload itself, because a reload at the wrong moment can
+  // were replaced. cwOS doesn't reload itself, because a reload at the wrong moment can
   // leave the extension off. It shows a banner instead, and an admin can finish the update.
   let staleBackground = false;
   function finishUpdate(bgVersion) {
@@ -381,13 +381,13 @@
   const SWITCH_UI = [
     { group: 'Access' },
     { key: 'autoBlock', title: 'Auto-block unlisted sites', desc: 'Anything not on your lists is blocked. Off means audit only.' },
-    { key: 'defaultSites', title: 'rOS default school sites', desc: 'About 130 common school sites, school systems and government sources.' },
-    { key: 'takeover', title: 'Take over Chrome', desc: 'rOS opens when Chrome starts, and new tabs open rOS instead of Chrome’s page.' },
-    { key: 'lockdown', needs: 'takeover', title: 'Lockdown environment', desc: 'One rOS window: new windows fold back in, and rOS reopens if it’s closed.' },
-    { key: 'kioskFullscreen', needs: 'takeover', title: 'Full-screen kiosk', desc: 'No address bar or tab strip. Students get around with the rOS bar instead.' },
-    { key: 'quickSettings', title: 'Quick settings', desc: 'Network status, rOS battery saver, keep screen on, night light and mute tabs, from the status button in the header and on the rOS bar.' },
-    { key: 'autoUpdateRestart', title: 'Install updates when idle', desc: 'rOS restarts itself to finish an update while the device is idle or locked. Off: updates wait until Chrome restarts.' },
-    { key: 'allowScreenshots', title: 'Screenshots', desc: 'Students can save a screenshot of the page from quick settings, into Downloads › rOS Screenshots. Turn off for tests.' },
+    { key: 'defaultSites', title: 'cwOS default school sites', desc: 'About 130 common school sites, school systems and government sources.' },
+    { key: 'takeover', title: 'Take over Chrome', desc: 'cwOS opens when Chrome starts, and new tabs open cwOS instead of Chrome’s page.' },
+    { key: 'lockdown', needs: 'takeover', title: 'Lockdown environment', desc: 'One cwOS window: new windows fold back in, and cwOS reopens if it’s closed.' },
+    { key: 'kioskFullscreen', needs: 'takeover', title: 'Full-screen kiosk', desc: 'No address bar or tab strip. Students get around with the cwOS bar instead.' },
+    { key: 'quickSettings', title: 'Quick settings', desc: 'Network status, cwOS battery saver, keep screen on, night light and mute tabs, from the status button in the header and on the cwOS bar.' },
+    { key: 'autoUpdateRestart', title: 'Install updates when idle', desc: 'cwOS restarts itself to finish an update while the device is idle or locked. Off: updates wait until Chrome restarts.' },
+    { key: 'allowScreenshots', title: 'Screenshots', desc: 'Students can save a screenshot of the page from quick settings, into Downloads › cwOS Screenshots. Turn off for tests.' },
     { key: 'lockBrowserPages', title: 'Lock browser pages', desc: 'Closes chrome:// settings, view-source, file:// and data: pages.' },
     { group: 'Groups' },
     { key: 'csGroup', title: 'CS Group on this device', desc: 'Computer science and cybersecurity: CYBER.ORG, CodeHS, GitHub, Replit, CodePen, LeetCode, picoCTF, TryHackMe and about 170 more. Student projects on GitHub Pages, Replit and similar are checked for games and proxies. Also turns on for anyone in a group named CS, CS Group, Computer Science or Cybersecurity.' },
@@ -419,16 +419,16 @@
     { key: 'blockProxies', title: 'Block proxies and unblockers', desc: 'Known proxy sites and pages running proxy code.' },
     { key: 'blockCloaking', title: 'Block hidden pages', desc: 'Stops about:blank and blob: pages that hide other sites.' },
     { key: 'blockHiddenEmbeds', title: 'Block sites hidden in Google Sites', desc: 'Google Sites and Apps Script pages can’t show unapproved sites inside them. YouTube still works unless it’s blocked.' },
-    { key: 'adaptiveProtection', title: 'Adaptive protection', desc: 'Repeated attempts to get around rOS tighten protection for a while (more page checks, then downloads paused). Fades back to normal on its own.' },
+    { key: 'adaptiveProtection', title: 'Adaptive protection', desc: 'Repeated attempts to get around cwOS tighten protection for a while (more page checks, then downloads paused). Fades back to normal on its own.' },
     { key: 'blockLookalikes', title: 'Block fake and mistyped sites', desc: 'Stops addresses made to look like approved sites (g00gle.com, khanacadmey.org) and suggests the real one.' },
     { key: 'blockBypassSearches', title: 'Stop searches for ways around the filter', desc: 'Google and YouTube searches like “unblocked games” or “bypass GoGuardian”. Normal research isn’t affected.' },
     { key: 'scanStudentPages', title: 'Detect unblocked games pages', desc: 'Checks published Google Sites, Apps Script and Docs pages for unblocked-games and proxy hubs.' },
     { key: 'blockDownloads', title: 'Block risky download types', desc: 'Cancels the file types listed below.' },
     { key: 'blockAllDownloads', title: 'Block all downloads', desc: 'No files can be downloaded at all.' },
     { group: 'Search' },
-    { key: 'hideAiOverviews', title: 'AI Overviews off', desc: 'Google searches open on the Web results view, which has no AI Overview, and any AI Overview box is hidden. Also set Google’s own Search experience to Web in the Admin console when it reaches your school. rOS keeps covering signed-out and non-school accounts.' },
+    { key: 'hideAiOverviews', title: 'AI Overviews off', desc: 'Google searches open on the Web results view, which has no AI Overview, and any AI Overview box is hidden. Also set Google’s own Search experience to Web in the Admin console when it reaches your school. cwOS keeps covering signed-out and non-school accounts.' },
     { key: 'blockAiMode', title: 'Block AI Mode', desc: 'AI Mode, step-by-step homework answers and Web Guide go back to normal results, and their tabs and “Dive deeper” buttons are hidden. Works on its own, so you can allow AI Overviews and still block AI Mode.' },
-    { key: 'rosResults', title: 'rOS results page', desc: 'Google web results shown in rOS’s own layout, with the scope tabs, pages and protections in view. Students can switch back to Google’s layout for a tab.' },
+    { key: 'rosResults', title: 'cwOS results page', desc: 'Google web results shown in cwOS’s own layout, with the scope tabs, pages and protections in view. Students can switch back to Google’s layout for a tab.' },
     { key: 'filterSearchResults', title: 'Limit Google results', desc: 'Hides results for sites that aren’t approved.' },
     { key: 'hideSearchRecommendations', title: 'Hide Google recommendations', desc: 'People also ask, related and trending searches, short videos and forum carousels. Results and typed suggestions stay.' },
     { key: 'safeSearch', title: 'Force SafeSearch', desc: 'Google searches always filter explicit results.' },
@@ -449,11 +449,11 @@
     { group: 'Students' },
     { key: 'allowRequests', title: 'Students can request sites', desc: 'Shows “Request access” on the blocked page.' },
     { key: 'studentShortcuts', title: 'Students can add shortcuts', desc: 'Their own quick links to approved sites.' },
-    { key: 'showHistory', title: 'Show History and Downloads', desc: 'Students can see their own history and downloads in rOS.' },
+    { key: 'showHistory', title: 'Show History and Downloads', desc: 'Students can see their own history and downloads in cwOS.' },
     { key: 'blockRightClick', title: 'Block right-click on websites', desc: 'Turns off the right-click menu on web pages.' },
     { key: 'blockChromeShortcuts', title: 'Block Chrome keyboard shortcuts', desc: 'Developer tools (F12, Ctrl+Shift+I), view source, save page, history, downloads, bookmarks, the address bar and the Chrome menu. Sites still get their own shortcuts, so Ctrl+H in Google Docs still opens find and replace.' },
     { group: 'System' },
-    { key: 'bootAnimation', title: 'Startup sequence', desc: 'Plays when Chrome starts, when rOS opens a new window and after the screen is unlocked.' }
+    { key: 'bootAnimation', title: 'Startup sequence', desc: 'Plays when Chrome starts, when cwOS opens a new window and after the screen is unlocked.' }
   ];
   const SWITCH_KEYS = SWITCH_UI.filter((s) => s.key).map((s) => s.key);
   const VIEWS = { home: 'Home', sites: 'Approved sites', shortcuts: 'Shortcuts', history: 'History', downloads: 'Downloads', tabs: 'Tabs', bookmarks: 'Bookmarks', extensions: 'Extensions', controls: 'Controls', settings: 'Settings', admin: 'Admin' };
@@ -591,7 +591,7 @@
     }
   }
 
-  // Plays when: Chrome starts, rOS opens a new window (?boot=1), the screen is unlocked,
+  // Plays when: Chrome starts, cwOS opens a new window (?boot=1), the screen is unlocked,
   // or the student presses "Play now". Not on every new tab.
   async function shouldBoot(enabled) {
     if (!enabled || panelOnly || params.has('noboot')) return false;
@@ -779,9 +779,9 @@
   let bootGrid = null;
 
   /* ---------- Startup ----------
-   * The rOS logo (and the school's, if it has one) settles in. The checks card slides out
+   * The cwOS logo (and the school's, if it has one) settles in. The checks card slides out
    * from behind it; every line is a real check with its real result. When they're done the
-   * same card turns into the welcome, then tucks back behind the logo and rOS fades up.
+   * same card turns into the welcome, then tucks back behind the logo and cwOS fades up.
    * Only Esc skips.
    */
   const ICON_WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v8M12 18.5v.1"/></svg>';
@@ -831,7 +831,7 @@
     $('btChecks').hidden = false; $('btChecks').classList.remove('fade');
     $('btWelcomeBox').hidden = true; $('btWelcomeBox').classList.remove('in');
     $('btLog').replaceChildren(); $('btBar').style.width = '0%'; $('btCount').textContent = '';
-    $('btVer').textContent = `Referendum OS ${chrome.runtime.getManifest().version.replace(/\.0$/, '')}`;
+    $('btVer').textContent = `Classward ${chrome.runtime.getManifest().version.replace(/\.0$/, '')}`;
     $('btOrg').textContent = state ? state.orgName : '';
     renderBrand();
 
@@ -903,7 +903,7 @@
     $('btWsub').textContent = [new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }), state ? state.orgName : ''].filter(Boolean).join(' · ');
     const facts = [];
     if (state) {
-      facts.push([ICON.check, state.paused ? 'rOS is paused' : state.mode === 'enforce' ? 'Protection on' : 'Audit mode']);
+      facts.push([ICON.check, state.paused ? 'cwOS is paused' : state.mode === 'enforce' ? 'Protection on' : 'Audit mode']);
       facts.push([ICON.check, `${siteList().length} sites ready`]);
       if (state.groups.length) facts.push([ICON.check, state.groups.length === 1 ? state.groups[0] : `${state.groups.length} groups`]);
       else if (shortcuts.length) facts.push([ICON.check, `${shortcuts.length} shortcut${shortcuts.length === 1 ? '' : 's'}`]);
@@ -916,7 +916,7 @@
     requestAnimationFrame(() => $('btWelcomeBox').classList.add('in'));
     await pause(quick ? 1000 : 2200);
 
-    // 4. Tuck the card back in and bring rOS up.
+    // 4. Tuck the card back in and bring cwOS up.
     if (!calm && !skipped) { b.classList.add('tuck'); await wait(420); }
     removeEventListener('keydown', onKey, true);
     app.style.transition = 'none';
@@ -977,11 +977,11 @@
     const lvl = (state.adaptive && state.adaptive.level) || 0;
     $('modeText').textContent = state.paused ? 'Paused' : !enforce ? 'Audit mode' : lvl === 2 ? 'Strict protection' : lvl === 1 ? 'Heightened protection' : 'Protected';
     if (lvl && !state.paused) pill.classList.add('raised');
-    pill.title = lvl ? 'Protection is turned up for a while because of attempts to get around rOS. It goes back to normal on its own.' : '';
+    pill.title = lvl ? 'Protection is turned up for a while because of attempts to get around cwOS. It goes back to normal on its own.' : '';
     $('pausedBanner').hidden = !state.paused;
     if (state.paused) {
       const forever = state.pausedUntil - Date.now() > 24 * 3600e3;
-      $('pausedText').textContent = forever ? 'rOS is paused until Chrome restarts.' : `rOS is paused until ${timeOf(state.pausedUntil)}.`;
+      $('pausedText').textContent = forever ? 'cwOS is paused until Chrome restarts.' : `cwOS is paused until ${timeOf(state.pausedUntil)}.`;
     }
 
     // Rail: activity
@@ -999,7 +999,7 @@
       railItem(sw.hideAiOverviews && sw.blockAiMode ? ICON.check : ICON.x, sw.hideAiOverviews || sw.blockAiMode ? '' : 'gray',
         sw.hideAiOverviews && sw.blockAiMode ? 'Google AI off' : sw.hideAiOverviews ? 'AI Overviews off, AI Mode allowed' : sw.blockAiMode ? 'AI Overviews shown, AI Mode off' : 'Google AI allowed', 'Google Search'),
       railItem(sw.blockProxies ? ICON.check : ICON.x, sw.blockProxies ? '' : 'gray', sw.blockProxies ? 'Proxy shield on' : 'Proxy shield off', 'Proxies and unblockers'),
-      railItem(sw.lockdown ? ICON.check : ICON.x, sw.lockdown ? '' : 'gray', sw.lockdown ? 'Lockdown on' : 'Lockdown off', sw.kioskFullscreen ? 'Full-screen kiosk' : 'One rOS window')
+      railItem(sw.lockdown ? ICON.check : ICON.x, sw.lockdown ? '' : 'gray', sw.lockdown ? 'Lockdown on' : 'Lockdown off', sw.kioskFullscreen ? 'Full-screen kiosk' : 'One cwOS window')
     );
     $('groups').replaceChildren(
       ...(state.groups.length
@@ -1036,8 +1036,8 @@
     const dev = u.installType === 'development';
     const newer = u.latest && cmpVer(u.latest, u.version) > 0;
     const pending = u.pending && cmpVer(u.pending, u.version) > 0;
-    $('updTitle').textContent = `rOS ${u.version}`;
-    $('updSub').textContent = pending ? `Version ${u.pending} is downloaded. It installs when the device is idle, or restart rOS now.`
+    $('updTitle').textContent = `cwOS ${u.version}`;
+    $('updSub').textContent = pending ? `Version ${u.pending} is downloaded. It installs when the device is idle, or restart cwOS now.`
       : newer ? (dev ? `Version ${u.latest} is out. This copy was loaded by hand, so it can’t update itself.` : `Version ${u.latest} is out. Chrome is downloading it.`)
       : u.error && !u.latest ? `${u.error}.${u.checkedAt ? ' Last checked ' + ago(u.checkedAt) + '.' : ''}`
       : u.checkedAt ? `Up to date · checked ${ago(u.checkedAt)}` : 'Not checked yet';
@@ -1050,7 +1050,7 @@
   const cmpVer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
   if ($('updCheck')) {
     $('updCheck').addEventListener('click', () => renderUpdates(true));
-    $('updApply').addEventListener('click', async () => { $('updApply').disabled = true; toast('Restarting rOS to finish the update…'); await chrome.runtime.sendMessage({ type: 'updApply' }).catch(() => null); });
+    $('updApply').addEventListener('click', async () => { $('updApply').disabled = true; toast('Restarting cwOS to finish the update…'); await chrome.runtime.sendMessage({ type: 'updApply' }).catch(() => null); });
     chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && c.rosUpdate) renderUpdates(false); });
     renderUpdates(false);
   }
@@ -1060,7 +1060,7 @@
   if (QS) { const st = document.createElement('style'); st.textContent = QS.css; document.head.append(st); }
   const qsSend = (m) => chrome.runtime.sendMessage(m).catch(() => null).then((r) => { if (m.type === 'qsOpen' && r && r.ok) closeQs(); return r; });
   const qsOpts = { beforeShot: () => closeQs(), notify: (t) => toast(t), beforeModal: () => closeQs() };
-  // rOS Home opened from the bar's Bluetooth modal: show it here, where devices can be added.
+  // cwOS Home opened from the bar's Bluetooth modal: show it here, where devices can be added.
   let btHash = OPEN_HASH;
   const btFromHash = () => {
     if ((location.hash === '#bluetooth' || btHash === '#bluetooth') && QS) {
@@ -1137,7 +1137,7 @@
     const h24 = prefs && String(prefs.clock24) === 'true';
     tickClock();
     $('bigDate').textContent = h24 ? '' : (now.toLocaleTimeString([], { hour: 'numeric', hour12: true }).match(/[AP]M/i)?.[0] || '');
-    $('heroKicker').textContent = `rOS · ${state.orgName.toUpperCase()}`;
+    $('heroKicker').textContent = `cwOS · ${state.orgName.toUpperCase()}`;
     $('greetSub').textContent = `${now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })} · ${state.groups.length ? state.groups.join(', ') : 'Ready for class'}`;
   }
 
@@ -1366,8 +1366,8 @@
     name.append(el('span', 'ver', e.version || ''));
     const tags = el('div', 'tags');
     tags.append(el('span', 'tag ' + (e.enabled ? 'baby' : ''), e.enabled ? 'On' : 'Off'));
-    if (e.id === self) tags.append(el('span', 'tag baby', 'This is rOS'));
-    else if (isTrustedExt(e)) tags.append(el('span', 'tag baby', 'Works with rOS'));
+    if (e.id === self) tags.append(el('span', 'tag baby', 'This is cwOS'));
+    else if (isTrustedExt(e)) tags.append(el('span', 'tag baby', 'Works with cwOS'));
     tags.append(el('span', 'tag', e.installType === 'admin' ? 'Installed by school' : e.installType === 'development' ? 'Test copy' : e.installType === 'normal' ? 'Installed by you' : 'Built in'));
     t.append(name, el('p', '', e.description || 'No description.'), tags);
     top.append(img, t);
@@ -1426,7 +1426,7 @@
     }).sort((a, b) => a.name.localeCompare(b.name));
 
     const groups = [
-      ['rOS', shown.filter((e) => e.id === self)],
+      ['cwOS', shown.filter((e) => e.id === self)],
       ['Classroom and safety tools', shown.filter((e) => e.id !== self && isTrustedExt(e))],
       ['Other extensions', shown.filter((e) => e.id !== self && !isTrustedExt(e) && e.type === 'extension')],
       ['Apps', shown.filter((e) => e.id !== self && !isTrustedExt(e) && e.type !== 'extension')]
@@ -1466,7 +1466,7 @@
     try { tabs = await chrome.tabs.query({ currentWindow: true }); me = await chrome.tabs.getCurrent(); } catch {}
     $('tabList').replaceChildren(...(tabs.length ? tabs.map((t) => {
       const isRos = (t.url || '').startsWith(EXT_BASE);
-      const title = isRos ? 'rOS' : (t.title || cleanHost(t.url));
+      const title = isRos ? 'cwOS' : (t.title || cleanHost(t.url));
       const ico = isRos ? (() => { const i = el('span', 'ico'); i.innerHTML = document.querySelector('.logo-hex').innerHTML; i.firstChild.style.cssText = 'width:20px;height:20px'; return i; })() : icoFor(t.url, title);
       const actions = el('div', 'row-actions');
       if (t.audible) {
@@ -1485,7 +1485,7 @@
         try { await chrome.tabs.remove(t.id); } catch {}
         setTimeout(() => { row.remove(); skipTabsRender = false; updateTabCount(); }, 260);
       }));
-      const r = rowItem({ icon: ico, title, sub: isRos ? 'rOS home' : (t.audible ? (t.mutedInfo && t.mutedInfo.muted ? 'Muted · ' : 'Playing sound · ') : '') + cleanHost(t.url), rightEl: actions });
+      const r = rowItem({ icon: ico, title, sub: isRos ? 'cwOS home' : (t.audible ? (t.mutedInfo && t.mutedInfo.muted ? 'Muted · ' : 'Playing sound · ') : '') + cleanHost(t.url), rightEl: actions });
       if (me && t.id === me.id) { r.classList.add('current'); r.querySelector('b').append(el('span', 'here', 'This tab')); }
       return r;
     }) : [el('div', 'empty', 'No tabs.')]));
@@ -1559,7 +1559,7 @@
     if (typeof startHeroGrid === 'function' && heroGridReady) startHeroGrid();
   }
   // School branding is cached on the page so the first paint (and the startup) already
-  // has the school's colors and logo, before rOS's background answers.
+  // has the school's colors and logo, before cwOS's background answers.
   let brandCache = null;
   try { brandCache = JSON.parse(localStorage.getItem('rosBrand') || 'null'); } catch {}
   const currentBrand = () => (data && data.branding) || brandCache || {};
@@ -1629,7 +1629,7 @@
     const school = rosTheme.isHex(b.primary) || rosTheme.isHex(b.secondary) || rosTheme.isHex(b.background);
     $('schoolColorsRow').hidden = !school || !!b.lock;
     $('schoolColorsNote').hidden = !(school && b.lock);
-    $('schoolColorsNote').textContent = 'Your school sets the colors in rOS.';
+    $('schoolColorsNote').textContent = 'Your school sets the colors in cwOS.';
     $('ownColors').hidden = !!(school && (b.lock || prefs.useSchoolColors !== false));
     renderContrastNote();
   }
@@ -1656,14 +1656,14 @@
     $('nameInput').placeholder = (state && state.name) || 'First name';
     $('nameReset').hidden = !prefs.displayName;
     $('nameSub').textContent = state && state.fullName
-      ? `rOS greets you with this. Your account name (${state.fullName}) stays the same.`
-      : 'The name rOS greets you with.';
+      ? `cwOS greets you with this. Your account name (${state.fullName}) stays the same.`
+      : 'The name cwOS greets you with.';
     const sw = state ? state.switches : {};
     const rows = [
       ['Incognito and guest browsing', 'Off'],
       ['Chrome settings and developer tools', sw.lockBrowserPages ? 'Locked' : 'Open'],
       ['Extensions', 'Managed'],
-      ['Leaving rOS', sw.lockdown ? 'Admin code only' : 'Allowed'],
+      ['Leaving cwOS', sw.lockdown ? 'Admin code only' : 'Allowed'],
       ['Approved sites and AI features', 'Set by school']
     ];
     $('managedList').replaceChildren(...rows.map(([k, v]) => {
@@ -1685,7 +1685,7 @@
     await setPref('displayName', v);
     const res = await chrome.runtime.sendMessage({ type: 'refreshName' });
     if (res && res.state) state = res.state;
-    toast(v ? `rOS will call you ${v}` : 'Using your account name');
+    toast(v ? `cwOS will call you ${v}` : 'Using your account name');
     renderChrome(); greeting(); renderSettings();
   });
   $('nameReset').addEventListener('click', () => { $('nameInput').value = ''; $('nameForm').requestSubmit(); });
@@ -1699,7 +1699,7 @@
   });
   $('editWidgets').addEventListener('click', () => { go('home'); rosWidgets.edit(true, 'mine'); scrollTo({ top: $('wGrid').getBoundingClientRect().top + scrollY - 140, behavior: 'smooth' }); });
   $('replayBoot').addEventListener('click', () => { go('home'); boot(true, true); });
-  // Unlocking the screen asks every open rOS home to play the startup again.
+  // Unlocking the screen asks every open cwOS home to play the startup again.
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'session' && changes.bootPending && changes.bootPending.newValue && !document.hidden && currentView === 'home') {
       boot(!state || state.switches.bootAnimation !== false);
@@ -1717,9 +1717,9 @@
 
   // Turning these off opens a real gap, so admins confirm first.
   const RISKY_OFF = {
-    autoBlock: 'Every site will open. rOS will only record visits (audit mode).',
-    takeover: 'Chrome’s own new tab page comes back and rOS stops opening when Chrome starts. Lockdown and the kiosk stop too.',
-    lockdown: 'Students can open extra Chrome windows that rOS won’t fold back in.',
+    autoBlock: 'Every site will open. cwOS will only record visits (audit mode).',
+    takeover: 'Chrome’s own new tab page comes back and cwOS stops opening when Chrome starts. Lockdown and the kiosk stop too.',
+    lockdown: 'Students can open extra Chrome windows that cwOS won’t fold back in.',
     kioskFullscreen: 'The address bar and tab strip come back.',
     lockBrowserPages: 'chrome:// settings, view-source and file:// pages can be opened.',
     blockProxies: 'Proxy and unblocker sites will stop being blocked.',
@@ -1759,7 +1759,7 @@
       askUnlock(`Your admin session ended. Enter the code to turn ${SW_TITLE[key]} ${value ? 'on' : 'off'}.`, () => applySwitch(key, value));
     } else if (!res || res.error === 'bad switch' || res.version !== ROS_VERSION) {
       finishUpdate(res && res.version);
-      toast(staleBackground ? 'rOS is half updated. Use “Finish update” at the top of this page.' : `${SW_TITLE[key]} couldn’t be saved. Reload this page and try again.`, true);
+      toast(staleBackground ? 'cwOS is half updated. Use “Finish update” at the top of this page.' : `${SW_TITLE[key]} couldn’t be saved. Reload this page and try again.`, true);
     } else {
       toast(`${SW_TITLE[key]} couldn’t be saved: ${String(res.error || 'unknown error').slice(0, 80)}`, true);
     }
@@ -1939,8 +1939,8 @@
     saveFileTypes([...new Set([...(local.add || []), t])], (local.remove || []).filter((v) => v !== t), `.${t} blocked on this ${deviceWord}`);
   });
   $('updateGo').addEventListener('click', () => {
-    if (!isAdmin()) { askUnlock('Enter the admin code to finish updating rOS.', () => $('updateGo').click()); return; }
-    toast('Reloading rOS…');
+    if (!isAdmin()) { askUnlock('Enter the admin code to finish updating cwOS.', () => $('updateGo').click()); return; }
+    toast('Reloading cwOS…');
     setTimeout(() => chrome.runtime.reload(), 400);
   });
   $('swFilter').addEventListener('input', () => { swFilter = $('swFilter').value.trim().toLowerCase(); renderSwitches(); });
@@ -1963,7 +1963,7 @@
     const meter = Math.min(100, ((ad.score || 0) / 9) * 100);
     $('adaptMeter').style.width = meter + '%';
     $('adaptSub').textContent = !ad.level
-      ? (ad.score ? `Score ${ad.score} of 2.5 to step up. Points fade by half every 12 hours.` : 'No recent attempts to get around rOS on this device.')
+      ? (ad.score ? `Score ${ad.score} of 2.5 to step up. Points fade by half every 12 hours.` : 'No recent attempts to get around cwOS on this device.')
       : `Score ${ad.score}. Back to ${names[ad.level - 1]} in about ${Math.max(1, Math.round(ad.hoursLeft || 1))} hour${Math.round(ad.hoursLeft || 1) === 1 ? '' : 's'} if nothing else happens.`;
     const list = (ad.attempts || []).slice(0, 6);
     $('adaptList').replaceChildren(...(list.length ? list.map((a) => {
@@ -2116,7 +2116,7 @@
     e.preventDefault();
     const r = await chrome.runtime.sendMessage({ type: 'teacherPause', code: $('teacherCode').value }).catch(() => null);
     $('teacherCode').value = '';
-    if (r && r.ok) { toast(`rOS paused for ${r.minutes} minutes`); $('teacherMsg').textContent = ''; await load(); go('home'); return; }
+    if (r && r.ok) { toast(`cwOS paused for ${r.minutes} minutes`); $('teacherMsg').textContent = ''; await load(); go('home'); return; }
     $('teacherMsg').textContent = !r || r.error === 'off' ? 'Teacher codes aren’t turned on for this school.'
       : r.error === 'locked' ? `Too many tries. Try again at ${timeOf(r.until)}.`
       : `That code didn’t work. Codes change every 30 minutes.${r.left ? ` ${r.left} tr${r.left === 1 ? 'y' : 'ies'} left.` : ''}`;
@@ -2130,8 +2130,8 @@
     switch: (d) => { const [k, v] = d.split('='); return `${SW_TITLE[k] || k} turned ${v}`; },
     reset: (d) => `${SW_TITLE[d] || d} back to the school setting`,
     files: (d) => `Download types: ${d}`,
-    pause: (d) => `rOS paused for ${d.toLowerCase()}`,
-    resume: () => 'rOS resumed',
+    pause: (d) => `cwOS paused for ${d.toLowerCase()}`,
+    resume: () => 'cwOS resumed',
     restore: () => 'Everything back to school settings',
     adaptive: () => 'Adaptive protection reset to Normal',
     code: (d) => d.replace('this device', `this ${deviceWord}`),
@@ -2174,7 +2174,7 @@
     const today = new Date().toDateString();
     const blockedToday = (data.blockLog || []).filter((b) => new Date(b.at).toDateString() === today);
     const tries = blockedToday.filter((b) => !['list', 'download', 'restricted'].includes(b.reason)).length;
-    conTile('csBlocked', String(blockedToday.length), tries ? `${tries} attempt${tries === 1 ? '' : 's'} to get around rOS` : 'No attempts to get around rOS', tries ? 'gray' : '');
+    conTile('csBlocked', String(blockedToday.length), tries ? `${tries} attempt${tries === 1 ? '' : 's'} to get around cwOS` : 'No attempts to get around cwOS', tries ? 'gray' : '');
 
     // Pause
     $('pauseRow').hidden = !!state.paused;
@@ -2222,7 +2222,7 @@
     tag.textContent = src === 'policy' ? 'Set by school' : src === 'device' ? 'Custom' : 'Default';
     $('codeSub').textContent = src === 'policy' ? 'Set in Google Admin policy (adminCode). Change it there; it can’t be changed on a device.'
       : src === 'device' ? `A code set on this ${deviceWord}. Setting adminCode in Google Admin replaces it.`
-      : 'Still the default code from the rOS guide, so anyone could look it up. Change it here, or set adminCode in Google Admin for every device.';
+      : 'Still the default code from the cwOS guide, so anyone could look it up. Change it here, or set adminCode in Google Admin for every device.';
     [...$('codeForm').elements].forEach((x) => { x.disabled = src === 'policy'; });
     $('codeDefault').hidden = src !== 'device';
     [...$('sessSeg').children].forEach((b) => b.classList.toggle('on', Number(b.dataset.v) === (data.sessionMin || 10)));
@@ -2240,7 +2240,7 @@
   function lockupHtml(logo, big) {
     const wrap = el('div', 'lockup' + (big ? ' big' : ''));
     const hex = el('span', 'lk-hex'); hex.innerHTML = document.querySelector('.logo-hex').innerHTML;
-    const word = el('span', 'lk-word'); word.append(el('b', '', 'rOS'), el('small', '', 'Referendum OS'));
+    const word = el('span', 'lk-word'); word.append(el('b', '', 'cwOS'), el('small', '', 'Classward'));
     wrap.append(hex, word);
     if (logo) { const img = el('img', 'lk-logo plated'); img.src = logo; img.alt = ''; wrap.append(el('i', 'lock-div'), img); }
     return wrap;
@@ -2273,7 +2273,7 @@
     $('logoFile').disabled = !!pol.logo;
     const lostOnWhite = b.logo && b.logoTone === 'light' && b.plate === 'white';
     $('logoNote').classList.toggle('warn-text', !!lostOnWhite);
-    $('logoNote').textContent = lostOnWhite ? 'This logo has white lettering, so it fades into the white backdrop. Choose Dark, or Auto to let rOS pick.'
+    $('logoNote').textContent = lostOnWhite ? 'This logo has white lettering, so it fades into the white backdrop. Choose Dark, or Auto to let cwOS pick.'
       : pol.logo ? 'Set in Google Admin (schoolLogoUrl) for every device.' : 'PNG, JPG, SVG or WebP. A wide logo on a transparent background works best. It’s trimmed, resized and kept on this device. If you pick a light background, use a logo with dark lettering.';
     if (!brandEdit.dirty) {
       brandEdit.primary = b.primary || ''; brandEdit.secondary = b.secondary || ''; brandEdit.background = b.background || ''; brandEdit.lock = !!b.lock;
@@ -2295,7 +2295,7 @@
   $('bcSave').addEventListener('click', async () => {
     const res = await chrome.runtime.sendMessage({ type: 'setBranding', primary: brandEdit.primary, secondary: brandEdit.secondary, background: brandEdit.background, lock: brandEdit.lock });
     $('bcMsg').className = 'status-msg ' + (res && res.ok ? 'ok' : 'err');
-    $('bcMsg').textContent = res && res.ok ? 'Saved. rOS is using your colors.' : 'Couldn’t save.';
+    $('bcMsg').textContent = res && res.ok ? 'Saved. cwOS is using your colors.' : 'Couldn’t save.';
     brandEdit.dirty = false;
     await load();
   });
@@ -2350,7 +2350,7 @@
   $('bcPlate').addEventListener('click', async (e) => {
     const x = e.target.closest('button'); if (!x || x.disabled) return;
     const res = await chrome.runtime.sendMessage({ type: 'setBranding', plate: x.dataset.v });
-    if (res && res.ok) toast(x.dataset.v === 'auto' ? `Backdrop: rOS chose ${res.branding.plate} for this logo` : `Logo backdrop: ${x.dataset.v}`);
+    if (res && res.ok) toast(x.dataset.v === 'auto' ? `Backdrop: cwOS chose ${res.branding.plate} for this logo` : `Logo backdrop: ${x.dataset.v}`);
     load();
   });
   $('logoRemove').addEventListener('click', async () => {
@@ -2370,8 +2370,8 @@
     }
     document.querySelectorAll('.sn-note').forEach((n) => {
       n.textContent = pol ? 'Set in Google Admin (orgName), which comes first. Change it there.'
-        : b.name ? `Shown on rOS home, the startup and the blocked page. Setting orgName in Google Admin would replace it.`
-        : 'Not set, so rOS says “Your school”. Google Admin’s orgName comes first if you set it there.';
+        : b.name ? `Shown on cwOS home, the startup and the blocked page. Setting orgName in Google Admin would replace it.`
+        : 'Not set, so cwOS says “Your school”. Google Admin’s orgName comes first if you set it there.';
     });
   }
   async function saveSchoolName(v) {
@@ -2408,12 +2408,12 @@
     [...$('reqMode').children].forEach((b) => {
       b.classList.toggle('on', b.dataset.v === (reqModeShown || mode));
       b.disabled = !!(rq.policy && rq.policy.mode) || (b.dataset.v === 'sheet' && !rq.hasSheet);
-      b.title = b.dataset.v === 'sheet' && !rq.hasSheet ? 'Set up the rOS Google Sheet first (remoteConfigUrl in Google Admin)' : '';
+      b.title = b.dataset.v === 'sheet' && !rq.hasSheet ? 'Set up the cwOS Google Sheet first (remoteConfigUrl in Google Admin)' : '';
     });
     const shown = reqModeShown || mode;
     $('reqSheet').hidden = shown !== 'sheet';
     $('reqForm').hidden = shown !== 'form';
-    $('reqSheetStatus').textContent = rq.hasSheet ? 'Requests go to the Requests tab of your rOS Google Sheet, with the student’s name, email, the site, their reason and a reference number.' : 'No rOS Google Sheet is set up yet. Add remoteConfigUrl in Google Admin (see the rOS guide), or use a Google Form.';
+    $('reqSheetStatus').textContent = rq.hasSheet ? 'Requests go to the Requests tab of your cwOS Google Sheet, with the student’s name, email, the site, their reason and a reference number.' : 'No cwOS Google Sheet is set up yet. Add remoteConfigUrl in Google Admin (see the cwOS guide), or use a Google Form.';
     $('reqAskClass').setAttribute('aria-checked', String(rq.askClass));
     $('reqAskWhen').setAttribute('aria-checked', String(rq.askWhen));
     if (reqQuestions === null) {
@@ -2460,12 +2460,12 @@
     await saveReq({ mode: 'form', formUrl: reqFormUrl, fields, questions: reqQuestions || [] }, 'Saved. The blocked page now opens this form.');
   });
   $('reqTest').addEventListener('click', async () => {
-    const r = await chrome.runtime.sendMessage({ type: 'requestFormLink', url: 'https://example.com/page', reason: 'Test request from the rOS admin console', cls: 'Test class', when: 'Today' });
+    const r = await chrome.runtime.sendMessage({ type: 'requestFormLink', url: 'https://example.com/page', reason: 'Test request from the cwOS admin console', cls: 'Test class', when: 'Today' });
     if (r && r.link) chrome.tabs.create({ url: r.link }); else toast('Save the form first.', true);
   });
 
   $('adminMore').addEventListener('click', async () => { const r = await chrome.runtime.sendMessage({ type: 'adminExtend' }); if (r && r.ok) toast('More time added'); load(); });
-  $('conResume').addEventListener('click', async () => { await chrome.runtime.sendMessage({ type: 'resume' }); toast('rOS is back on'); load(); });
+  $('conResume').addEventListener('click', async () => { await chrome.runtime.sendMessage({ type: 'resume' }); toast('cwOS is back on'); load(); });
   $('conRefresh').addEventListener('click', async () => { toast('Refreshing lists…'); await chrome.runtime.sendMessage({ type: 'refresh' }); await load(); toast('Lists refreshed'); });
   $('sessSeg').addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -2569,7 +2569,7 @@
   $('itJsonCopy').addEventListener('click', () => copyOut($('itJson').value, 'Policy JSON copied'));
   $('itJsonSave').addEventListener('click', () => {
     const url = URL.createObjectURL(new Blob([$('itJson').value + '\n'], { type: 'application/json' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: 'rOS-policy.json' });
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'cwOS-policy.json' });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   });
@@ -2624,8 +2624,8 @@
   addEventListener('hashchange', () => go(location.hash.slice(1)));
 
   /* ================= Inputs ================= */
-  // Web addresses typed in rOS Search open directly (rOS's rules still apply to them).
-  // Addresses that could get around rOS (chrome://, file://, javascript: and similar) are refused.
+  // Web addresses typed in cwOS Search open directly (cwOS's rules still apply to them).
+  // Addresses that could get around cwOS (chrome://, file://, javascript: and similar) are refused.
   const BLOCKED_SCHEMES = /^(chrome|chrome-extension|chrome-search|chrome-untrusted|edge|about|file|filesystem|view-source|javascript|data|blob|devtools|intent|ws|wss|ftp)\s*:/i;
   function asWebAddress(text) {
     const t = text.trim();
@@ -2643,8 +2643,8 @@
     } catch { return null; }
   }
 
-  /* ---------- rOS Search suggestions ----------
-   * As the student types: a web address (with whether it opens), rOS pages and actions,
+  /* ---------- cwOS Search suggestions ----------
+   * As the student types: a web address (with whether it opens), cwOS pages and actions,
    * approved sites, open tabs, shortcuts, bookmarks and history. Arrow keys move,
    * Enter opens, Tab completes an address, Esc closes. Blocked results are marked.
    */
@@ -2700,7 +2700,7 @@
     return (keepHistory() ? recentQ : []).slice(0, 6).map((r) => ({ kind: 'Recent', title: r, url: googleUrl(r), icon: 'recent', key: 'recent:' + r, forget: r, search: r }));
   }
   // full = false: only what's known right away (drawn on every key press). full = true: also
-  // asks rOS about the address and looks through tabs, bookmarks and history.
+  // asks cwOS about the address and looks through tabs, bookmarks and history.
   async function buildSuggestions(q, full = true) {
     const ql = q.toLowerCase();
     const out = [];
@@ -2713,15 +2713,15 @@
         sub: res ? `${res.verdict === 'blocked' ? 'Blocked' : 'Opens'} · ${res.title}` : '', blocked: res && res.verdict === 'blocked', icon: favicon(addr.url) });
       if (res && res.suggest) add({ kind: 'Did you mean', title: res.suggest, url: 'https://' + res.suggest + '/', icon: favicon('https://' + res.suggest) });
     } else if (addr && addr.blocked) {
-      add({ kind: 'Blocked', title: q, sub: 'Browser and system addresses can’t be opened in rOS', blocked: true, action: () => toast('That kind of address can’t be opened in rOS.', true) });
+      add({ kind: 'Blocked', title: q, sub: 'Browser and system addresses can’t be opened in cwOS', blocked: true, action: () => toast('That kind of address can’t be opened in cwOS.', true) });
     }
     if (!addr || !addr.url) add({ kind: 'Search', title: q, sub: scope === 'web' ? 'Search Google' : `Search Google ${scope[0].toUpperCase() + scope.slice(1)}`, url: googleUrl(q), icon: 'search', search: q });
     recentQ.filter((r) => r.toLowerCase().startsWith(ql) && r.toLowerCase() !== ql).slice(0, 2).forEach((r) => keepHistory() && add({ kind: 'Recent', title: r, url: googleUrl(r), icon: 'recent', key: 'recent:' + r, forget: r, search: r }));
     for (const [v, name, words] of PAGES) {
       if (['controls', 'extensions'].includes(v) && !isAdmin()) continue;
-      if (name.toLowerCase().includes(ql) || words.some((w) => w.startsWith(ql) || (ql.length > 3 && w.includes(ql)))) add({ kind: 'rOS', title: name, sub: 'Open in rOS', key: 'page:' + v, action: () => go(v), icon: 'ros' });
+      if (name.toLowerCase().includes(ql) || words.some((w) => w.startsWith(ql) || (ql.length > 3 && w.includes(ql)))) add({ kind: 'cwOS', title: name, sub: 'Open in cwOS', key: 'page:' + v, action: () => go(v), icon: 'ros' });
     }
-    if (/^(focus|timer|study)/.test(ql)) add({ kind: 'rOS', title: 'Start a 25-minute focus timer', key: 'focus', action: () => { go('home'); startFocus(25); }, icon: 'ros' });
+    if (/^(focus|timer|study)/.test(ql)) add({ kind: 'cwOS', title: 'Start a 25-minute focus timer', key: 'focus', action: () => { go('home'); startFocus(25); }, icon: 'ros' });
     if (ql.length >= 2) {
       siteList().filter((x) => x.label.toLowerCase().includes(ql) || x.domain.includes(ql)).slice(0, 4)
         .forEach((x) => add({ kind: 'Site', title: x.label, sub: x.domain, url: x.url, icon: favicon(x.url) }));
@@ -2822,7 +2822,7 @@
     clearTimeout(suggTimer); suggSeq++;
     closeSuggestions();
     const addr = asWebAddress(q);
-    if (addr && addr.blocked) { toast('That kind of address can\u2019t be opened in rOS.', true); return; }
+    if (addr && addr.blocked) { toast('That kind of address can\u2019t be opened in cwOS.', true); return; }
     if (addr && addr.url) { location.href = addr.url; return; }
     rememberSearch(q);
     location.href = googleUrl(q);
@@ -2899,7 +2899,7 @@
     renderChrome();
     renderNavAccess();
     if (ADMIN_VIEWS.includes(currentView) && !isAdmin()) { adminReturnView = currentView; go('admin'); }
-    // Unlocked somewhere else (another rOS tab, or the popup): go on to the page that was asked for.
+    // Unlocked somewhere else (another cwOS tab, or the popup): go on to the page that was asked for.
     else if (isAdmin() && adminReturnView && currentView === 'admin') { const v = adminReturnView; adminReturnView = ''; go(v); }
     renderSwitches();
     renderAdmin();
@@ -2944,7 +2944,7 @@
     focusWasRunning = running;
     renderFocus();
   }, 1000);
-  // Stay in sync with other rOS tabs (unlocking in one tab unlocks Controls everywhere).
+  // Stay in sync with other cwOS tabs (unlocking in one tab unlocks Controls everywhere).
   let syncTimer;
   chrome.storage.onChanged.addListener((changes, area) => {
     if ((area === 'session' && (changes.adminUntil || changes.pausedUntil)) || (area === 'local' && (changes.state || changes.adminOverrides))) {

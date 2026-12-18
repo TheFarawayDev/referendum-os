@@ -1,7 +1,7 @@
-// rOS results page: Google's Web, Images, Videos and News results shown in rOS's own layout.
+// cwOS results page: Google's Web, Images, Videos and News results shown in cwOS's own layout.
 // Google still does the searching; this reads the results off Google's page and shows them
-// as rOS cards, with the scope tabs, a "did you mean", pages, and the rOS protections in view.
-// If Google's page can't be read (a layout rOS doesn't know yet), Google's own page shows.
+// as cwOS cards, with the scope tabs, a "did you mean", pages, and the cwOS protections in view.
+// If Google's page can't be read (a layout cwOS doesn't know yet), Google's own page shows.
 // Switch: rosResults. Students can flip back to Google's layout from the page.
 // By TheFarawayDev.
 (() => {
@@ -16,7 +16,7 @@
   if (!q || !SCOPE) return;
   if (sessionStorage.getItem('rosGoogleLayout') === '1') return;
   const html = document.documentElement;
-  // Hide Google's page straight away so it doesn't flash; shown again if rOS can't read it.
+  // Hide Google's page straight away so it doesn't flash; shown again if cwOS can't read it.
   html.classList.add('ros-results');
   const giveUp = () => { html.classList.remove('ros-results'); host && host.remove(); };
   const failSafe = setTimeout(giveUp, 9000);
@@ -166,7 +166,7 @@
     host.style.cssText = 'display:block;position:relative;z-index:1';
     root = host.attachShadow({ mode: 'closed' });
     const st = document.createElement('style'); st.textContent = CSS; root.append(st);
-    // rOS's theme: the same background, cards, text and accent as rOS Home.
+    // cwOS's theme: the same background, cards, text and accent as cwOS Home.
     if (theme) {
       const set = (k, v) => v && host.style.setProperty(k, v);
       set('--bg', theme.bg); set('--side', theme.side); set('--card', theme.card); set('--card2', theme.card2);
@@ -186,7 +186,7 @@
     root.innerHTML += `
       <header class="top">
         <div class="bar">
-          <a class="brand${school.logo ? ' split' : ''}" href="https://www.google.com/webhp?udm=14" title="rOS Search · new search">${LOGO}${school.logo ? `<i class="lk-div"></i><img class="lk-school" alt="${esc(school.name || 'School')}" data-plate="${esc(school.plate || 'white')}" src="${esc(school.logo)}">` : ''}<div>rOS Search<small>${esc((state && state.orgName) || 'Results from Google')}</small></div></a>
+          <a class="brand${school.logo ? ' split' : ''}" href="https://www.google.com/webhp?udm=14" title="cwOS Search · new search">${LOGO}${school.logo ? `<i class="lk-div"></i><img class="lk-school" alt="${esc(school.name || 'School')}" data-plate="${esc(school.plate || 'white')}" src="${esc(school.logo)}">` : ''}<div>cwOS Search<small>${esc((state && state.orgName) || 'Results from Google')}</small></div></a>
           <form role="search" action="https://www.google.com/search">
             ${ICON.search}
             <input name="q" type="search" value="${esc(q)}" aria-label="Search" autocomplete="off" spellcheck="false">
@@ -212,7 +212,7 @@
           <div class="card keys"><h4>Keys</h4><kbd>/</kbd> search · <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>J</kbd> <kbd>K</kbd> move · <kbd>Enter</kbd> open</div>
         </aside>
       </main>
-      <footer><span>Results from Google · shown by rOS</span></footer>
+      <footer><span>Results from Google · shown by cwOS</span></footer>
       <button class="totop" type="button" aria-label="Back to top">${ICON.up}</button>`;
     const form = root.querySelector('form'), input = root.querySelector('input[name=q]');
     root.querySelector('.x').onclick = () => { input.value = ''; input.focus(); };

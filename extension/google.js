@@ -1,4 +1,4 @@
-// rOS Google guard. By TheFarawayDev.
+// cwOS Google guard. By TheFarawayDev.
 // - Keeps Search on the plain Web results view (udm=14), which has no AI Overview,
 //   and sends AI Mode back to it. Turns SafeSearch on.
 // - Hides results for sites the student can't open, with a short notice.
@@ -13,7 +13,7 @@
   const RECOMMENDATION_HEADING = /^(people also ask|people also search(ed)? for|related searches|searches related to.*|things to know|trending searches|people also watch|others searched|also searched for|related topics|explore more|short videos|discussions and forums|what people are saying|more to ask|you might also like|recommended for you|popular on (youtube|tiktok|instagram)|also asked)$/i;
   const SEARCH_PAGE = /^\/(search)?$|^\/webhp$|^\/imghp$/;
   // Must match BYPASS_SEARCH_RE in policy.js (a unit test checks this).
-  const BYPASS_SEARCH_RE = /\b(unblock(ed|er|ing)?\s+(games?|sites?|websites?|youtube|tiktok|discord|instagram|roblox|minecraft|everything|proxy|links?)|(games?|sites?|proxy|proxies|links?)\s+unblocked(?!\s+by)|unblocked\s*\d+|\b[\w.]+\s+unblocked(\s+(\d+|games?|online|free|at\s+school|for\s+school|wtf|ez))?\s*$|(bypass|get\s+(around|past)|disable|turn\s+off|uninstall|remove|kill|break|hack|delete|escape|evade|trick)\s+(the\s+|my\s+|a\s+)?(go\s*guardian|lightspeed|securly|hapara|linewize|gaggle|iboss|aristotle|blocksi|contentkeeper|cisco\s+umbrella|rOS|referendum(\s*os)?|school\s+(filter|blocker|block|wi-?fi|chromebook|admin|restrictions?)|chromebook\s+(filter|restrictions?|admin)|web\s*filter|content\s+filter|extension|admin\s+(block|restrictions?)|blocker|filter)|(proxy|proxies|vpn|unblocker)\s+(for|on|at|that\s+works\s+(on|at))\s+(school|chromebooks?|school\s+chromebooks?)|school\s*(proxy|proxies|vpn|unblocker|bypass)|(classroom|class)\s*6x|\b(ubg|ugs)\s*\d*\b|(chromebook|school\s+laptop)\s+(jailbreak|exploit|unenroll(ment)?|hack|devmode|dev\s+mode)|unenroll(ing)?\s+(a\s+|my\s+)?(school\s+)?chromebook|\b(sh1mmer|shimmer\s+exploit|ltbeef|ricemmer|badrecovery|e-?halcyon|kv5|cryptosmite|br1ck|icarus\s+exploit)\b|(titanium\s*network|holy\s*unblocker|interstellar\s+proxy|doge\s+unblocker|ultraviolet\s+proxy|rammerhead|womginx|alloy\s+proxy|incognito\s+proxy|space\s+proxy|nebula\s+proxy|kazwire|metallic\s+proxy))/i;
+  const BYPASS_SEARCH_RE = /\b(unblock(ed|er|ing)?\s+(games?|sites?|websites?|youtube|tiktok|discord|instagram|roblox|minecraft|everything|proxy|links?)|(games?|sites?|proxy|proxies|links?)\s+unblocked(?!\s+by)|unblocked\s*\d+|\b[\w.]+\s+unblocked(\s+(\d+|games?|online|free|at\s+school|for\s+school|wtf|ez))?\s*$|(bypass|get\s+(around|past)|disable|turn\s+off|uninstall|remove|kill|break|hack|delete|escape|evade|trick)\s+(the\s+|my\s+|a\s+)?(go\s*guardian|lightspeed|securly|hapara|linewize|gaggle|iboss|aristotle|blocksi|contentkeeper|cisco\s+umbrella|cwOS|classward|rOS|referendum(\s*os)?|school\s+(filter|blocker|block|wi-?fi|chromebook|admin|restrictions?)|chromebook\s+(filter|restrictions?|admin)|web\s*filter|content\s+filter|extension|admin\s+(block|restrictions?)|blocker|filter)|(proxy|proxies|vpn|unblocker)\s+(for|on|at|that\s+works\s+(on|at))\s+(school|chromebooks?|school\s+chromebooks?)|school\s*(proxy|proxies|vpn|unblocker|bypass)|(classroom|class)\s*6x|\b(ubg|ugs)\s*\d*\b|(chromebook|school\s+laptop)\s+(jailbreak|exploit|unenroll(ment)?|hack|devmode|dev\s+mode)|unenroll(ing)?\s+(a\s+|my\s+)?(school\s+)?chromebook|\b(sh1mmer|shimmer\s+exploit|ltbeef|ricemmer|badrecovery|e-?halcyon|kv5|cryptosmite|br1ck|icarus\s+exploit)\b|(titanium\s*network|holy\s*unblocker|interstellar\s+proxy|doge\s+unblocker|ultraviolet\s+proxy|rammerhead|womginx|alloy\s+proxy|incognito\s+proxy|space\s+proxy|nebula\s+proxy|kazwire|metallic\s+proxy))/i;
   const BLOCKED_PAGE = chrome.runtime.getURL('blocked.html');
   function bypassSearch(sw) {
     if (sw.blockBypassSearches === false) return false;
@@ -150,7 +150,7 @@
       note.id = 'ros-note';
       rso.parentElement.insertBefore(note, rso);
     }
-    note.textContent = `rOS · ${hidden} result${hidden === 1 ? '' : 's'} hidden because ${hidden === 1 ? 'it is' : 'they are'} not on your approved list`;
+    note.textContent = `cwOS · ${hidden} result${hidden === 1 ? '' : 's'} hidden because ${hidden === 1 ? 'it is' : 'they are'} not on your approved list`;
   }
 
   chrome.storage.session.get('pageState').then(({ pageState: state }) => {

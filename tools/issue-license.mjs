@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Issue an rOS license key. By TheFarawayDev.
+// Issue an cwOS license key. By TheFarawayDev.
 //
 //   node tools/issue-license.mjs --key ~/keys/ros-license-key.pem \
 //     --org "Carroll High School" --domain nacs.k12.in.us --plan school \

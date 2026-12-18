@@ -1,4 +1,4 @@
-// rOS background service worker. By TheFarawayDev.
+// cwOS background service worker. By TheFarawayDev.
 import './secure.js';
 import './theme.js';
 import { checkLicense, checkTeacherCode } from './license.js';
@@ -43,7 +43,7 @@ async function getRuntime() {
 /* ---------- Google profile (name + photo) ----------
  * Chrome doesn't give extensions the profile picture directly. With an OAuth client ID
  * in manifest.json (and the app marked Trusted in Google Admin so no consent prompt
- * shows), rOS asks Google for the signed-in student's name and photo.
+ * shows), cwOS asks Google for the signed-in student's name and photo.
  */
 const OAUTH_READY = (() => {
   const id = (chrome.runtime.getManifest().oauth2 || {}).client_id || '';
@@ -208,9 +208,9 @@ async function runRefresh(online) {
 }
 
 let memState = null;
-// rOS pages check this. If Chrome kept an older background worker running after an
-// update, the page asks Chrome to reload rOS so both run the same version.
-const VERSION = '2.11.0'; // keep in step with manifest.json and ROS_VERSION in home.js
+// cwOS pages check this. If Chrome kept an older background worker running after an
+// update, the page asks Chrome to reload cwOS so both run the same version.
+const VERSION = '2.12.0'; // keep in step with manifest.json and ROS_VERSION in home.js
 
 // Content scripts can't use the encrypted store, so they get a copy of just the rules
 // in session storage: kept in memory only (never written to disk) and cleared when
@@ -234,9 +234,9 @@ async function currentState() {
 }
 
 /* ---------- Takeover + lockdown environment ----------
- * Takeover: rOS opens when Chrome starts and student windows stay full screen.
- * Lockdown: one rOS window only. New windows are folded back into it, and if every
- * window is closed rOS opens a new one, like LockDown Browser. Windows belonging to
+ * Takeover: cwOS opens when Chrome starts and student windows stay full screen.
+ * Lockdown: one cwOS window only. New windows are folded back into it, and if every
+ * window is closed cwOS opens a new one, like LockDown Browser. Windows belonging to
  * LockDown Browser, Lightspeed, GoGuardian and other extensions are left alone.
  */
 
@@ -244,9 +244,9 @@ const lockOn = (state) => !state.paused && state.switches.takeover && state.swit
 const takeoverOn = (state) => !state.paused && state.switches.takeover;
 const kioskOn = (state) => takeoverOn(state) && state.switches.kioskFullscreen;
 
-// A window rOS leaves completely alone: LockDown Browser and classroom-tool windows
+// A window cwOS leaves completely alone: LockDown Browser and classroom-tool windows
 // (Respondus pages, trusted extensions), or a window that only shows another extension.
-// Another extension's page opened as one tab in the rOS window doesn't count.
+// Another extension's page opened as one tab in the cwOS window doesn't count.
 async function windowHandsOff(windowId, state) {
   try {
     const urls = (await chrome.tabs.query({ windowId })).map((t) => t.url || t.pendingUrl || '');
@@ -295,7 +295,7 @@ async function openLockedWindow() {
   return w;
 }
 
-// Fold a new window's tabs back into the rOS window.
+// Fold a new window's tabs back into the cwOS window.
 async function foldWindow(windowId) {
   const state = await currentState();
   if (!lockOn(state)) return;
@@ -313,19 +313,19 @@ async function foldWindow(windowId) {
 
 let reopening = false;
 const fullscreenTimers = new Map();
-/* Pages the rOS bar can't appear on. Chrome doesn't let an extension draw on another
+/* Pages the cwOS bar can't appear on. Chrome doesn't let an extension draw on another
  * extension's pages, and a few others (Chrome's PDF viewer, the Web Store, error pages).
- * In kiosk mode the student would have no way to go back, so rOS steps out of full screen
+ * In kiosk mode the student would have no way to go back, so cwOS steps out of full screen
  * while one of these is the open tab, and goes back to full screen when they leave it.
  */
-const dockSeen = new Set();   // tabs whose current page loaded the rOS bar
+const dockSeen = new Set();   // tabs whose current page loaded the cwOS bar
 const barless = new Set();    // tabs showing a page the bar can't load on
 const barTimers = new Map();
 self.__rosBar = { dockSeen, barless, confirm: (id) => confirmBar(id) }; // for diagnostics
 const NO_DOCK_RE = /(^|\.)(respondus2?\.com|lightspeedsystems\.(com|app)|goguardian\.com|securly\.com|hapara\.com|linewize\.net|gaggle\.net|iboss\.com)$/i;
 function expectsDock(url) {
   if (!url) return null;
-  if (url.startsWith(EXT_BASE)) return url.startsWith(EXT_BASE + 'blocked.html') ? true : null; // rOS home has its own navigation
+  if (url.startsWith(EXT_BASE)) return url.startsWith(EXT_BASE + 'blocked.html') ? true : null; // cwOS home has its own navigation
   if (url.startsWith('chrome-extension://')) return false;                                        // another extension's page
   if (!/^https?:/.test(url)) return null;
   try { return NO_DOCK_RE.test(new URL(url).hostname) ? null : true; } catch { return null; }
@@ -348,7 +348,7 @@ chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
 /* Before deciding a page has no bar (and stepping out of full screen), make sure:
  * 1. the bar isn't already there: single-page sites (YouTube, Docs, Classroom) report
  *    "loading" when they change pages without reloading, so the bar never checks in again;
- * 2. it isn't just missing because the tab was open before rOS started or updated: put the
+ * 2. it isn't just missing because the tab was open before cwOS started or updated: put the
  *    bar in now. Only pages that really can't have it (another extension's page, the
  *    Web Store, Chrome's PDF viewer, error pages) leave full screen.
  */
@@ -379,7 +379,7 @@ function keepFullscreen(win, state) {
     let cur, active;
     try { cur = await chrome.windows.get(win.id); [active] = await chrome.tabs.query({ windowId: win.id, active: true }); } catch { return; }
     if (active && barless.has(active.id)) {
-      // No rOS bar on this page: let Chrome's own toolbar show until they leave it.
+      // No cwOS bar on this page: let Chrome's own toolbar show until they leave it.
       if (cur.state === 'fullscreen') chrome.windows.update(win.id, { state: 'maximized' }).catch(() => {});
       return;
     }
@@ -395,7 +395,7 @@ async function enforceAllWindows(state) {
 
 chrome.windows.onCreated.addListener(async (w) => {
   const state = await currentState();
-  // Incognito (Ctrl+Shift+N) can't be stopped by a key handler. If Chrome lets rOS see the
+  // Incognito (Ctrl+Shift+N) can't be stopped by a key handler. If Chrome lets cwOS see the
   // window, it's closed; the reliable fix is IncognitoModeAvailability in Google Admin.
   if (w.incognito && takeoverOn(state) && state.switches.blockChromeShortcuts !== false && !state.paused) {
     chrome.windows.remove(w.id).catch(() => {});
@@ -420,7 +420,7 @@ chrome.windows.onRemoved.addListener(async (windowId) => {
   if (!lockOn(state)) return;
   const wins = (await chrome.windows.getAll({ windowTypes: ['normal'] })).filter((w) => !w.incognito);
   if (!wins.length) {
-    // Every window was closed: reopen rOS, the way LockDown Browser won't let you quit.
+    // Every window was closed: reopen cwOS, the way LockDown Browser won't let you quit.
     if (reopening) return;
     reopening = true;
     setTimeout(async () => {
@@ -437,7 +437,7 @@ chrome.windows.onRemoved.addListener(async (windowId) => {
   }
 });
 
-// Leave full screen if kiosk mode is off (fixes windows left full screen by rOS 1.3/1.4).
+// Leave full screen if kiosk mode is off (fixes windows left full screen by cwOS 1.3/1.4).
 async function releaseFullscreen() {
   const state = await currentState();
   if (kioskOn(state)) return;
@@ -455,7 +455,7 @@ let lastIdle = 'active';
 try {
   chrome.idle.onStateChanged.addListener(async (s) => {
     if (s === 'active' && lastIdle === 'locked') {
-      // The next rOS home the student sees plays the startup (an open one plays right away).
+      // The next cwOS home the student sees plays the startup (an open one plays right away).
       await chrome.storage.session.set({ bootPending: true });
     }
     lastIdle = s;
@@ -463,7 +463,7 @@ try {
 } catch {}
 
 /* ---------- Sound playing ----------
- * The rOS bar shows what's playing (tab, song or video title, play/pause, mute), so
+ * The cwOS bar shows what's playing (tab, song or video title, play/pause, mute), so
  * students don't need Chrome's own media controls, which are hidden in kiosk mode.
  */
 function askTab(tabId, msg, ms = 400) {
@@ -522,8 +522,8 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
   }, 300));
 });
 
-/* ---------- Spare rOS tab ----------
- * Every rOS window keeps one rOS tab ready. Closing it (or every other tab) brings it back,
+/* ---------- Spare cwOS tab ----------
+ * Every cwOS window keeps one cwOS tab ready. Closing it (or every other tab) brings it back,
  * "New tab" switches to it instead of making another, and once the student leaves it for a
  * website a fresh spare is made in the background.
  */
@@ -537,7 +537,7 @@ function ensureSpare(windowId) {
     spareTimers.delete(windowId);
     const state = await currentState();
     if (!takeoverOn(state)) return;
-    // In lockdown, extra windows are folded into the rOS window, so only that one needs a spare.
+    // In lockdown, extra windows are folded into the cwOS window, so only that one needs a spare.
     if (lockOn(state)) { const main = await getMainWindow(); if (main && main !== windowId) return; }
     try {
       const win = await chrome.windows.get(windowId, { populate: true });
@@ -585,7 +585,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
   } catch {}
 });
 
-/* ---------- Lockdown: browser pages, rOS source, view-source, file:// ---------- */
+/* ---------- Lockdown: browser pages, cwOS source, view-source, file:// ---------- */
 
 const NEW_TAB_RE = /^(chrome:\/\/(newtab|new-tab-page)|chrome-search:\/\/(local-ntp|new-tab|remote-ntp))/i;
 
@@ -653,7 +653,7 @@ async function logBlock(reason, host) {
 }
 
 /* ---------- Adaptive protection ----------
- * Attempts to get around rOS (proxies, hidden pages, VPN sites, unblocked-games pages,
+ * Attempts to get around cwOS (proxies, hidden pages, VPN sites, unblocked-games pages,
  * bypass searches, Chromebook exploits) add points on this device. Points fade by half every
  * 12 hours. Enough of them turn on Heightened, then Strict protection for a while, and it
  * goes back to Normal on its own. Kept encrypted on the device; admins can see and reset it.
@@ -825,10 +825,10 @@ function withSettingsLock(fn) {
   return run;
 }
 
-/* ---------- Messages from rOS pages ---------- */
+/* ---------- Messages from cwOS pages ---------- */
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  // Only rOS's own pages can ask for anything. Content scripts can only log blocks.
+  // Only cwOS's own pages can ask for anything. Content scripts can only log blocks.
   const fromPage = !!(sender && sender.url && sender.url.startsWith(EXT_BASE));
   (async () => {
     const type = msg && msg.type;
@@ -959,7 +959,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         await rosSecure.set({ branding: next });
         await keepAdminAlive();
         await logAdmin('branding', 'logo' in msg ? (msg.logo ? 'School logo uploaded' : 'School logo removed') : 'name' in msg ? (next.name ? `School name set to ${next.name}` : 'School name cleared') : 'plate' in msg ? `Logo backdrop: ${next.plate}` : 'School colors changed');
-        // The name is part of the state every rOS page shows.
+        // The name is part of the state every cwOS page shows.
         if ('name' in msg) await refresh({ cached: true });
         return { ok: true, branding: await getBranding() };
       }
@@ -1089,7 +1089,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         return { state: st };
       }
       case 'teacherPause': {
-        // A teacher's class code (from the rOS Console) pauses rOS on this Chromebook for a class period.
+        // A teacher's class code (from the Classward Console) pauses cwOS on this Chromebook for a class period.
         const state = await currentState();
         if (!state.teacherCodes) return { ok: false, error: 'off' };
         const { teacherFails = [] } = await rosSecure.get('teacherFails');
@@ -1125,7 +1125,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   return true;
 });
 
-/* ---------- Keyboard shortcuts (work even where the rOS bar can't appear, like PDFs) ---------- */
+/* ---------- Keyboard shortcuts (work even where the cwOS bar can't appear, like PDFs) ---------- */
 
 chrome.commands.onCommand.addListener(async (command, tab) => {
   const state = await currentState();
@@ -1137,9 +1137,9 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
   if (command === 'ros-back') chrome.tabs.goBack(active.id).catch(() => {});
 });
 
-/* ---------- rOS dock (the bar shown on every page in lockdown) ---------- */
+/* ---------- cwOS dock (the bar shown on every page in lockdown) ---------- */
 
-/* The bar's address box. Same rules as the rOS Home search: web addresses open (and say if
+/* The bar's address box. Same rules as the cwOS Home search: web addresses open (and say if
  * they're blocked), anything else searches Google with SafeSearch and without AI Overviews. */
 const BLOCKED_SCHEMES = /^(chrome|chrome-extension|chrome-search|chrome-untrusted|edge|about|file|filesystem|view-source|javascript|data|blob|devtools|intent|ws|wss|ftp)\s*:/i;
 function webAddress(text) {
@@ -1169,7 +1169,7 @@ async function addressSuggestions(text, state, tab) {
   const add = (it) => { const k = it.tabId ? 'tab' + it.tabId : it.url; if (!k || seen.has(k)) return; seen.add(k); out.push(it); };
   if (!q) return { items: [] };
   const addr = webAddress(q);
-  if (addr && addr.blocked) add({ kind: 'blocked', title: q, sub: 'Browser and system addresses can’t be opened in rOS', url: 'blocked:' + q, blocked: true });
+  if (addr && addr.blocked) add({ kind: 'blocked', title: q, sub: 'Browser and system addresses can’t be opened in cwOS', url: 'blocked:' + q, blocked: true });
   else if (addr) add({ kind: 'go', title: addr.url.replace(/^https?:\/\//, '').replace(/\/$/, ''), sub: opens(addr.url) ? 'Go to this site' : 'Blocked for you', url: addr.url, blocked: !opens(addr.url) });
   add({ kind: 'search', title: q, sub: 'Search Google', url: googleSearchUrl(q, state) });
   if (q.length < 2) return { items: out };
@@ -1285,7 +1285,7 @@ async function dockMessage(msg, sender) {
       await chrome.tabs.remove(tab.id);
       return { ok: true };
     case 'dockShortcut': {
-      // Add this page to the student's rOS shortcuts (approved sites only).
+      // Add this page to the student's cwOS shortcuts (approved sites only).
       if (state.switches.studentShortcuts === false) return { ok: false, why: 'Your school turned off adding shortcuts.' };
       if (!/^https?:/.test(tab.url || '') || !isAllowed(state, tab.url)) return { ok: false, why: 'Only approved sites can be shortcuts.' };
       const { shortcuts = [] } = await rosSecure.get('shortcuts');
@@ -1309,7 +1309,7 @@ async function dockMessage(msg, sender) {
       const text = String(msg.text || '').trim().slice(0, 2000);
       if (!text) return { error: 'empty' };
       const addr = webAddress(text);
-      if (addr && addr.blocked) return { error: 'blocked', why: 'Browser and system addresses can’t be opened in rOS.' };
+      if (addr && addr.blocked) return { error: 'blocked', why: 'Browser and system addresses can’t be opened in cwOS.' };
       const url = addr ? addr.url : googleSearchUrl(text, state);
       await chrome.tabs.update(tab.id, { url });
       return { ok: true, url };
@@ -1359,7 +1359,7 @@ async function sendRequest({ url, reason, ...extra }) {
 }
 
 /* ---------- School branding ----------
- * A school logo shown beside the rOS logo, and school colours. Google Admin policy
+ * A school logo shown beside the cwOS logo, and school colours. Google Admin policy
  * (schoolLogoUrl, brandPrimary, brandSecondary, brandBackground, lockColors) wins over
  * what an admin sets on a device.
  */
@@ -1396,7 +1396,7 @@ async function logoTone(logo) {
 const PLATES = ['auto', 'white', 'dark', 'none'];
 
 /* Logos often come with a wide white (or single-colour) border, which makes them tiny inside
- * the backdrop. rOS crops to the logo itself: see-through edges, or edges the same colour as
+ * the backdrop. cwOS crops to the logo itself: see-through edges, or edges the same colour as
  * the corners. Done once per logo and kept for the session. SVG links are left as they are.
  */
 function logoBounds(d, w, h) {
@@ -1448,8 +1448,8 @@ async function trimmedLogo(logo) {
   try { await chrome.storage.session.set({ [key]: out }); } catch {}
   return out;
 }
-/* The rOS theme for things drawn inside websites (the rOS bar, the results page): the same
- * colours as rOS Home, plus the school logo for the split logo (rOS | school). */
+/* The cwOS theme for things drawn inside websites (the cwOS bar, the results page): the same
+ * colours as cwOS Home, plus the school logo for the split logo (cwOS | school). */
 async function pageTheme(prefs) {
   const brand = await getBranding();
   const t = rosTheme.tokens(rosTheme.resolve(prefs || {}, brand));
@@ -1485,7 +1485,7 @@ async function getBranding() {
 }
 
 /* ---------- Site requests ----------
- * How students ask for a blocked site: rOS's own form (saved to the school's Google Sheet
+ * How students ask for a blocked site: cwOS's own form (saved to the school's Google Sheet
  * through the Apps Script backend), a Google Form opened with the details filled in, or off.
  */
 const REQUEST_FIELDS = ['url', 'site', 'email', 'name', 'reason', 'class', 'when'];
@@ -1510,7 +1510,7 @@ async function getRequestSettings() {
   };
 }
 
-// Reads a Google Form's questions, so an admin can say which ones rOS fills in.
+// Reads a Google Form's questions, so an admin can say which ones cwOS fills in.
 // Works from the form link, or from Google's "Get pre-filled link" (entry.N=value).
 const FIELD_WORDS = [
   ['email', /e-?mail/i], ['url', /\b(url|link|address|web ?site|site)\b/i], ['name', /\bname\b/i],
@@ -1532,7 +1532,7 @@ async function readGoogleForm(link) {
     try {
       const html = await (await fetch(base, { credentials: 'include' })).text();
       const m = html.match(/FB_PUBLIC_LOAD_DATA_\s*=\s*([\s\S]*?);\s*<\/script>/);
-      if (!m) return { error: /ServiceLogin|accounts\.google\.com/.test(html) ? 'The form needs a sign-in rOS can’t use. Use “Get pre-filled link” in Google Forms and paste that.' : 'Couldn’t read the form’s questions. Use “Get pre-filled link” in Google Forms and paste that.' };
+      if (!m) return { error: /ServiceLogin|accounts\.google\.com/.test(html) ? 'The form needs a sign-in cwOS can’t use. Use “Get pre-filled link” in Google Forms and paste that.' : 'Couldn’t read the form’s questions. Use “Get pre-filled link” in Google Forms and paste that.' };
       const data = JSON.parse(m[1]);
       for (const item of (data[1] && data[1][1]) || []) {
         const [, title, , type, answers] = item;
@@ -1559,8 +1559,8 @@ async function requestFormLink({ url, reason, cls, when }) {
 }
 
 /* ---------- Toolbar icon in the school's colours ----------
- * The rOS cube in Chrome's toolbar (and the extensions menu) is drawn with the same colours
- * as the cube inside rOS: faces in the secondary colour, a dark hexagon so it shows on light
+ * The cwOS cube in Chrome's toolbar (and the extensions menu) is drawn with the same colours
+ * as the cube inside cwOS: faces in the secondary colour, a dark hexagon so it shows on light
  * and dark toolbars.
  */
 const CUBE = {
@@ -1606,7 +1606,7 @@ updateActionIcon();
 
 /* ---------- Lifecycle ---------- */
 
-// Anything saved in plain text by an older rOS version is re-saved encrypted.
+// Anything saved in plain text by an older cwOS version is re-saved encrypted.
 const SECURE_KEYS = ['state', 'updatedAt', 'remoteError', 'blockLog', 'auditLog', 'shortcuts', 'prefs', 'profile',
   'lastRemote', 'adminOverrides', 'adminFileTypes', 'adminFails', 'adminLockedUntil', 'adminLog', 'adminCodeHash', 'adminSessionMin', 'branding', 'requestSettings'];
 async function encryptOldData() {
@@ -1630,11 +1630,11 @@ chrome.runtime.onStartup.addListener(async () => {
   ensureHomeTab();
 });
 /* ---------- Quick settings ----------
- * One panel (header status button and the rOS bar) with rOS's own Wi-Fi, Bluetooth and
+ * One panel (header status button and the cwOS bar) with cwOS's own Wi-Fi, Bluetooth and
  * Battery modals. Chrome only lets kiosk apps switch Wi-Fi or Bluetooth, so those modals show
- * the connection and devices rOS can reach; ChromeOS's Settings app is never opened.
- * Battery saver changes what rOS and the browser do: unused tabs sleep, YouTube plays at
- * 480p, silent background videos pause, Stay awake turns off, and rOS checks less often.
+ * the connection and devices cwOS can reach; ChromeOS's Settings app is never opened.
+ * Battery saver changes what cwOS and the browser do: unused tabs sleep, YouTube plays at
+ * 480p, silent background videos pause, Stay awake turns off, and cwOS checks less often.
  */
 const QS_DEFAULT = { dnd: false, saver: false, saverAuto: true, saverByAuto: false, saverSleepMin: 5, saverVideo: true, saverPauseBg: true, keepAwake: false, nightLight: false, nightWarmth: 0.5, muteAll: false };
 const ALARM_SAVER = 'ros-saver';
@@ -1677,7 +1677,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
   if (qs.saver && qs.saverVideo !== false) capYouTube(true, tab);
 });
 // Battery saver: tabs nobody has looked at for 10 minutes are put to sleep (they reload
-// when opened). Tabs playing sound, the active tab, and rOS's own pages are left alone.
+// when opened). Tabs playing sound, the active tab, and cwOS's own pages are left alone.
 async function saverSweep(now = false) {
   const qs = await qsRead(); if (!qs.saver && !now) return 0;
   const tabs = await chrome.tabs.query({ active: false, audible: false, discarded: false, autoDiscardable: true, pinned: false }).catch(() => []);
@@ -1762,7 +1762,7 @@ async function qsMessage(msg, sender) {
     case 'qsSaverInfo': return saverInfo();
     case 'qsSleepNow': return { slept: await saverSweep(true), ...(await saverInfo()) };
     case 'qsNetDetails': {
-      // IP and MAC address: only on school-managed ChromeOS, where Google Admin installed rOS.
+      // IP and MAC address: only on school-managed ChromeOS, where Google Admin installed cwOS.
       try { if (chrome.enterprise && chrome.enterprise.networkingAttributes) return await chrome.enterprise.networkingAttributes.getNetworkDetails(); } catch {}
       return null;
     }
@@ -1793,8 +1793,8 @@ async function qsMessage(msg, sender) {
         const data = await chrome.tabs.captureVisibleTab(sender.tab.windowId, { format: 'png' });
         const d = new Date(), pad = (n) => String(n).padStart(2, '0');
         const name = `Screenshot ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}.${pad(d.getMinutes())}.${pad(d.getSeconds())}.png`;
-        await chrome.downloads.download({ url: data, filename: `rOS Screenshots/${name}`, saveAs: false, conflictAction: 'uniquify' });
-        return { ok: true, folder: 'rOS Screenshots' };
+        await chrome.downloads.download({ url: data, filename: `cwOS Screenshots/${name}`, saveAs: false, conflictAction: 'uniquify' });
+        return { ok: true, folder: 'cwOS Screenshots' };
       } catch (e) { return { error: 'failed', why: 'This page can’t be captured.' }; }
     }
     case 'qsNet': return netCheck();
@@ -1804,12 +1804,12 @@ async function qsMessage(msg, sender) {
 qsRead().then(qsApply);
 
 /* ---------- Updates ----------
- * rOS updates from GitHub (TheFarawayDev/referendum-os). Each release carries a signed .crx
+ * cwOS updates from GitHub (TheFarawayDev/referendum-os). Each release carries a signed .crx
  * and updates.xml; manifest.json's update_url points at the newest updates.xml, so Chrome
- * downloads new versions by itself when rOS is installed from that URL (Google Admin).
- * rOS asks Chrome to check every 6 hours, and once a new version is downloaded it restarts
+ * downloads new versions by itself when cwOS is installed from that URL (Google Admin).
+ * cwOS asks Chrome to check every 6 hours, and once a new version is downloaded it restarts
  * itself while the device is idle or locked (switch: autoUpdateRestart), so a class is never
- * interrupted. Copies loaded with "Load unpacked" can't update themselves; rOS tells the
+ * interrupted. Copies loaded with "Load unpacked" can't update themselves; cwOS tells the
  * admin there's a newer version and links the download.
  */
 const UPDATE_REPO = 'TheFarawayDev/referendum-os';
@@ -1838,7 +1838,7 @@ async function itStatus() {
   const chrome_ = (navigator.userAgent.match(/Chrome\/([\d.]+)/) || [])[1] || '?';
   const when = (t) => t ? new Date(t).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : 'never';
   const report = [
-    `Referendum OS ${VERSION} — device report`,
+    `Classward ${VERSION} — device report`,
     `Created: ${when(Date.now())}`,
     `Extension ID: ${chrome.runtime.id} (${type})`,
     `Platform: ${plat.os || '?'} ${plat.arch || ''} · Chrome ${chrome_}`,
@@ -1925,7 +1925,7 @@ chrome.storage.onChanged.addListener((_changes, area) => {
 
 /* ---------- Recently closed tabs ----------
  * Chrome's own list needs the "sessions" permission, which would ask every installed copy for
- * new access. rOS keeps its own short list instead: the last 15 web pages closed this session.
+ * new access. cwOS keeps its own short list instead: the last 15 web pages closed this session.
  */
 const tabMeta = new Map();
 const remember = (t) => { if (t && t.id != null && /^https?:/.test(t.url || '')) tabMeta.set(t.id, { url: t.url, title: t.title || '' }); };

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Builds the rOS website and Console into _site/ for GitHub Pages. By TheFarawayDev.
+// Builds the cwOS website and Console into _site/ for GitHub Pages. By TheFarawayDev.
 //   node tools/build-site.mjs
 // site/            the pages themselves
-// + switches.json  every switch with its title, description, group and default (from rOS itself)
+// + switches.json  every switch with its title, description, group and default (from cwOS itself)
 // + schema.json    the Google Admin policy schema
 // + license.js     plan and teacher-code checks, shared with the extension
 // + Code.gs        the Sheet backend, for the Console's "Copy the script" button
@@ -15,7 +15,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(new URL('site/', root), out, { recursive: true });
 
-// The switch list as rOS's own Controls page shows it, so the Console uses the same words.
+// The switch list as cwOS's own Controls page shows it, so the Console uses the same words.
 const home = readFileSync(new URL('extension/home.js', root), 'utf8');
 const start = home.indexOf('const SWITCH_UI = [');
 const end = home.indexOf('];', start);
@@ -39,4 +39,4 @@ cpSync(new URL('extension/license.js', root), new URL('console/license.js', out)
 cpSync(new URL('apps-script/Code.gs', root), new URL('console/Code.gs', out));
 cpSync(new URL('extension/icons/logo.svg', root), new URL('logo.svg', out));
 writeFileSync(new URL('.nojekyll', out), '');
-console.log(`Built _site: ${switches.length} switches, rOS ${manifest.version}`);
+console.log(`Built _site: ${switches.length} switches, cwOS ${manifest.version}`);
